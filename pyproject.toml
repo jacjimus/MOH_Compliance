@@ -3,7 +3,7 @@ name = "compliance_360"
 authors = [
     { name = "Tiberbu", email = "support@tiberbu.com"}
 ]
-description = "Compliance API "
+description = "Compliance360 API "
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
