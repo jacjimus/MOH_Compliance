@@ -169,9 +169,15 @@ app_license = "mit"
 # Overriding Methods
 # ------------------------------
 #
-# override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "compliance_360.event.get_events"
-# }
+override_whitelisted_methods = {
+    "frappe.desk.doctype.event.event.get_events": "compliance_360.event.get_events",
+	 "c360.v1.dashboard": "compliance_360.api.v1.dashboard.get_dashboard_data"
+}
+
+#Route Mapping
+# override_whitelisted_methods.update({
+#     "api/c360/v1/dashboard": "api/method/compliance_360.api.v1.dashboard.get_dashboard_data"
+# })
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
@@ -236,4 +242,8 @@ app_license = "mit"
 # default_log_clearing_doctypes = {
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
+
+after_request = ["compliance_360.utils.jwt_auth.on_request"]
+
+
 
