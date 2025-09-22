@@ -1,8 +1,8 @@
 """
-This file contains an example Frappe API and how one can execute 
+This file contains an example Frappe API and how one can execute
 it with postman or frappe bench execute
 
-To Note: 
+To Note:
 1. All the APIs should be whitelisted - use @frappe.whitelist()
 2. Let's avoid using SQL related queries
 3. Let's avoid use of `ignore_permissions = True`. For RBAC management, roles/permissions are mandatory for any database query.
