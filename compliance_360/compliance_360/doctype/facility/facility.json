@@ -13,6 +13,7 @@
   "registration_fee",
   "annual_license_fee",
   "expiry_date",
+  "section_break_zhyu",
   "description"
  ],
  "fields": [
@@ -61,12 +62,16 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description"
+  },
+  {
+   "fieldname": "section_break_zhyu",
+   "fieldtype": "Section Break"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-09-29 00:23:28.772174",
+ "modified": "2025-09-29 00:27:33.869566",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Facility",
