@@ -6,4 +6,6 @@ from frappe.model.document import Document
 
 
 class ComplianceIssue(Document):
-	pass
+	
+	def before_save(self):
+		self.issue_id = self.name
