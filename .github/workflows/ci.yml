@@ -1,0 +1,125 @@
+name: Automated tests
+on:
+  push:
+    branches: [ "master", "main", "staging", "develop" ]
+  pull_request:
+    branches: [ master", main", "staging", "develop" ]
+  workflow_dispatch:
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Snyk Code Scan
+        uses: snyk/actions@0.4.0
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          command: code test
+          args: --severity-threshold=medium
+          json: code-report.json
+        continue-on-error: true
+
+      - name: Install Checkov
+        run: |
+          pip install checkov
+          checkov --version
+
+      - name: Checkov IaC Scan
+        run: checkov --quiet -d .
+        continue-on-error: true
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: me-central-1
+
+      - name: Trivy Image Scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          # image-ref: '813389018368.dkr.ecr.me-central-1.amazonaws.com/healthpro-suite-moh:${{ steps.version.outputs.version }}'
+          scan-type: fs
+          format: 'table'
+          exit-code: 1
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+        continue-on-error: true
+
+      - name: Inspector Scan
+        id: inspector
+        uses: aws-actions/vulnerability-scan-github-action-for-amazon-inspector@v1
+        with:
+           # change artifact_type to either 'repository', 'container', 'binary', or 'archive'.
+           artifact_type: 'repository'
+  
+           # change artifact_path to the file path or container image you would like to scan.
+           # File paths should be relative to your root project directory.
+           # For containers, this action accepts 'docker pull'-style references to containers,
+           # such as 'alpine:latest' or a file path to an image exported as TAR using docker save.
+           # artifact_path: '813389018368.dkr.ecr.me-central-1.amazonaws.com/healthpro-suite-moh:${{ steps.version.outputs.version }}'
+           artifact_path: './'
+  
+           # If enabled, this setting will display Inspector's vulnerability scan findings
+           # as a GitHub actions step summary. See here for an example step summary:
+           # https://github.com/aws-actions/vulnerability-scan-github-action-for-amazon-inspector/actions/runs/8800085041
+           display_vulnerability_findings: "enabled"
+  
+           # Set vulnerability thresholds; if the number of vulnerabilities is
+           # equal to or greater than any of the specified thresholds, this
+           # action will set the 'vulnerability_threshold_exceeded'
+           # output flag to 1.
+           critical_threshold: 1
+           high_threshold: 1
+           medium_threshold: 0
+           low_threshold: 0
+           other_threshold: 0
+
+           # Additional input arguments are available to control scan behavior.
+           # See 'action.yml' for additional input/output options.
+
+
+       # The following steps illustrate how to
+       # display scan results in the GitHub Actions job terminal.
+      - name: Display CycloneDX SBOM (JSON)
+        run: cat ${{ steps.inspector.outputs.artifact_sbom }}
+  
+      - name: Display Inspector vulnerability scan results (JSON)
+        run: cat ${{ steps.inspector.outputs.inspector_scan_results }}
+  
+      - name: Display Inspector vulnerability scan results (CSV)
+        run: cat ${{ steps.inspector.outputs.inspector_scan_results_csv }}
+  
+      - name: Display Inspector vulnerability scan results (Markdown)
+        run: cat ${{ steps.inspector.outputs.inspector_scan_results_markdown }}
+  
+  
+       # The following steps illustrate how to
+       # upload scan results as a GitHub actions job artifact
+      - name: Upload Scan Results
+        uses: actions/upload-artifact@v4
+        with:
+           name: Inspector Vulnerability Scan Artifacts
+           path: |
+             ${{ steps.inspector.outputs.inspector_scan_results }}
+             ${{ steps.inspector.outputs.inspector_scan_results_csv }}
+             ${{ steps.inspector.outputs.artifact_sbom }}
+             ${{ steps.inspector.outputs.inspector_scan_results_markdown }}
+  
+  
+         # This step illustrates how to add custom logic if
+         # the vulnerability threshold is exceeded. This example
+         # simply prints the 'vulnerability_threshold_exceeded' value
+         # to the GitHub actions job terminal.
+         # Replace 'echo' with 'exit' if you want to fail the job.
+      - name: On vulnerability threshold exceeded
+        run: echo ${{ steps.inspector.outputs.vulnerability_threshold_exceeded }}
+
+
