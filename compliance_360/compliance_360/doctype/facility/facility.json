@@ -1,0 +1,108 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:facility_name",
+ "creation": "2025-09-28 23:40:21.583769",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "type",
+  "facility_name",
+  "keph_level",
+  "column_break_gntp",
+  "registration_fee",
+  "annual_license_fee",
+  "expiry_date",
+  "section_break_zhyu",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "type",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "facility_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "keph_level",
+   "fieldtype": "Select",
+   "label": "Keph level",
+   "options": "Level 2\nLevel 3A\nLevel 3B\nLevel 4A\nLevel 4B\nLevel 5\nLevel 6",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_gntp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "registration_fee",
+   "fieldtype": "Currency",
+   "label": "Registration Fee"
+  },
+  {
+   "fieldname": "annual_license_fee",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Annual License Fee"
+  },
+  {
+   "fieldname": "expiry_date",
+   "fieldtype": "Date",
+   "label": "Expiry Date",
+   "reqd": 1
+  },
+  {
+   "description": "Facility type descriptions",
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "section_break_zhyu",
+   "fieldtype": "Section Break"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [
+  {
+   "link_doctype": "Compliance Issue",
+   "link_fieldname": "facility_name"
+  }
+ ],
+ "modified": "2025-09-29 11:36:37.321372",
+ "modified_by": "Administrator",
+ "module": "Compliance 360",
+ "name": "Facility",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "facility_name"
+}

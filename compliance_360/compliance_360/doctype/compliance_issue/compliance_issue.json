@@ -1,0 +1,106 @@
+{
+ "actions": [],
+ "autoname": "format:CID-{##}-{####}",
+ "color": "cyan",
+ "creation": "2025-09-29 10:50:38.325135",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "issue_id",
+  "date",
+  "column_break_ukew",
+  "facility_name",
+  "section_break_iyab",
+  "issue_status",
+  "column_break_tvde",
+  "issue_description",
+  "section_break_diax",
+  "resolution_note"
+ ],
+ "fields": [
+  {
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Date"
+  },
+  {
+   "fieldname": "column_break_ukew",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "facility_name",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Facility Name",
+   "options": "Facility"
+  },
+  {
+   "fieldname": "section_break_iyab",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "issue_status",
+   "fieldtype": "Select",
+   "label": "Issue Status",
+   "options": "\nPending Review\nIn Progress\nResolved",
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_tvde",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "issue_description",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Issue Description"
+  },
+  {
+   "fieldname": "section_break_diax",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "resolution_note",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Resolution Note"
+  },
+  {
+   "fieldname": "issue_id",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "in_list_view": 1,
+   "label": "Issue ID",
+   "read_only": 1,
+   "unique": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-09-29 14:48:03.256589",
+ "modified_by": "Administrator",
+ "module": "Compliance 360",
+ "name": "Compliance Issue",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
