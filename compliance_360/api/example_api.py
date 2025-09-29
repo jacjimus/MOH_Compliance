@@ -18,7 +18,7 @@ METHOD: GET
 """
 
 import frappe
-from compliance_360.schemas.example_schema import ExampleSucessResponse
+from compliance_360.schemas.example_schema import ExampleSucessResponse, api_response
 
 @frappe.whitelist()
 def test_compliance():
@@ -29,3 +29,13 @@ def test_compliance():
     )
     frappe.local.response["http_status_code"] = 200
     return response._to_dict()
+
+@frappe.whitelist()
+def regulatory_bodies():
+    reg_bodies = frappe.get_all("Company", fields = ["*"])
+    return api_response(data=reg_bodies, status=200)
+
+@frappe.whitelist()
+def registered_employees():
+    employees = frappe.get_all("Employee", fields = ["*"])
+    return api_response(data=employees, status=200)
