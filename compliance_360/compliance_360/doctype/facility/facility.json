@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "autoincrement",
+ "autoname": "field:facility_name",
  "creation": "2025-09-28 23:40:21.583769",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -29,12 +29,15 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Name",
-   "reqd": 1
+   "reqd": 1,
+   "unique": 1
   },
   {
    "fieldname": "keph_level",
-   "fieldtype": "Data",
-   "label": "Keph level"
+   "fieldtype": "Select",
+   "label": "Keph level",
+   "options": "Level 2\nLevel 3A\nLevel 3B\nLevel 4A\nLevel 4B\nLevel 5\nLevel 6",
+   "reqd": 1
   },
   {
    "fieldname": "column_break_gntp",
@@ -49,13 +52,13 @@
    "fieldname": "annual_license_fee",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Annual License Fee",
-   "reqd": 1
+   "label": "Annual License Fee"
   },
   {
    "fieldname": "expiry_date",
    "fieldtype": "Date",
-   "label": "Expiry Date"
+   "label": "Expiry Date",
+   "reqd": 1
   },
   {
    "description": "Facility type descriptions",
@@ -70,12 +73,17 @@
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
- "links": [],
- "modified": "2025-09-29 00:27:33.869566",
+ "links": [
+  {
+   "link_doctype": "Compliance Issue",
+   "link_fieldname": "facility_name"
+  }
+ ],
+ "modified": "2025-09-29 11:36:37.321372",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Facility",
- "naming_rule": "Autoincrement",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
