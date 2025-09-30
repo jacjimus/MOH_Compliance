@@ -1,0 +1,101 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-09-30 10:19:19.230906",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "license_types_tab",
+  "license_types",
+  "tab_break_of02",
+  "facility_types",
+  "facility_classifications_tab",
+  "facility_classifications",
+  "tab_4_tab",
+  "facility_license_status",
+  "health_professional_license_status_tab",
+  "health_professional_license_status"
+ ],
+ "fields": [
+  {
+   "fieldname": "license_types",
+   "fieldtype": "Table",
+   "label": "License Types",
+   "options": "License Types"
+  },
+  {
+   "fieldname": "facility_types",
+   "fieldtype": "Table",
+   "label": "Facility Types",
+   "options": "Facility Types"
+  },
+  {
+   "fieldname": "tab_break_of02",
+   "fieldtype": "Tab Break",
+   "label": "Facility Types"
+  },
+  {
+   "fieldname": "license_types_tab",
+   "fieldtype": "Tab Break",
+   "label": "License Types"
+  },
+  {
+   "fieldname": "facility_classifications_tab",
+   "fieldtype": "Tab Break",
+   "label": "Facility Classifications"
+  },
+  {
+   "fieldname": "facility_classifications",
+   "fieldtype": "Table",
+   "label": "Facility Classifications",
+   "options": "Facility Classifications"
+  },
+  {
+   "fieldname": "tab_4_tab",
+   "fieldtype": "Tab Break",
+   "label": "Health Facility License Status"
+  },
+  {
+   "fieldname": "facility_license_status",
+   "fieldtype": "Table",
+   "label": "Facility License Status",
+   "options": "Facility License Status"
+  },
+  {
+   "fieldname": "health_professional_license_status_tab",
+   "fieldtype": "Tab Break",
+   "label": "Health Professional License Status"
+  },
+  {
+   "fieldname": "health_professional_license_status",
+   "fieldtype": "Table",
+   "label": "Health Professional License Status",
+   "options": "Professional License Status"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2025-09-30 14:59:06.675831",
+ "modified_by": "Administrator",
+ "module": "Compliance 360",
+ "name": "Regulator Configuration Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

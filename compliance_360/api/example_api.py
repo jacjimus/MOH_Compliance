@@ -39,3 +39,39 @@ def regulatory_bodies():
 def registered_employees():
     employees = frappe.get_all("Employee", fields = ["*"])
     return api_response(data=employees, status=200)
+
+@frappe.whitelist()
+def regulator_configurations():
+    doc = frappe.get_doc("Regulator Configuration Settings")
+    # types = doc.as_dict().get("facility_types")
+    # all_types = []
+    # for t in types:
+    #     all_types.append(
+    #         dict(facilty_type = t.get("facility_type"))
+    #     )
+    return api_response(data=doc.as_dict(), status=200)
+
+@frappe.whitelist()
+def edit_facility_type(id: str, registration_fee: float):
+    """
+    Update facility type child table;
+    - registration_fee
+    """
+    parent = frappe.get_doc("Regulator Configuration Settings")
+    found = False
+    for row in parent.facility_types:
+        if row.name == id:
+            row.registration_fee = registration_fee
+            found = True
+            break
+
+    if not found:
+        frappe.local.response["http_status_code"] = 400
+        return api_response(data={"error": "Facility Type ID not found"}, status=400)
+
+    parent.save()
+    frappe.db.commit()
+    return api_response(data={"id": id, "registration_fee": registration_fee, "message": "Update successful"}, status=200)
+
+
+
