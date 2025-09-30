@@ -89,8 +89,8 @@
    "link_fieldname": "facility_name"
   }
  ],
- "modified": "2025-09-30 14:08:41.791633",
- "modified_by": "Administrator",
+ "modified": "2025-09-30 16:13:28.065536",
+ "modified_by": "james@tiberbu.com",
  "module": "Compliance 360",
  "name": "Facility",
  "naming_rule": "By fieldname",
