@@ -1,0 +1,165 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-10-01 15:09:44.633453",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "facility_license_tab",
+  "facility_name",
+  "facility_category",
+  "column_break_kgsw",
+  "facility_owner",
+  "facility_type",
+  "section_break_qump",
+  "payment_status",
+  "column_break_iecb",
+  "status",
+  "tab_2_tab",
+  "license_no",
+  "id_number",
+  "column_break_zjon",
+  "license_type",
+  "section_break_umgr",
+  "health_professional_payment_status",
+  "column_break_yevf",
+  "health_professional_status"
+ ],
+ "fields": [
+  {
+   "fieldname": "facility_license_tab",
+   "fieldtype": "Tab Break",
+   "label": "Facility License"
+  },
+  {
+   "fieldname": "facility_name",
+   "fieldtype": "Link",
+   "label": "Facility Name",
+   "options": "Facility",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "facility_name.keph_level",
+   "fieldname": "facility_category",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Facility Classification",
+   "options": "Facility",
+   "reqd": 1
+  },
+  {
+   "fieldname": "facility_owner",
+   "fieldtype": "Link",
+   "label": "Facility Owner",
+   "options": "Facility Admin",
+   "reqd": 1
+  },
+  {
+   "fieldname": "facility_type",
+   "fieldtype": "Select",
+   "label": "Facility Type",
+   "options": "\nDispensary\nHealth Center\nMedical Clinic\nMedical Center\nPrimary Care Hospital\nSecondary Care Hospital",
+   "reqd": 1
+  },
+  {
+   "fieldname": "payment_status",
+   "fieldtype": "Select",
+   "label": "Payment Status",
+   "options": "\nPaid\nPending Payment",
+   "reqd": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "\nIn Review\nApproved\nDenied\nRenewal Review\nInfo Requested\nExpired"
+  },
+  {
+   "fieldname": "column_break_kgsw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_qump",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_iecb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tab_2_tab",
+   "fieldtype": "Tab Break",
+   "label": "Health Professional License"
+  },
+  {
+   "fieldname": "license_no",
+   "fieldtype": "Data",
+   "label": "License No",
+   "reqd": 1
+  },
+  {
+   "fieldname": "id_number",
+   "fieldtype": "Data",
+   "label": "ID Number",
+   "options": "Employee",
+   "reqd": 1
+  },
+  {
+   "fieldname": "license_type",
+   "fieldtype": "Select",
+   "label": "License Type",
+   "options": "\nPharmacy\nPsychiatrist\nObs-Gynecologist\nDentist\nMedical Officer"
+  },
+  {
+   "fieldname": "health_professional_status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "\nIn Review\nApproved\nDenied\nRenewal Review\nInfo Requested\nExpired"
+  },
+  {
+   "fieldname": "health_professional_payment_status",
+   "fieldtype": "Select",
+   "label": "Payment Status",
+   "options": "\nPaid\nPending Payment"
+  },
+  {
+   "fieldname": "column_break_zjon",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_umgr",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_yevf",
+   "fieldtype": "Column Break"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-10-01 16:33:21.508410",
+ "modified_by": "Administrator",
+ "module": "Compliance 360",
+ "name": "License Management",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
