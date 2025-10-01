@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class Facility(Document):
+class HealthFacility(Document):
 	pass
