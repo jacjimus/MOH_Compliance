@@ -133,3 +133,11 @@ def decrypt_response(**kwargs):
     except Exception as e:
         frappe.log_error("Failed to Decrypt", "Affected agent: {}. Error: {}".format(agent, str(e)))
         return api_response(data = "Unexpected error occurred. Please try again!", status = 500, success = False)
+
+# Professional Records
+@frappe.whitelist()
+def prof_records():
+    docs = frappe.get_all("Professional License", pluck="name")
+    result = [frappe.get_doc("Professional License", d).as_dict() for d in docs]
+    return result
+

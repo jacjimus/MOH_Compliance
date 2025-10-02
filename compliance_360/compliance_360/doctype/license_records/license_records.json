@@ -1,0 +1,84 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:PFLR-{####}",
+ "creation": "2025-10-02 20:17:34.715803",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "license_reference",
+  "payment_status",
+  "is_active",
+  "column_break_vohu",
+  "professional_license_status",
+  "facility_license_status",
+  "license_type"
+ ],
+ "fields": [
+  {
+   "fieldname": "license_reference",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "License Reference",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "payment_status",
+   "fieldtype": "Data",
+   "label": "Payment Status"
+  },
+  {
+   "fieldname": "professional_license_status",
+   "fieldtype": "Select",
+   "label": "Professional License Status"
+  },
+  {
+   "fieldname": "facility_license_status",
+   "fieldtype": "Select",
+   "label": "Facility License Status"
+  },
+  {
+   "fieldname": "license_type",
+   "fieldtype": "Select",
+   "label": "License Type"
+  },
+  {
+   "fieldname": "column_break_vohu",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-10-02 21:05:42.112498",
+ "modified_by": "Administrator",
+ "module": "Compliance 360",
+ "name": "License Records",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

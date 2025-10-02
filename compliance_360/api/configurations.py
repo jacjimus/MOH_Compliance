@@ -1,0 +1,51 @@
+import frappe
+
+@frappe.whitelist()
+def get_professional_license_status_options():
+    default_options = [
+        "In Review",
+        "Approved",
+        "Denied",
+        "Under Review for Renewal",
+        "Request for Further Information",
+        "Expired"
+    ]
+    try:
+        config = frappe.get_doc("Regulator Configuration Settings")
+        options = [row.professional_license_name for row in config.health_professional_license_status]
+        return options or default_options
+    except Exception:
+        return default_options
+
+@frappe.whitelist()
+def get_facility_license_status_options():
+    default_options = [
+        "In Review",
+        "Approved",
+        "Denied",
+        "Under Review for Renewal",
+        "Request for Further Information",
+        "Expired"
+    ]
+    try:
+        config = frappe.get_doc("Regulator Configuration Settings")
+        options = [row.license_status_name for row in config.facility_license_status]
+        return options or default_options
+    except Exception:
+        return default_options
+    
+@frappe.whitelist()
+def get_license_types():
+    try:
+        config = frappe.get_doc("Regulator Configuration Settings")
+        options = [row.license_name for row in config.license_types]
+        return options
+    except Exception:
+        return []
+@frappe.whitelist()
+def combine_configurations_status():
+    return dict(
+        prof_license_status = get_professional_license_status_options(),
+        fac_license_status = get_facility_license_status_options(),
+        license_types = get_license_types()
+        )
