@@ -1,0 +1,96 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-10-01 09:17:53.055380",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tab_break_jy8u",
+  "hie_settings_section",
+  "hie_base_url",
+  "hie_username",
+  "hie_password",
+  "column_break_tego",
+  "consumer_key",
+  "consumer_secret",
+  "tab_break_nurx",
+  "hixgate"
+ ],
+ "fields": [
+  {
+   "fieldname": "hie_base_url",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "HIE Base Url",
+   "reqd": 1
+  },
+  {
+   "fieldname": "hie_username",
+   "fieldtype": "Password",
+   "label": "HIE Username"
+  },
+  {
+   "fieldname": "hie_password",
+   "fieldtype": "Password",
+   "label": "HIE Password"
+  },
+  {
+   "fieldname": "consumer_key",
+   "fieldtype": "Password",
+   "label": "Consumer Key"
+  },
+  {
+   "fieldname": "consumer_secret",
+   "fieldtype": "Password",
+   "label": "Consumer Secret"
+  },
+  {
+   "fieldname": "column_break_tego",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tab_break_jy8u",
+   "fieldtype": "Tab Break",
+   "label": "HIE Settings"
+  },
+  {
+   "fieldname": "hie_settings_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "tab_break_nurx",
+   "fieldtype": "Tab Break",
+   "label": "API Endpoints"
+  },
+  {
+   "fieldname": "hixgate",
+   "fieldtype": "Data",
+   "label": "HixGate"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2025-10-01 09:27:19.992609",
+ "modified_by": "Administrator",
+ "module": "Compliance 360",
+ "name": "Compliance Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
