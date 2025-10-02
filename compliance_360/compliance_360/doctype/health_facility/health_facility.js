@@ -1,7 +1,7 @@
 // Copyright (c) 2025, Tiberbu and contributors
 // For license information, please see license.txt
 
-// frappe.ui.form.on("Facility", {
+// frappe.ui.form.on("Health Facility", {
 // 	refresh(frm) {
 
 // 	},
