@@ -51,7 +51,7 @@ def api_response_formatter(success=False, data=None, message=None, status_code=2
     if pagination:
         response_data["pagination"] = {
 			"current_page": pagination.get("current_page", 1),
-			"page_size": pagination.get("page_size", 30),
+			"page_size": pagination.get("page_size", 5),
 			"start": pagination.get("start", 0),
 			"end": pagination.get("end", 0),
 			"count": pagination.get("count", 0),
