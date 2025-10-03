@@ -14,7 +14,9 @@
   "tab_4_tab",
   "facility_license_status",
   "health_professional_license_status_tab",
-  "health_professional_license_status"
+  "health_professional_license_status",
+  "issue_status_tab",
+  "compliance_issue_status"
  ],
  "fields": [
   {
@@ -71,13 +73,24 @@
    "fieldtype": "Table",
    "label": "Health Professional License Status",
    "options": "Professional License Status"
+  },
+  {
+   "fieldname": "issue_status_tab",
+   "fieldtype": "Tab Break",
+   "label": "Compliance Issue Status"
+  },
+  {
+   "fieldname": "compliance_issue_status",
+   "fieldtype": "Table",
+   "label": "Compliance Issue Status",
+   "options": "Compliance Issue Status"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-09-30 14:59:06.675831",
+ "modified": "2025-10-03 11:03:49.840713",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Regulator Configuration Settings",

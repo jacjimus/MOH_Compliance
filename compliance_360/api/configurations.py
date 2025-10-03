@@ -42,10 +42,20 @@ def get_license_types():
         return options
     except Exception:
         return []
+    
+@frappe.whitelist()
+def get_compliance_issue_status():
+    try:
+        config = frappe.get_doc("Regulator Configuration Settings")
+        options = [row.issues_status for row in config.compliance_issue_status]
+        return options
+    except Exception:
+        return []
 @frappe.whitelist()
 def combine_configurations_status():
     return dict(
         prof_license_status = get_professional_license_status_options(),
         fac_license_status = get_facility_license_status_options(),
-        license_types = get_license_types()
+        license_types = get_license_types(),
+        compliance_issue_status = get_compliance_issue_status()
         )

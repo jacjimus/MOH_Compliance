@@ -51,7 +51,7 @@ def regulator_configurations():
     #     all_types.append(
     #         dict(facilty_type = t.get("facility_type"))
     #     )
-    return ar(data=doc.as_dict(), status=200)
+    return doc.as_dict()
 
 @frappe.whitelist()
 def edit_facility_type(id: str, registration_fee: float):
