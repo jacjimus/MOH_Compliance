@@ -1,10 +1,13 @@
 import frappe
+import json
 from frappe import _
 from compliance_360.schemas.example_schema import api_response, ComplianceIssue
+from compliance_360.api.configurations import combine_configurations_status
+from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 
 
 @frappe.whitelist()
-def fetch():
+def fetch_issues():
 	"""
 	Fetch Compliance Issue
 
@@ -22,66 +25,75 @@ def fetch():
 		pagination=dict(current_page=1, per_page=30, total_count=len(compliance_issues)),
 	)
 
-
 @frappe.whitelist()
-def create():
-	"""
-	Create Compliance Issue
+def create_issue(**kwargs):
 
-	Request Body:
-	    :param date (date): Date when issue was created
-	    :param facility_name (str): Facility name associated with the issue
-	    :param issue_status (str): Status of the issue
-	    :param issue_description (str): Description of the issue
-	    :param resolution_note (str): Note on resolution of the issue
+	data = kwargs
+	if isinstance(data, str):
+		data = json.loads(data)
 
-	Returns:
-	    Compliance Issue
-	"""
 	compliance_issue = None
 	facility = None
-	data = frappe.parse_json(frappe.form_dict)
 
+	agent = frappe.request.headers.get("X-HIE-AGENT")
 	date = data.get("date")
 	facility_name = data.get("facility_name")
 	issue_status = data.get("issue_status")
 	issue_description = data.get("issue_description")
 	resolution_note = data.get("resolution_note")
 
-	# Input validation
-	if [value for value in data.values()].count(None) == 5:
-		error_message = f"At least one field in {[key for key in data.keys()]} is required"
-		return api_response(success=False, data=error_message, message=error_message, status_code=400)
+	debug_mode:bool = data.get("debug_mode")
+
+	if not date or not facility_name or not issue_status or not issue_description or not resolution_note:
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Missing required parameters."
+		return
+	
+	response = combine_configurations_status()["compliance_issue_status"]
+	if issue_status not in response:
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Invalid compliance issue status."
+		return
+	facility = frappe.get_all("Health Facility", {"name": facility_name}, pluck = "name")
+	if not facility:
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Provided Facility does not exist. Please try again!"
+		return
+	facility_name = facility[0]
 
 	try:
-		# Get facility
-		facility = frappe.get_doc("Health Facility", name=facility_name)
-
-	except frappe.DoesNotExistError as e:
-		frappe.log_error(e, "Facility Not Found")
-		return api_response(success=False, data="Facility not found", status=404)
-
-	try:
-		# Create a new compliance issue
 		compliance_issue = frappe.get_doc(
 			{
 				"doctype": "Compliance Issue",
 				"date": date,
-				"facility_name": facility.name,
+				"facility_name": facility_name,
 				"issue_status": issue_status,
 				"issue_description": issue_description,
 				"resolution_note": resolution_note,
 			}
-		).insert()
+		)
+		compliance_issue.save()
+		frappe.db.commit()
 	except Exception as e:
 		frappe.log_error(e, "Compliance Issue Creation Error")
 		return api_response(data="Error when creating compliance issue", status=500)
-
-	return api_response(success=True, data=compliance_issue, status_code=201)
+	
+	created_issue = dict(
+		timestamp = compliance_issue.get("creation"),
+		issue_id = compliance_issue.get("name"),
+		date = compliance_issue.get("date"),
+		facility_name = compliance_issue.get("facility_name"),
+		issue_status = compliance_issue.get("issue_status"),
+		description = compliance_issue.get("issue_description"),
+		resolution_note = compliance_issue.get("resolution_note")
+		)
+	if debug_mode:
+		return api_response(success=True, data=created_issue, status_code=200)
+	return api_response(success=True, data=PIIEncryptionDecryption(payload=created_issue, agent=agent).encrypt_payload(), status_code=200)
 
 
 @frappe.whitelist()
-def update():
+def update_issue():
 	"""
 	Update a compliance issue
 

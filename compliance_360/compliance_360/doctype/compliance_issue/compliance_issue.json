@@ -43,7 +43,6 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Issue Status",
-   "options": "\nPending Review\nIn Progress\nResolved",
    "search_index": 1
   },
   {
@@ -79,7 +78,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-03 01:30:42.641452",
+ "modified": "2025-10-03 10:55:11.760166",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Compliance Issue",

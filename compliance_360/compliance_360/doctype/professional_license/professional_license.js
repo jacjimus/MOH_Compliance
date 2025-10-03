@@ -13,7 +13,7 @@ frappe.ui.form.on("Professional License", {
             method: "compliance_360.api.configurations.combine_configurations_status",
             callback: function(r) {
                 if (r.message) {
-                    let {prof_license_status, fac_license_status, license_types} = r.message;
+                    let {prof_license_status, fac_license_status, license_types, compliance_issue_status} = r.message;
                     frm.fields_dict["licenses"].grid.update_docfield_property(
                         "professional_license_status",
                         "options",
