@@ -1,6 +1,6 @@
 import frappe
 from frappe import _
-from compliance_360.schemas.example_schema import api_response_v2, ComplianceIssue
+from compliance_360.schemas.example_schema import api_response, ComplianceIssue
 
 
 @frappe.whitelist()
@@ -15,7 +15,7 @@ def fetch():
 		"Compliance Issue",
 		fields=["date", "facility_name", "issue_status", "issue_description", "resolution_note"],
 	)
-	return api_response_v2(
+	return api_response(
 		success=True,
 		data=compliance_issues,
 		status_code=200,
@@ -51,7 +51,7 @@ def create():
 	# Input validation
 	if [value for value in data.values()].count(None) == 5:
 		error_message = f"At least one field in {[key for key in data.keys()]} is required"
-		return api_response_v2(success=False, data=error_message, message=error_message, status_code=400)
+		return api_response(success=False, data=error_message, message=error_message, status_code=400)
 
 	try:
 		# Get facility
@@ -59,7 +59,7 @@ def create():
 
 	except frappe.DoesNotExistError as e:
 		frappe.log_error(e, "Facility Not Found")
-		return api_response_v2(success=False, data="Facility not found", status=404)
+		return api_response(success=False, data="Facility not found", status=404)
 
 	try:
 		# Create a new compliance issue
@@ -75,9 +75,9 @@ def create():
 		).insert()
 	except Exception as e:
 		frappe.log_error(e, "Compliance Issue Creation Error")
-		return api_response_v2(data="Error when creating compliance issue", status=500)
+		return api_response(data="Error when creating compliance issue", status=500)
 
-	return api_response_v2(success=True, data=compliance_issue, status_code=201)
+	return api_response(success=True, data=compliance_issue, status_code=201)
 
 
 @frappe.whitelist()
@@ -104,7 +104,7 @@ def update():
 
 	# Validate date is in the future
 	if date > frappe.utils.nowdate():
-		return api_response_v2(data="Date cannot be in the future", status=400)
+		return api_response(data="Date cannot be in the future", status=400)
 
 	try:
 		compliance_issue = frappe.get_doc("Compliance Issue", name=compliance_issue_id)
@@ -115,6 +115,6 @@ def update():
 		compliance_issue.save()
 	except Exception as e:
 		frappe.log_error(e, "Compliance Issue Update Error")
-		return api_response_v2(data="Error when updating compliance issue", status=500)
+		return api_response(data="Error when updating compliance issue", status=500)
 
-	return api_response_v2(success=True, data=compliance_issue, status_code=200)
+	return api_response(success=True, data=compliance_issue, status_code=200)
