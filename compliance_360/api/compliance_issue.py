@@ -39,7 +39,9 @@ def fetch_issues(**kwargs):
 		compliance_filters["issue_status"] = issue_status
 	
 	try:
-		total_count = frappe.db.count("Compliance Issue", filters=compliance_filters)
+		# total_count = frappe.db.count("Compliance Issue", filters=compliance_filters)
+		all_issues = frappe.get_all("Compliance Issue",filters=compliance_filters,pluck="name")
+		total_count = len(all_issues)
 		compliance_issues = frappe.get_all(
             "Compliance Issue",
             fields=["*"],
