@@ -37,7 +37,6 @@
    "fieldname": "keph_level",
    "fieldtype": "Select",
    "label": "Keph level",
-   "options": "Level 2\nLevel 3A\nLevel 3B\nLevel 4A\nLevel 4B\nLevel 5\nLevel 6",
    "reqd": 1
   },
   {
@@ -89,8 +88,8 @@
    "link_fieldname": "facility_name"
   }
  ],
- "modified": "2025-09-30 16:13:28.065536",
- "modified_by": "james@tiberbu.com",
+ "modified": "2025-10-03 13:58:45.098558",
+ "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Health Facility",
  "naming_rule": "By fieldname",
