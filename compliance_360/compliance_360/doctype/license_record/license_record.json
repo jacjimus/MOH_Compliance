@@ -32,7 +32,7 @@
   },
   {
    "fieldname": "license_type",
-   "fieldtype": "Data",
+   "fieldtype": "Select",
    "in_list_view": 1,
    "label": "License Type"
   },
@@ -55,7 +55,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-10-02 20:57:48.702651",
+ "modified": "2025-10-03 09:32:43.348646",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "License Record",
