@@ -5,6 +5,8 @@ from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.api.configurations import combine_configurations_status
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.schemas.compliance_issue import ComplianceIssue, ComplianceIssues
+# from .utils import encrypt_data_using_client_keys
+
 
 @frappe.whitelist()
 def fetch_issues(**kwargs):
@@ -37,65 +39,66 @@ def fetch_issues(**kwargs):
 		compliance_filters["name"] = issue_id
 	if issue_status:
 		compliance_filters["issue_status"] = issue_status
-	
+
 	try:
 		# total_count = frappe.db.count("Compliance Issue", filters=compliance_filters)
-		all_issues = frappe.get_all("Compliance Issue",filters=compliance_filters,pluck="name")
+		all_issues = frappe.get_all("Compliance Issue", filters=compliance_filters, pluck="name")
 		total_count = len(all_issues)
 		compliance_issues = frappe.get_all(
-            "Compliance Issue",
-            fields=["*"],
-            filters=compliance_filters,
-            limit_start=start,
-            limit_page_length=page_size
-        )
+			"Compliance Issue",
+			fields=["*"],
+			filters=compliance_filters,
+			limit_start=start,
+			limit_page_length=page_size,
+		)
 		if minimize:
 			response_payload = [
-                ComplianceIssue(
-                    id=i.get("name"),
-                    date=i.get("date"),
-                    facility_name=i.get("facility_name")
-                ).model_dump()
-                for i in compliance_issues
-            ]
+				ComplianceIssue(
+					id=i.get("name"), date=i.get("date"), facility_name=i.get("facility_name")
+				).model_dump()
+				for i in compliance_issues
+			]
 		else:
 			response_payload = [
-                ComplianceIssues(
-                    id=i.get("name"),
-                    date=i.get("date"),
-                    facility_name=i.get("facility_name"),
-                    issue_description=i.get("issue_description"),
-                    issue_status=i.get("issue_status"),
-                    resolution_note=i.get("resolution_note"),
-                ).model_dump()
-                for i in compliance_issues
-            ]
+				ComplianceIssues(
+					id=i.get("name"),
+					date=i.get("date"),
+					facility_name=i.get("facility_name"),
+					issue_description=i.get("issue_description"),
+					issue_status=i.get("issue_status"),
+					resolution_note=i.get("resolution_note"),
+				).model_dump()
+				for i in compliance_issues
+			]
 		if debug_mode:
 			return api_response_formatter(
-                success=True,
-                data=response_payload,
-                status_code=200,
-                pagination=dict(
-                    current_page=page,
-                    page_size=page_size,
-                    start=start,
-                    end=min(end, total_count),
-                    count=total_count
-                )
-            )
+				success=True,
+				data=response_payload,
+				status_code=200,
+				pagination=dict(
+					current_page=page,
+					page_size=page_size,
+					start=start,
+					end=min(end, total_count),
+					count=total_count,
+				),
+			)
+
 		encrypted_payload = PIIEncryptionDecryption(payload=response_payload, agent=agent).encrypt_payload()
+		# encrypted_payload = encrypt_data_using_client_keys(data=response_payload, agent=agent)
+
 		return api_response_formatter(
-            success=True,
-            data=encrypted_payload,
-            status_code=200,
-            pagination=dict(
-                current_page=page,
-                page_size=page_size,
-                start=start,
-                end=min(end, total_count),
-                count=total_count
-            )
-        )
+			success=True,
+			data=encrypted_payload,
+			status_code=200,
+			pagination=dict(
+				current_page=page,
+				page_size=page_size,
+				start=start,
+				end=min(end, total_count),
+				count=total_count,
+			),
+		)
 	except frappe.ValidationError as ve:
 		frappe.log_error("Validation errors", str(ve))
 		frappe.local.response["http_status_code"] = 417
@@ -106,10 +109,10 @@ def fetch_issues(**kwargs):
 		frappe.local.response["http_status_code"] = 500
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
 		return
-	
+
+
 @frappe.whitelist()
 def create_issue(**kwargs):
-
 	data = kwargs
 	data.pop("cmd", None)
 	if isinstance(data, str):
@@ -136,13 +139,13 @@ def create_issue(**kwargs):
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Missing required parameters."
 		return
-	
+
 	response = combine_configurations_status()["compliance_issue_status"]
 	if issue_status not in response:
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Invalid compliance issue status."
 		return
-	facility = frappe.get_all("Health Facility", {"name": facility_name}, pluck = "name")
+	facility = frappe.get_all("Health Facility", {"name": facility_name}, pluck="name")
 	if not facility:
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Provided Facility does not exist. Please try again!"
@@ -162,19 +165,23 @@ def create_issue(**kwargs):
 		)
 		compliance_issue.save()
 		frappe.db.commit()
-	
+
 		created_issue = dict(
-			timestamp = compliance_issue.get("creation"),
-			issue_id = compliance_issue.get("name"),
-			date = compliance_issue.get("date"),
-			facility_name = compliance_issue.get("facility_name"),
-			issue_status = compliance_issue.get("issue_status"),
-			description = compliance_issue.get("issue_description"),
-			resolution_note = compliance_issue.get("resolution_note")
-			)
+			timestamp=compliance_issue.get("creation"),
+			issue_id=compliance_issue.get("name"),
+			date=compliance_issue.get("date"),
+			facility_name=compliance_issue.get("facility_name"),
+			issue_status=compliance_issue.get("issue_status"),
+			description=compliance_issue.get("issue_description"),
+			resolution_note=compliance_issue.get("resolution_note"),
+		)
 		if debug_mode:
 			return api_response_formatter(success=True, data=created_issue, status_code=200)
-		return api_response_formatter(success=True, data=PIIEncryptionDecryption(payload=created_issue, agent=agent).encrypt_payload(), status_code=200)
+		return api_response_formatter(
+			success=True,
+			data=PIIEncryptionDecryption(payload=created_issue, agent=agent).encrypt_payload(),
+			status_code=200,
+		)
 	except Exception as e:
 		frappe.log_error("Compliance Issue Creation Error", str(e))
 		frappe.local.response["http_status_code"] = 500
