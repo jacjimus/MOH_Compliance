@@ -1,0 +1,30 @@
+from compliance_360.utils.apply_encryption import DictionaryManager
+import frappe
+
+
+def encrypt_data_using_client_keys(**kwargs):
+	data = kwargs.get("data")
+	agent = kwargs.get("agent")
+	if not agent:
+		return {"status": "error", "message": "Agent is required for encryption"}
+
+	from identity_auth.identity_auth.doctype.identity_auth_settings.identity_auth_settings import (
+		DictionaryManager,
+	)
+	from identity_auth.identity_auth.api.get_agent_keys import get_afyalink_agent_keys
+
+	settings = frappe.get_doc("Identity Auth Settings")
+	public_key_res = get_afyalink_agent_keys(agent=agent)
+
+	if isinstance(public_key_res, dict) and public_key_res.get("status") == "error":
+		return public_key_res
+
+	try:
+		encrypter = DictionaryManager(
+			private_key_str=settings.default_hie_private_key,
+			public_key_str=public_key_res,
+		)
+		encrypted_data = encrypter.encrypt_data_v2(data)
+		return encrypted_data
+	except Exception as e:
+		return {"status": "error", "message": f"Encryption failed: {str(e)}"}
