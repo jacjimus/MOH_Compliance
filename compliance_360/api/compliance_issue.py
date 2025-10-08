@@ -17,12 +17,22 @@ def fetch_issues(**kwargs):
 		payload = json.loads(payload)
 	minimize = int(payload.get("minimize", 0))
 	debug_mode = int(payload.get("debug_mode", 0))
+
+	# filters
 	issue_status = (
 		frappe.request.args.get("status").replace("+", " ").replace("%20", " ").lower()
-	)  # decoding url econded params
+		if frappe.request.args.get("status")
+		else None
+	)
 	issue_id = frappe.request.args.get("id")
 	page = int(frappe.request.args.get("page", 1))
 	page_size = int(frappe.request.args.get("page_size", 5))
+	facility_name = (
+		frappe.request.args.get("facility_name").replace("+", " ").replace("%20", " ").lower()
+		if frappe.request.args.get("facility_name")
+		else None
+	)
+
 	start = (page - 1) * page_size
 	end = start + page_size
 
@@ -34,7 +44,7 @@ def fetch_issues(**kwargs):
 		frappe.local.response["error"] = "Failed to authorize the request."
 		return
 
-	if issue_status not in [status.lower() for status in compl_status_response]:
+	if issue_status and issue_status not in [status.lower() for status in compl_status_response]:
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Invalid compliance issue status."
 		return
@@ -44,6 +54,8 @@ def fetch_issues(**kwargs):
 		compliance_filters["name"] = issue_id
 	if issue_status:
 		compliance_filters["issue_status"] = issue_status
+	if facility_name:
+		compliance_filters["facility_name"] = facility_name
 
 	try:
 		# total_count = frappe.db.count("Compliance Issue", filters=compliance_filters)
