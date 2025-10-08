@@ -1,11 +1,9 @@
 import frappe
-import json
 from frappe import _
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.api.configurations import combine_configurations_status
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.schemas.compliance_issue import ComplianceIssue, ComplianceIssues
-# from .utils import encrypt_data_using_client_keys
 
 
 @frappe.whitelist()
@@ -13,23 +11,35 @@ def fetch_issues(**kwargs):
 	payload = kwargs
 	payload.pop("cmd", None)
 	if isinstance(payload, str):
-		payload = json.loads(payload)
+		payload = frappe.parse_json(payload)
 	minimize = int(payload.get("minimize", 0))
 	debug_mode = int(payload.get("debug_mode", 0))
-	issue_status = payload.get("status")
+
+	# filters
+	issue_status = (
+		payload.get("status").replace("+", " ").replace("%20", " ").lower() if payload.get("status") else None
+	)
 	issue_id = payload.get("id")
 	page = int(payload.get("page", 1))
 	page_size = int(payload.get("page_size", 5))
+	facility_name = (
+		payload.get("facility_name").replace("+", " ").replace("%20", " ").lower()
+		if payload.get("facility_name")
+		else None
+	)
+
 	start = (page - 1) * page_size
 	end = start + page_size
 
 	compl_status_response = combine_configurations_status().get("compliance_issue_status", [])
+
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 	if not agent:
 		frappe.local.response["http_status_code"] = 401
 		frappe.local.response["error"] = "Failed to authorize the request."
 		return
-	if issue_status and issue_status not in compl_status_response:
+
+	if issue_status and issue_status not in [status.lower() for status in compl_status_response]:
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Invalid compliance issue status."
 		return
@@ -39,6 +49,8 @@ def fetch_issues(**kwargs):
 		compliance_filters["name"] = issue_id
 	if issue_status:
 		compliance_filters["issue_status"] = issue_status
+	if facility_name:
+		compliance_filters["facility_name"] = facility_name
 
 	try:
 		# total_count = frappe.db.count("Compliance Issue", filters=compliance_filters)
@@ -83,10 +95,7 @@ def fetch_issues(**kwargs):
 					count=total_count,
 				),
 			)
-
 		encrypted_payload = PIIEncryptionDecryption(payload=response_payload, agent=agent).encrypt_payload()
-		# encrypted_payload = encrypt_data_using_client_keys(data=response_payload, agent=agent)
-
 		return api_response_formatter(
 			success=True,
 			data=encrypted_payload,
@@ -116,7 +125,7 @@ def create_issue(**kwargs):
 	data = kwargs
 	data.pop("cmd", None)
 	if isinstance(data, str):
-		data = json.loads(data)
+		data = frappe.parse_json(data)
 
 	compliance_issue = None
 	facility = None
@@ -190,7 +199,7 @@ def create_issue(**kwargs):
 
 
 @frappe.whitelist()
-def update_issue():
+def update_issue(**kwargs):
 	"""
 	Update a compliance issue
 
@@ -204,16 +213,50 @@ def update_issue():
 			APIResponse: API response with success status and updated compliance issue data
 	"""
 
-	request = frappe.parse_json(frappe.form_dict)
-	compliance_issue_id = frappe.request.path.split("/")[-2 if frappe.request.path[-1] == "/" else -1]
-	date = request.get("date")
-	issue_status = request.get("issue_status")
-	issue_description = request.get("issue_description")
-	resolution_note = request.get("resolution_note")
+	payload = kwargs
+	payload.pop("cmd", None)
 
-	# Validate date is in the future
+	if isinstance(payload, str):
+		payload = frappe.parse_json(payload)
+
+	compliance_issue_id = (
+		frappe.request.path.split("/")[4]
+		if len(frappe.request.path.split("/")) == 5 and frappe.request.path.split("/")[4] != ""
+		else None
+	)
+
+	date = payload.get("date")
+	issue_status = payload.get("issue_status")
+	issue_description = payload.get("issue_description")
+	resolution_note = payload.get("resolution_note")
+	agent = frappe.request.headers.get("X-HIE-AGENT")
+	debug_mode = payload.get("debug_mode")
+
+	# Check compliance Issue ID Exist
+	if not compliance_issue_id:
+		if len(frappe.request.path.split("/")) == 4:
+			frappe.local.response["http_status_code"] = 400
+			frappe.local.response["error"] = "Compliance Issue ID is required"
+			return
+		if frappe.request.path.split("/")[4]:
+			frappe.local.response["http_status_code"] = 400
+			frappe.local.response["error"] = "Trailing slash is not allowed on path"
+			return
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Compliance Issue ID is required"
+		return
+
+	# Check Agent Exist
+	if not agent:
+		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["error"] = "Failed to authorize the request."
+		return
+
+	# Validate date is not in the future
 	if date > frappe.utils.nowdate():
-		return api_response_formatter(data="Date cannot be in the future", status=400)
+		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["error"] = "Date cannot be in the future"
+		return
 
 	try:
 		compliance_issue = frappe.get_doc("Compliance Issue", name=compliance_issue_id)
@@ -222,8 +265,21 @@ def update_issue():
 		compliance_issue.resolution_note = resolution_note
 		compliance_issue.date = date
 		compliance_issue.save()
-	except Exception as e:
-		frappe.log_error(e, "Compliance Issue Update Error")
-		return api_response_formatter(data="Error when updating compliance issue", status=500)
+	except frappe.DoesNotExistError:
+		frappe.local.response["http_status_code"] = 404
+		frappe.local.response["error"] = "Compliance Issue not found."
+		return
 
-	return api_response_formatter(success=True, data=compliance_issue, status_code=200)
+	response = dict(
+		id=compliance_issue_id,
+		date=date,
+		issue_status=issue_status,
+		issue_description=issue_description,
+		resolution_note=resolution_note,
+	)
+
+	if debug_mode:
+		return api_response_formatter(success=True, data=response, status_code=200)
+
+	response = PIIEncryptionDecryption(payload=response, agent=agent).encrypt_payload()
+	return api_response_formatter(success=True, data=response, status_code=200)
