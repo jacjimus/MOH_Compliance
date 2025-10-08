@@ -17,16 +17,14 @@ def fetch_issues(**kwargs):
 
 	# filters
 	issue_status = (
-		frappe.request.args.get("status").replace("+", " ").replace("%20", " ").lower()
-		if frappe.request.args.get("status")
-		else None
+		payload.get("status").replace("+", " ").replace("%20", " ").lower() if payload.get("status") else None
 	)
-	issue_id = frappe.request.args.get("id")
-	page = int(frappe.request.args.get("page", 1))
-	page_size = int(frappe.request.args.get("page_size", 5))
+	issue_id = payload.get("id")
+	page = int(payload.get("page", 1))
+	page_size = int(payload.get("page_size", 5))
 	facility_name = (
-		frappe.request.args.get("facility_name").replace("+", " ").replace("%20", " ").lower()
-		if frappe.request.args.get("facility_name")
+		payload.get("facility_name").replace("+", " ").replace("%20", " ").lower()
+		if payload.get("facility_name")
 		else None
 	)
 
@@ -216,6 +214,7 @@ def update_issue(**kwargs):
 	"""
 
 	payload = kwargs
+	payload.pop("cmd", None)
 
 	if isinstance(payload, str):
 		payload = frappe.parse_json(payload)
