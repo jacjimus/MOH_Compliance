@@ -8,6 +8,7 @@ from compliance_360.schemas.compliance_issue import ComplianceIssue, ComplianceI
 # from .utils import encrypt_data_using_client_keys
 
 
+
 @frappe.whitelist()
 def fetch_issues(**kwargs):
 	payload = kwargs
@@ -16,20 +17,24 @@ def fetch_issues(**kwargs):
 		payload = json.loads(payload)
 	minimize = int(payload.get("minimize", 0))
 	debug_mode = int(payload.get("debug_mode", 0))
-	issue_status = payload.get("status")
-	issue_id = payload.get("id")
-	page = int(payload.get("page", 1))
-	page_size = int(payload.get("page_size", 5))
+	issue_status = (
+		frappe.request.args.get("status").replace("+", " ").replace("%20", " ").lower()
+	)  # decoding url econded params
+	issue_id = frappe.request.args.get("id")
+	page = int(frappe.request.args.get("page", 1))
+	page_size = int(frappe.request.args.get("page_size", 5))
 	start = (page - 1) * page_size
 	end = start + page_size
 
 	compl_status_response = combine_configurations_status().get("compliance_issue_status", [])
+
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 	if not agent:
 		frappe.local.response["http_status_code"] = 401
 		frappe.local.response["error"] = "Failed to authorize the request."
 		return
-	if issue_status and issue_status not in compl_status_response:
+
+	if issue_status not in [status.lower() for status in compl_status_response]:
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Invalid compliance issue status."
 		return
@@ -83,7 +88,10 @@ def fetch_issues(**kwargs):
 					count=total_count,
 				),
 			)
+<<<<<<< HEAD
 
+=======
+>>>>>>> 425787e (bug_fix: Added url decoding for issue status url param and changed the access method for url params to frappe.request.args.get)
 		encrypted_payload = PIIEncryptionDecryption(payload=response_payload, agent=agent).encrypt_payload()
 		# encrypted_payload = encrypt_data_using_client_keys(data=response_payload, agent=agent)
 
