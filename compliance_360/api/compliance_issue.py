@@ -4,8 +4,6 @@ from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.api.configurations import combine_configurations_status
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.schemas.compliance_issue import ComplianceIssue, ComplianceIssues
-# from .utils import encrypt_data_using_client_keys
-
 
 
 @frappe.whitelist()
@@ -99,13 +97,7 @@ def fetch_issues(**kwargs):
 					count=total_count,
 				),
 			)
-<<<<<<< HEAD
-
-=======
->>>>>>> 425787e (bug_fix: Added url decoding for issue status url param and changed the access method for url params to frappe.request.args.get)
 		encrypted_payload = PIIEncryptionDecryption(payload=response_payload, agent=agent).encrypt_payload()
-		# encrypted_payload = encrypt_data_using_client_keys(data=response_payload, agent=agent)
-
 		return api_response_formatter(
 			success=True,
 			data=encrypted_payload,
