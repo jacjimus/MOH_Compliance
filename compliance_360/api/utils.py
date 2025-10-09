@@ -1,5 +1,6 @@
 from compliance_360.utils.apply_encryption import DictionaryManager
 import frappe
+from typing import Optional, Union, Any
 
 
 def encrypt_data_using_client_keys(**kwargs):
@@ -28,3 +29,17 @@ def encrypt_data_using_client_keys(**kwargs):
 		return encrypted_data
 	except Exception as e:
 		return {"status": "error", "message": f"Encryption failed: {str(e)}"}
+
+
+def parse_url_param(param: Optional[str], fallback=None) -> Union[str, Optional[Any]]:
+	if isinstance(fallback, int):
+		param = int(param) if param else fallback
+	if isinstance(fallback, float):
+		param = float(param) if param else fallback
+	if isinstance(fallback, bool):
+		param = bool(param) if param else fallback
+	if param and isinstance(fallback, str):
+		param = param.replace("+", " ").lower().strip() if "+" in param else fallback
+		param = param.replace("%20", " ").lower().strip() if "%20" in param else fallback
+
+	return param
