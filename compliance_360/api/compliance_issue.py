@@ -112,9 +112,9 @@ def build_issue(i):
         id=i.get("name"),
         date=i.get("date"),
         facility_name=i.get("facility_name"),
-        issue_description=i.get("issue_description") or "",
-        issue_status=i.get("issue_status") or "",
-        resolution_note=i.get("resolution_note",) or "",
+        issue_description=i.get("issue_description",""),
+        issue_status=i.get("issue_status", ""),
+        resolution_note=i.get("resolution_note",""),
     ).model_dump()
 
 @frappe.whitelist()
