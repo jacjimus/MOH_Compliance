@@ -139,21 +139,34 @@ def create_issue(**kwargs):
 
 	debug_mode = int(data.get("debug_mode", 0))
 
+	# Validate required fields
+	required_fields = ["date", "facility_name", "issue_status", "issue_description"]
+	missing_fields = [f for f in required_fields if not data.get(f)]
+
+	if missing_fields:
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = f"Missing required fields: {', '.join(missing_fields)}"
+		return
+
+
 	if not agent:
 		frappe.local.response["http_status_code"] = 401
 		frappe.local.response["error"] = "Failed to authorize the request."
 		return
 
-	if not date or not facility_name or not issue_status or not issue_description or not resolution_note:
-		frappe.local.response["http_status_code"] = 400
-		frappe.local.response["error"] = "Missing required parameters."
-		return
+	# if not date or not facility_name or not issue_status or not issue_description
+	# 	frappe.local.response["http_status_code"] = 400
+	# 	frappe.local.response["error"] = "Missing required parameters."
+	# 	return
 
+	# Check if issue status is valid
 	response = combine_configurations_status()["compliance_issue_status"]
 	if issue_status not in response:
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Invalid compliance issue status."
 		return
+
+	# Check if facility exists
 	facility = frappe.get_all("Health Facility", {"name": facility_name}, pluck="name")
 	if not facility:
 		frappe.local.response["http_status_code"] = 400
@@ -161,7 +174,24 @@ def create_issue(**kwargs):
 		return
 	facility_name = facility[0]
 
+	# Check for duplicate issue
+	existing_issue = frappe.get_all(
+		"Compliance Issue",
+		filters={
+		    "date": date,
+		    "facility_name": facility_name,
+		    "issue_description": issue_description
+		},
+		pluck="name"
+	)
+
+	if existing_issue:
+		frappe.local.response["http_status_code"] = 409
+		frappe.local.response["error"] = f"An issue with the same details already exists: {existing_issue[0]}"
+		return
+
 	try:
+		# Create a new compliance issue
 		compliance_issue = frappe.get_doc(
 			{
 				"doctype": "Compliance Issue",
