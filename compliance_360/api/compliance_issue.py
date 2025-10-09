@@ -4,6 +4,7 @@ from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.api.configurations import combine_configurations_status
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.schemas.compliance_issue import ComplianceIssue, ComplianceIssues
+from .utils import parse_param
 
 
 @frappe.whitelist()
@@ -16,17 +17,11 @@ def fetch_issues(**kwargs):
 	debug_mode = int(payload.get("debug_mode", 0))
 
 	# filters
-	issue_status = (
-		payload.get("status").replace("+", " ").replace(" ", " ").lower() if payload.get("status") else None
-	)
-	issue_id = payload.get("id")
-	page = int(payload.get("page", 1))
-	page_size = int(payload.get("page_size", 5))
-	facility_name = (
-		payload.get("facility_name").replace("+", " ").replace(" ", " ").lower()
-		if payload.get("facility_name")
-		else None
-	)
+	issue_status = parse_param(payload.get("status"))
+	issue_id = parse_param(payload.get("id"))
+	page = parse_param(payload.get("page"), 1)
+	page_size = parse_param(payload.get("page_size"), 5)
+	facility_name = parse_param(payload.get("facility_name"))
 
 	start = (page - 1) * page_size
 	end = start + page_size
@@ -54,8 +49,7 @@ def fetch_issues(**kwargs):
 
 	try:
 		# total_count = frappe.db.count("Compliance Issue", filters=compliance_filters)
-		all_issues = frappe.get_all("Compliance Issue", filters=compliance_filters, pluck="name")
-		total_count = len(all_issues)
+		# all_issues = frappe.get_all("Compliance Issue", filters=compliance_filters, pluck="name")
 		compliance_issues = frappe.get_all(
 			"Compliance Issue",
 			fields=["*"],
@@ -63,6 +57,9 @@ def fetch_issues(**kwargs):
 			limit_start=start,
 			limit_page_length=page_size,
 		)
+
+		total_count = len(compliance_issues)
+
 		if minimize:
 			response_payload = [
 				ComplianceIssue(
@@ -131,13 +128,12 @@ def create_issue(**kwargs):
 	facility = None
 
 	agent = frappe.request.headers.get("X-HIE-AGENT")
-	date = data.get("date")
-	facility_name = data.get("facility_name")
-	issue_status = data.get("issue_status")
-	issue_description = data.get("issue_description")
-	resolution_note = data.get("resolution_note")
-
-	debug_mode = int(data.get("debug_mode", 0))
+	date = parse_param(data.get("date"))
+	facility_name = parse_param(data.get("facility_name"))
+	issue_status = parse_param(data.get("issue_status"))
+	issue_description = parse_param(data.get("issue_description"))
+	resolution_note = parse_param(data.get("resolution_note"))
+	debug_mode = parse_param(data.get("debug_mode"), 0)
 
 	# Validate required fields
 	required_fields = ["date", "facility_name", "issue_status", "issue_description"]
@@ -147,7 +143,6 @@ def create_issue(**kwargs):
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = f"Missing required fields: {', '.join(missing_fields)}"
 		return
-
 
 	if not agent:
 		frappe.local.response["http_status_code"] = 401
@@ -177,17 +172,13 @@ def create_issue(**kwargs):
 	# Check for duplicate issue
 	existing_issue = frappe.get_all(
 		"Compliance Issue",
-		filters={
-		    "date": date,
-		    "facility_name": facility_name,
-		    "issue_description": issue_description
-		},
-		pluck="name"
+		filters={"date": date, "facility_name": facility_name, "issue_description": issue_description},
+		pluck="name",
 	)
 
 	if existing_issue:
 		frappe.local.response["http_status_code"] = 409
-		frappe.local.response["error"] = f"An issue with the same details already exists: {existing_issue[0]}"
+		frappe.local.response["error"] = f"Compliance issue with id {existing_issue[0]} exist."
 		return
 
 	try:
@@ -255,12 +246,12 @@ def update_issue(**kwargs):
 		else None
 	)
 
-	date = payload.get("date")
-	issue_status = payload.get("issue_status")
-	issue_description = payload.get("issue_description")
-	resolution_note = payload.get("resolution_note")
+	date = parse_param(payload.get("date"))
+	issue_status = parse_param(payload.get("issue_status"))
+	issue_description = parse_param(payload.get("issue_description"))
+	resolution_note = parse_param(payload.get("resolution_note"))
 	agent = frappe.request.headers.get("X-HIE-AGENT")
-	debug_mode = payload.get("debug_mode")
+	debug_mode = parse_param(payload.get("debug_mode"), 0)
 
 	# Check compliance Issue ID Exist
 	if not compliance_issue_id:
