@@ -24,7 +24,7 @@ def fetch_issues(**kwargs):
 
     issue_id = payload.get("id")
     page = int(payload.get("page", 1))
-    page_size = int(payload.get("page_size", 5))
+    page_size = int(payload.get("page_size", 10))
     facility_name = (
         payload.get("facility_name").replace("+", " ").replace("%20", " ").lower()
         if payload.get("facility_name")
@@ -76,18 +76,7 @@ def fetch_issues(**kwargs):
                 for i in compliance_issues
             ]
         else:
-            response_payload = []
-            for i in compliance_issues:
-                response_payload.append(
-                    ComplianceIssues(
-                        id=i.get("name"),
-                        date=i.get("date"),
-                        facility_name=i.get("facility_name"),
-                        issue_description=i.get("issue_description") or "",
-                        issue_status=i.get("issue_status") or "",
-                        resolution_note=i.get("resolution_note") or "",
-                    ).model_dump()
-                )
+            response_payload = [build_issue(i) for i in compliance_issues]
 
         pagination_info = dict(
             current_page=page,
@@ -118,7 +107,15 @@ def fetch_issues(**kwargs):
         frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
         return
 
-
+def build_issue(i):
+    return ComplianceIssues(
+        id=i.get("name"),
+        date=i.get("date"),
+        facility_name=i.get("facility_name"),
+        issue_description=i.get("issue_description") or "",
+        issue_status=i.get("issue_status") or "",
+        resolution_note=i.get("resolution_note",) or "",
+    ).model_dump()
 
 @frappe.whitelist()
 def create_issue(**kwargs):
