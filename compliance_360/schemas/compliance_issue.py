@@ -18,7 +18,7 @@ class ComplianceIssues(BaseModel):
     facility_name:str
     issue_description:str
     issue_status:Optional[str]
-    resolution_note:str
+    resolution_note:Optional[str]
 
     @field_validator("date", mode="before")
     def convert(cls, v):
