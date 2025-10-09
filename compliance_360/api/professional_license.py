@@ -1,9 +1,30 @@
 import frappe
 from .utils import parse_url_param
 from compliance_360.schemas.format_response import api_response_formatter
+from typing import Any, List
 
-# from compliance_360.schemas.professional_license import ProfessionalLicense, ProfessionalLicenses
+from compliance_360.schemas.professional_license import (
+	LicenseRecord,
+	ProfessionalLicense,
+	ProfessionalLicenseDetail,
+)
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
+
+
+def extract_license_fields(licenses: List[Any]) -> List[LicenseRecord]:
+	"""
+	Extract license fields from a given license doctype.
+	"""
+	return [
+		LicenseRecord(
+			license_reference=field.license_reference,
+			license_type=field.license_type,
+			payment_status=field.payment_status,
+			professional_license_status=None,
+			facility_license_status=None,
+		).model_dump()
+		for field in licenses
+	]
 
 
 @frappe.whitelist()
@@ -18,7 +39,10 @@ def fetch_health_professional_license(**kwargs):
 
 	license_no = parse_url_param(payload.get("license_no"))
 	identification_no = parse_url_param(payload.get("identification_no"))
+	identification_type = parse_url_param(payload.get("identification_type"))
 	first_name = parse_url_param(payload.get("first_name"))
+	middle_name = parse_url_param(payload.get("middle_name"))
+	last_name = parse_url_param(payload.get("last_name"))
 	debug_mode = parse_url_param(payload.get("debug_mode"), False)
 	minimize = parse_url_param(payload.get("minimize"), False)
 	page = parse_url_param(payload.get("page"), 1)
@@ -37,25 +61,40 @@ def fetch_health_professional_license(**kwargs):
 	health_professional_filters = {}
 
 	if license_no:
-		health_professional_filters["license_no"] = license_no
+		health_professional_filters["license_number"] = license_no
 	if identification_no:
-		health_professional_filters["identification_no"] = identification_no
+		health_professional_filters["identification_number"] = identification_no
 	if first_name:
 		health_professional_filters["first_name"] = first_name
-	return health_professional_filters
+	if middle_name:
+		health_professional_filters["middle_name"] = middle_name
+	if identification_type:
+		health_professional_filters["identification_type"] = identification_type
+	if last_name:
+		health_professional_filters["last_name"] = last_name
+
 	response = []
 	try:
-		all_licenses = frappe.get_all(
-			"Professional License", filters=health_professional_filters, pluck="name"
-		)
-		total_count = len(all_licenses)
-		professional_licenses = frappe.get_all(
+		# all_licenses = frappe.get_list("Professional License", filters=health_professional_filters)
+		professional_licenses = frappe.get_list(
 			"Professional License",
 			fields=["*"],
 			filters=health_professional_filters,
 			limit_start=start,
 			limit_page_length=page_size,
 		)
+
+		total_count = len(professional_licenses)
+
+		# Doing this to fetch the licenses field
+		professional_license_docs = [
+			frappe.get_doc(
+				"Professional License",
+				pro_license.name,
+			)
+			for pro_license in professional_licenses
+		]
+
 		if minimize:
 			response = [
 				ProfessionalLicense(
@@ -63,11 +102,11 @@ def fetch_health_professional_license(**kwargs):
 					identification_type=record.identification_type,
 					identification_number=record.identification_number,
 				).model_dump()
-				for record in professional_licenses
+				for record in professional_license_docs
 			]
 		else:
 			response = [
-				ProfessionalLicenses(
+				ProfessionalLicenseDetail(
 					license_number=record.license_number,
 					identification_type=record.identification_type,
 					identification_number=record.identification_number,
@@ -76,9 +115,9 @@ def fetch_health_professional_license(**kwargs):
 					last_name=record.last_name,
 					date_of_birth=record.date_of_birth,
 					gender=record.gender,
-					licenses=record.licenses,
+					licenses=extract_license_fields(record.licenses),
 				).model_dump()
-				for record in professional_licenses
+				for record in professional_license_docs
 			]
 
 		if debug_mode:
