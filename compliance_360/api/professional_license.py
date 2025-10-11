@@ -1,5 +1,5 @@
 import frappe
-from .utils import parse_url_param
+from .utils import parse_param
 from compliance_360.schemas.format_response import api_response_formatter
 from typing import Any, List
 
@@ -37,16 +37,16 @@ def fetch_health_professional_license(**kwargs):
 	if isinstance(payload, str):
 		payload = frappe.parse_json(payload)
 
-	license_no = parse_url_param(payload.get("license_no"))
-	identification_no = parse_url_param(payload.get("identification_no"))
-	identification_type = parse_url_param(payload.get("identification_type"))
-	first_name = parse_url_param(payload.get("first_name"))
-	middle_name = parse_url_param(payload.get("middle_name"))
-	last_name = parse_url_param(payload.get("last_name"))
-	debug_mode = parse_url_param(payload.get("debug_mode"), False)
-	minimize = parse_url_param(payload.get("minimize"), False)
-	page = parse_url_param(payload.get("page"), 1)
-	page_size = parse_url_param(payload.get("page_size"), 5)
+	license_no = parse_param(payload.get("license_no"))
+	identification_no = parse_param(payload.get("identification_no"))
+	identification_type = parse_param(payload.get("identification_type"))
+	first_name = parse_param(payload.get("first_name"))
+	middle_name = parse_param(payload.get("middle_name"))
+	last_name = parse_param(payload.get("last_name"))
+	debug_mode = parse_param(payload.get("debug_mode"), False)
+	minimize = parse_param(payload.get("minimize"), False)
+	page = parse_param(payload.get("page"), 1)
+	page_size = parse_param(payload.get("page_size"), 5)
 
 	start = (page - 1) * page_size
 	end = start + page_size
