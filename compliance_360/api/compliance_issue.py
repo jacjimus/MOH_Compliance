@@ -240,11 +240,13 @@ def update_issue(**kwargs):
 	if isinstance(payload, str):
 		payload = frappe.parse_json(payload)
 
-	compliance_issue_id = (
-		frappe.request.path.split("/")[4]
-		if len(frappe.request.path.split("/")) == 5 and frappe.request.path.split("/")[4] != ""
-		else None
-	)
+	# compliance_issue_id = (
+	# 	frappe.request.path.split("/")[4]
+	# 	if len(frappe.request.path.split("/")) == 5 and frappe.request.path.split("/")[4] != ""
+	# 	else None
+	# )
+
+	compliance_issue_id = parse_param(payload.get("id"))
 
 	date = parse_param(payload.get("date"))
 	issue_status = parse_param(payload.get("issue_status"))
@@ -253,19 +255,33 @@ def update_issue(**kwargs):
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 	debug_mode = parse_param(payload.get("debug_mode"), 0)
 
-	# Check compliance Issue ID Exist
+
+
 	if not compliance_issue_id:
-		if len(frappe.request.path.split("/")) == 4:
-			frappe.local.response["http_status_code"] = 400
-			frappe.local.response["error"] = "Compliance Issue ID is required"
-			return
-		if frappe.request.path.split("/")[4]:
-			frappe.local.response["http_status_code"] = 400
-			frappe.local.response["error"] = "Trailing slash is not allowed on path"
-			return
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Compliance Issue ID is required"
 		return
+
+	if not issue_description:
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Compliance Issue Description is required"
+		return
+
+	compl_status_response = combine_configurations_status().get("compliance_issue_status", [])
+
+	if issue_status and issue_status not in [status.lower() for status in compl_status_response]:
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Invalid compliance issue status."
+		return
+
+
+	# 	if frappe.request.path.split("/")[4]:
+	# 		frappe.local.response["http_status_code"] = 400
+	# 		frappe.local.response["error"] = "Trailing slash is not allowed on path"
+	# 		return
+	# 	frappe.local.response["http_status_code"] = 400
+	# 	frappe.local.response["error"] = "Compliance Issue ID is required"
+	# 	return
 
 	# Check Agent Exist
 	if not agent:
@@ -274,7 +290,7 @@ def update_issue(**kwargs):
 		return
 
 	# Validate date is not in the future
-	if date > frappe.utils.nowdate():
+	if date and date > frappe.utils.nowdate():
 		frappe.local.response["http_status_code"] = 401
 		frappe.local.response["error"] = "Date cannot be in the future"
 		return

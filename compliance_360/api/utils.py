@@ -41,7 +41,13 @@ def parse_param(param: Optional[str], fallback=None) -> Union[Optional[str], int
 		parsed_param = bool(param) if param else fallback
 	if param and isinstance(param, str) and "+" in param:
 		parsed_param = param.replace("+", " ").lower().strip()
-	if param and isinstance(param, str) and "%20" in param:
+	elif param and isinstance(param, str) and "%20" in param:
 		parsed_param = param.replace("%20", " ").lower().strip()
+	elif param and isinstance(param, str) and "%2B" in param:
+		parsed_param = param.replace("%2B", "+").lower().strip()
+	else :
+		parsed_param = param
+
+
 
 	return parsed_param
