@@ -1,7 +1,6 @@
 from compliance_360.utils.apply_encryption import DictionaryManager
 import frappe
-from typing import Optional, Union, Any
-
+from typing import Optional, Union
 
 def encrypt_data_using_client_keys(**kwargs):
 	data = kwargs.get("data")
@@ -31,16 +30,24 @@ def encrypt_data_using_client_keys(**kwargs):
 		return {"status": "error", "message": f"Encryption failed: {str(e)}"}
 
 
-def parse_param(param: Optional[str], fallback=None) -> Union[str, Optional[Any]]:
-	if isinstance(fallback, int):
-		param = int(param) if param else fallback
-	if isinstance(fallback, float):
-		param = float(param) if param else fallback
-	if isinstance(fallback, bool):
-		param = bool(param) if param else fallback
-	if param and isinstance(param, str) and "+" in param:
-		param = param.replace("+", " ").lower().strip()
-	if param and isinstance(param, str) and "%20" in param:
-		param = param.replace("%20", " ").lower().strip()
+def parse_param(param: Optional[str], fallback=None) -> Union[Optional[str], int, float, bool]:
+	parsed_param: Union[Optional[str], int, float, bool] = fallback
 
-	return param
+	if isinstance(fallback, int):
+		parsed_param = int(param) if param else fallback
+	if isinstance(fallback, float):
+		parsed_param = float(param) if param else fallback
+	if isinstance(fallback, bool):
+		parsed_param = bool(param) if param else fallback
+	if param and isinstance(param, str) and "+" in param:
+		parsed_param = param.replace("+", " ").lower().strip()
+	elif param and isinstance(param, str) and "%20" in param:
+		parsed_param = param.replace("%20", " ").lower().strip()
+	elif param and isinstance(param, str) and "%2B" in param:
+		parsed_param = param.replace("%2B", "+").lower().strip()
+	else :
+		parsed_param = param
+
+
+
+	return parsed_param
