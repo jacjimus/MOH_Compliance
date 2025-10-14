@@ -4,7 +4,7 @@ from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.api.configurations import combine_configurations_status
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.schemas.compliance_issue import ComplianceIssue, ComplianceIssues
-from .utils import parse_param
+from utils.common import parse_param
 
 
 @frappe.whitelist()

@@ -1,5 +1,5 @@
 import frappe
-from .utils import parse_param
+from utils.common import parse_param
 from compliance_360.schemas.format_response import api_response_formatter
 from typing import Any, List
 
