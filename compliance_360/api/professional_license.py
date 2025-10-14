@@ -76,49 +76,7 @@ def fetch_health_professional_license(**kwargs):
 	response = []
 	try:
 		# all_licenses = frappe.get_list("Professional License", filters=health_professional_filters)
-		professional_licenses = frappe.get_list(
-			"Professional License",
-			fields=["*"],
-			filters=health_professional_filters,
-			limit_start=start,
-			limit_page_length=page_size,
-		)
-
-		total_count = len(professional_licenses)
-
-		# Doing this to fetch the licenses field
-		professional_license_docs = [
-			frappe.get_doc(
-				"Professional License",
-				pro_license.name,
-			)
-			for pro_license in professional_licenses
-		]
-
-		if minimize:
-			response = [
-				ProfessionalLicense(
-					license_number=record.license_number,
-					identification_type=record.identification_type,
-					identification_number=record.identification_number,
-				).model_dump()
-				for record in professional_license_docs
-			]
-		else:
-			response = [
-				ProfessionalLicenseDetail(
-					license_number=record.license_number,
-					identification_type=record.identification_type,
-					identification_number=record.identification_number,
-					first_name=record.first_name,
-					middle_name=record.middle_name,
-					last_name=record.last_name,
-					date_of_birth=record.date_of_birth,
-					gender=record.gender,
-					licenses=extract_license_fields(record.licenses),
-				).model_dump()
-				for record in professional_license_docs
-			]
+		response,total_count = get_data(health_professional_filters, minimize, start, end)
 
 		if debug_mode:
 			return api_response_formatter(
@@ -156,5 +114,51 @@ def fetch_health_professional_license(**kwargs):
 	except Exception as e:
 		frappe.log_error("Unexpected errors", str(e))
 		frappe.local.response["http_status_code"] = 500
-		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
+		frappe.local.response["error"] = str(e)
 		return
+
+def get_data(health_professional_filters, minimize, start, page_size):
+	professional_licenses = frappe.get_list(
+			"Professional License",
+			fields=["*"],
+			filters=health_professional_filters,
+			limit_start=start,
+			limit_page_length=page_size,
+		)
+
+	total_count = len(professional_licenses)
+
+		# Doing this to fetch the licenses field
+	professional_license_docs = [
+			frappe.get_doc(
+				"Professional License",
+				pro_license.name,
+			)
+			for pro_license in professional_licenses
+		]
+
+	if minimize:
+			response = [
+				ProfessionalLicense(
+					license_number=record.license_number,
+					identification_type=record.identification_type,
+					identification_number=record.identification_number,
+				).model_dump()
+				for record in professional_license_docs
+			]
+	else:
+		response = [
+			ProfessionalLicenseDetail(
+				license_number=record.license_number,
+				identification_type=record.identification_type,
+				identification_number=record.identification_number,
+				first_name=record.first_name,
+				middle_name=record.middle_name,
+				last_name=record.last_name,
+				date_of_birth=record.date_of_birth,
+				gender=record.gender,
+				licenses=extract_license_fields(record.licenses),
+			).model_dump()
+			for record in professional_license_docs
+		]
+	return response, total_count

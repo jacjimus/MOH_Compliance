@@ -1,5 +1,9 @@
 import frappe
-from .utils import parse_param
+from compliance_360.utils.common import parse_param
+from compliance_360.api.professional_license import get_data as get_professional_data
+from compliance_360.api.facility_license import get_data as get_facility_data
+from compliance_360.schemas.format_response import api_response_formatter
+from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 
 @frappe.whitelist()
 def fetch_all(**kwargs):
@@ -8,7 +12,7 @@ def fetch_all(**kwargs):
 	"""Fetches and returns dashboard data for the Compliance 360 application."""
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 	debug_mode = parse_param(payload.get("debug_mode", 0))
-	type = parse_param(payload.get("type", "professional"))
+	type = parse_param(payload.get("license_type"))
 	name = parse_param(payload.get("name", ""))
 	license_status = parse_param(payload.get("license_status", ""))
 	page = parse_param(payload.get("page"), 1)
@@ -16,86 +20,55 @@ def fetch_all(**kwargs):
 	start = (page - 1) * page_size
 	end = start + page_size
 
+	if(type not in ["professional license", "facility license"]):
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "license_type should be either 'Professional License' or 'Facility License'."
+		return
+
 	if not agent:
 			frappe.local.response["http_status_code"] = 401
 			frappe.local.response["error"] = "Failed to authorize the request."
 			return
+	filter = {"parenttype": type}
 
 	card_metrics = {
 		"total_licenses": frappe.db.count("License Record"),
-		"expired_licenses": frappe.db.count("License Record", filters={"license_status": "Expired"}),
-		"approved_licenses": frappe.db.count("License Record", filters={"license_status": "Approved"}),
-		"denied_licenses": frappe.db.count("License Record", filters={"license_status": "Denied"}),
+		"expired_licenses": frappe.db.count("License Record", filters={**filter, "license_status": "Expired"}),
+		"approved_licenses": frappe.db.count("License Record", filters={**filter,"license_status": "Approved"}),
+		"denied_licenses": frappe.db.count("License Record", filters={**filter,"license_status": "Denied"}),
 	}
-	_filters = {}
-	if name:
-		_filters["name"] = name
-	if license_status:
-		_filters["issue_status"] = license_status
-
-	try:
-		# total_count = frappe.db.count("Compliance Issue", filters=compliance_filters)
-		# all_issues = frappe.get_all("Compliance Issue", filters=compliance_filters, pluck="name")
-		licenses = frappe.get_all(
-			"Professional Licenses",
-			fields=["*"],
-			filters=_filters,
-			limit_start=start,
-			limit_page_length=page_size,
-		)
-
-		total_count = len(licenses)
 
 
-		response_payload = [
-			ProfessionalLicenses(
-					id=i.get("name"),
-					date=i.get("date"),
-					facility_name=i.get("facility_name"),
-					issue_description=i.get("issue_description"),
-					issue_status=i.get("issue_status"),
-					resolution_note=i.get("resolution_note"),
-				).model_dump()
-				for i in compliance_issues
-			]
-		if debug_mode:
+	minimize=False
+	professional_licenses = get_professional_data({}, minimize, start, end)
+	facility_licenses = get_facility_data({}, minimize, start, end)
+	data_response = {**card_metrics, "professional_licenses": professional_licenses, "facility_licenses": facility_licenses}
+	if debug_mode:
 			return api_response_formatter(
 				success=True,
-				data=response_payload,
+				data=data_response,
 				status_code=200,
 				pagination=dict(
 					current_page=page,
 					page_size=page_size,
 					start=start,
-					end=min(end, total_count),
-					count=total_count,
+					#end=min(end, len(professional_licenses)),
+					#count=len(professional_licenses),
 				),
 			)
-		encrypted_payload = PIIEncryptionDecryption(payload=response_payload, agent=agent).encrypt_payload()
-		return api_response_formatter(
+
+	response = PIIEncryptionDecryption(payload=data_response, agent=agent).encrypt_payload()
+	return api_response_formatter(
 			success=True,
-			data=encrypted_payload,
+			data=response,
 			status_code=200,
 			pagination=dict(
 				current_page=page,
 				page_size=page_size,
 				start=start,
-				end=min(end, total_count),
-				count=total_count,
+				#end=min(end, len(professional_licenses)),
+				#count=len(professional_licenses),
 			),
 		)
-	except frappe.ValidationError as ve:
-		frappe.log_error("Validation errors", str(ve))
-		frappe.local.response["http_status_code"] = 417
-		frappe.local.response["error"] = "Failed to load compliance issues."
-		return
-	except Exception as e:
-		frappe.log_error("Unexpected errors", str(e))
-		frappe.local.response["http_status_code"] = 500
-		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
-		return
 
 
-
-
-	return card_metrics
