@@ -33,7 +33,7 @@ def get_facility_license_status_options():
         return options or default_options
     except Exception:
         return default_options
-    
+
 @frappe.whitelist()
 def get_license_types():
     try:
@@ -42,7 +42,15 @@ def get_license_types():
         return options
     except Exception:
         return []
-    
+@frappe.whitelist()
+def get_category_of_practices():
+    try:
+        config = frappe.get_doc("Regulator Configuration Settings")
+        options = [row.category_name for row in config.category_of_practices]
+        return options
+    except Exception:
+        return []
+
 @frappe.whitelist()
 def get_compliance_issue_status():
     try:
@@ -66,6 +74,7 @@ def combine_configurations_status():
         prof_license_status = get_professional_license_status_options(),
         fac_license_status = get_facility_license_status_options(),
         license_types = get_license_types(),
+        category_of_practice = get_category_of_practices(),
         compliance_issue_status = get_compliance_issue_status(),
         facility_classifications = get_facility_classifications()
         )

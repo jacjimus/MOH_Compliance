@@ -218,6 +218,7 @@ def create_issue(**kwargs):
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
 		return
 
+@frappe.whitelist()
 
 @frappe.whitelist()
 def update_issue(**kwargs):

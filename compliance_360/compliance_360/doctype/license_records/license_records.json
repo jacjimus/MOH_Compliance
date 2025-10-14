@@ -8,10 +8,8 @@
  "field_order": [
   "license_reference",
   "payment_status",
-  "is_active",
   "column_break_vohu",
-  "professional_license_status",
-  "facility_license_status",
+  "license_status",
   "license_type"
  ],
  "fields": [
@@ -25,39 +23,32 @@
   },
   {
    "fieldname": "payment_status",
-   "fieldtype": "Data",
-   "label": "Payment Status"
-  },
-  {
-   "fieldname": "professional_license_status",
    "fieldtype": "Select",
-   "label": "Professional License Status"
-  },
-  {
-   "fieldname": "facility_license_status",
-   "fieldtype": "Select",
-   "label": "Facility License Status"
-  },
-  {
-   "fieldname": "license_type",
-   "fieldtype": "Select",
-   "label": "License Type"
+   "label": "Payment Status",
+   "options": "\nPaid\nPending"
   },
   {
    "fieldname": "column_break_vohu",
    "fieldtype": "Column Break"
   },
   {
-   "default": "0",
-   "fieldname": "is_active",
-   "fieldtype": "Check",
-   "label": "Is Active"
+   "fieldname": "license_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "License Status",
+   "reqd": 1
+  },
+  {
+   "fieldname": "license_type",
+   "fieldtype": "Select",
+   "label": "Category of Practice"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-02 21:05:42.112498",
+ "modified": "2025-10-14 13:48:54.044306",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "License Records",
