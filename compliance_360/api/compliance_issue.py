@@ -4,7 +4,7 @@ from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.api.configurations import combine_configurations_status
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.schemas.compliance_issue import ComplianceIssue, ComplianceIssues
-from .utils import parse_param
+from compliance_360.utils.common import parse_param
 
 
 @frappe.whitelist()
@@ -26,7 +26,7 @@ def fetch_issues(**kwargs):
 	start = (page - 1) * page_size
 	end = start + page_size
 
-	compl_status_response = combine_configurations_status().get("compliance_issue_status", [])
+	issue_statuses = combine_configurations_status().get("compliance_issue_status", [])
 
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 	if not agent:
@@ -34,9 +34,9 @@ def fetch_issues(**kwargs):
 		frappe.local.response["error"] = "Failed to authorize the request."
 		return
 
-	if issue_status and issue_status not in [status.lower() for status in compl_status_response]:
+	if issue_status and issue_status not in [status.lower() for status in issue_statuses]:
 		frappe.local.response["http_status_code"] = 400
-		frappe.local.response["error"] = "Invalid compliance issue status."
+		frappe.local.response["error"] = f"Invalid compliance issue status. Valid Issue Statuses: {issue_statuses}"
 		return
 
 	compliance_filters = {}
@@ -155,10 +155,10 @@ def create_issue(**kwargs):
 	# 	return
 
 	# Check if issue status is valid
-	response = combine_configurations_status()["compliance_issue_status"]
-	if issue_status not in response:
+	issue_statuses = combine_configurations_status()["compliance_issue_status"]
+	if issue_status and issue_status not in [status.lower() for status in issue_statuses]:
 		frappe.local.response["http_status_code"] = 400
-		frappe.local.response["error"] = "Invalid compliance issue status."
+		frappe.local.response["error"] = f"Invalid compliance issue status. Valid Issue Statuses: {issue_statuses}"
 		return
 
 	# Check if facility exists
@@ -252,7 +252,7 @@ def update_issue(**kwargs):
 	date = parse_param(payload.get("date"))
 	issue_status = parse_param(payload.get("issue_status"))
 	issue_description = parse_param(payload.get("issue_description"))
-	resolution_note = parse_param(payload.get("resolution_note"))
+	resolution_note = parse_param(payload.get("resolution_note"), "")
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 	debug_mode = parse_param(payload.get("debug_mode"), 0)
 
@@ -268,11 +268,11 @@ def update_issue(**kwargs):
 		frappe.local.response["error"] = "Compliance Issue Description is required"
 		return
 
-	compl_status_response = combine_configurations_status().get("compliance_issue_status", [])
+	issue_statuses = combine_configurations_status().get("compliance_issue_status", [])
 
-	if issue_status and issue_status not in [status.lower() for status in compl_status_response]:
+	if issue_status and issue_status not in [status.lower() for status in issue_statuses]:
 		frappe.local.response["http_status_code"] = 400
-		frappe.local.response["error"] = "Invalid compliance issue status."
+		frappe.local.response["error"] = f"Invalid compliance issue status. Valid Issue Statuses: {issue_statuses}"
 		return
 
 
