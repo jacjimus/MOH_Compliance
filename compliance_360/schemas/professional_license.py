@@ -1,23 +1,7 @@
 from pydantic import BaseModel, field_validator
 from typing import List, Optional
 from datetime import date
-
-
-# class LicenseRecords(BaseModel):
-# 	# license_reference: str
-# 	payment_status: str
-# 	license_type: str
-# 	professional_license_status: str
-# 	facility_license_status: str
-# 	is_active: bool
-
-
-class LicenseRecord(BaseModel):
-	license_reference: str
-	payment_status: str
-	license_type: str
-	professional_license_status: Optional[str]
-	facility_license_status: Optional[str]
+from .license_record import LicenseRecord
 
 
 class ProfessionalLicense(BaseModel):

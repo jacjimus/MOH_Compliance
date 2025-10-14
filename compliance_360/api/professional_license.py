@@ -1,13 +1,13 @@
 import frappe
-from utils.common import parse_param
+from compliance_360.utils.common import parse_param
 from compliance_360.schemas.format_response import api_response_formatter
 from typing import Any, List
 
 from compliance_360.schemas.professional_license import (
-	LicenseRecord,
 	ProfessionalLicense,
 	ProfessionalLicenseDetail,
 )
+from compliance_360.schemas.license_record import LicenseRecord
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 
 
@@ -17,11 +17,11 @@ def extract_license_fields(licenses: List[Any]) -> List[LicenseRecord]:
 	"""
 	return [
 		LicenseRecord(
-			license_reference=field.license_reference,
-			license_type=field.license_type,
-			payment_status=field.payment_status,
-			professional_license_status=None,
-			facility_license_status=None,
+			license_reference=field.license_reference if field.license_reference else None,
+			license_type=field.license_type if field.license_type else "",
+			payment_status=field.payment_status if field.payment_status else None,
+			professional_license_status=field.professional_license_status if field.professional_license_status else None,
+			facility_license_status=field.facility_license_status if field.facility_license_status else None,
 		).model_dump()
 		for field in licenses
 	]
@@ -151,7 +151,7 @@ def fetch_health_professional_license(**kwargs):
 	except frappe.ValidationError as ve:
 		frappe.log_error("Validation errors", str(ve))
 		frappe.local.response["http_status_code"] = 417
-		frappe.local.response["error"] = "Failed to Fetch Health Professional License issues."
+		frappe.local.response["error"] = "Failed to Fetch Health Professional License."
 		return
 	except Exception as e:
 		frappe.log_error("Unexpected errors", str(e))

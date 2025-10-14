@@ -1,6 +1,6 @@
 {
  "actions": [],
- "allow_rename": 1,
+ "autoname": "field:facility_name",
  "creation": "2025-10-02 13:32:32.518416",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -14,12 +14,16 @@
   {
    "fieldname": "hie_facility_id",
    "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "HIE Facility ID"
   },
   {
    "fieldname": "facility_name",
    "fieldtype": "Data",
-   "label": "Facility Name"
+   "in_list_view": 1,
+   "label": "Facility Name",
+   "unique": 1
   },
   {
    "fieldname": "section_break_tyty",
@@ -35,10 +39,11 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-02 13:34:54.006092",
+ "modified": "2025-10-14 11:05:55.079690",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Facility License",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -57,5 +62,6 @@
  "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "facility_name"
 }
