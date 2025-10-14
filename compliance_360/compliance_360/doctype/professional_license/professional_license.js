@@ -13,22 +13,18 @@ frappe.ui.form.on("Professional License", {
             method: "compliance_360.api.configurations.combine_configurations_status",
             callback: function(r) {
                 if (r.message) {
-                    let {prof_license_status, fac_license_status, license_types, compliance_issue_status, facility_classifications} = r.message;
+                    let {prof_license_status, category_of_practice, license_types, compliance_issue_status, facility_classifications} = r.message;
                     frm.fields_dict["licenses"].grid.update_docfield_property(
-                        "professional_license_status",
+                        "license_status",
                         "options",
                         ["", ...prof_license_status]
                     );
                     frm.fields_dict["licenses"].grid.update_docfield_property(
-                        "facility_license_status",
+                        "category_practice",
                         "options",
-                        ["", ...fac_license_status]
+                        ["", ...category_of_practice]
                     );
-                    frm.fields_dict["licenses"].grid.update_docfield_property(
-                        "license_type",
-                        "options",
-                        ["", ...license_types]
-                    );
+
                 }
             }
         });
@@ -39,6 +35,14 @@ frappe.ui.form.on("Professional License", {
 frappe.ui.form.on("License Record", {
     license_record_add: function(frm) {
         frm.trigger("refresh");
+        if (frm.doc.parenttype === "Professional License") {
+            frm.set_df_property('category_of_practice', 'reqd', 1);
+            frm.set_df_property('category_of_practice', 'hidden', 0);
+        } else {
+            frm.set_df_property('category_of_practice', 'reqd', 0);
+            frm.set_df_property('category_of_practice', 'hidden', 1);
+        }
+
     }
 });
 
