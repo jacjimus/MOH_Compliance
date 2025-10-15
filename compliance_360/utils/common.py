@@ -13,6 +13,8 @@ def parse_param(param: Optional[str], fallback=None) -> Union[str, Optional[Any]
 		param = param.replace("%20", " ").lower().strip()
 	if param and isinstance(param, str) and " " in param:
 		param = param.lower().strip()
+	if param and isinstance(param, str):
+		param = param.lower().strip()
 	if not param and fallback is not None and isinstance(fallback, str):
 		param = fallback
 
