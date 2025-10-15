@@ -12,7 +12,7 @@ class ProfessionalLicense(BaseModel):
 
 class ProfessionalLicenseDetail(ProfessionalLicense):
 	first_name: str
-	middle_name: str
+	middle_name: Optional[str] = None
 	last_name: str
 	date_of_birth: str
 	gender: str

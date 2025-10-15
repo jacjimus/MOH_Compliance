@@ -68,46 +68,7 @@ def fetch_health_facility_license(**kwargs):
 	response = []
 	try:
 		# all_lfacilityappe.get_list("Professional License", filters=health_professional_filters)
-		facility_licenses = frappe.get_list(
-			"Facility License",
-			fields=["*"],
-			filters=health_facility_filters,
-			limit_start=start,
-			limit_page_length=page_size,
-		)
-
-		total_count = len(facility_licenses)
-
-		# Doing this to fetch the licenses field
-		facility_licenses_doc = [
-			frappe.get_doc(
-				"Facility License",
-				facility_license.name,
-			)
-			for facility_license in facility_licenses
-		]
-
-		# return facility_licenses_doc
-
-		if minimize:
-			response = [
-				FacilityLicense(
-					id=record.name,
-					hie_facility_id=record.hie_facility_id,
-					facility_name=record.facility_name,
-				).model_dump()
-				for record in facility_licenses_doc
-			]
-		else:
-			response = [
-				FacilityLicenseDetail(
-					id=record.name,
-					hie_facility_id=record.hie_facility_id,
-					facility_name=record.facility_name,
-					facility_licenses=extract_facility_license_fields(record.facility_licenses),
-				).model_dump()
-				for record in facility_licenses_doc
-			]
+		response = get_data(health_facility_filters, minimize, start, end)
 
 		if debug_mode:
 			return api_response_formatter(
@@ -147,3 +108,46 @@ def fetch_health_facility_license(**kwargs):
 		frappe.local.response["http_status_code"] = 500
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
 		return
+
+def get_data(health_facility_filters: dict, minimize: bool, start: int, page_size: int) -> List[Any]:
+	facility_licenses = frappe.get_list(
+			"Facility License",
+			fields=["*"],
+			filters=health_facility_filters,
+			limit_start=start,
+			limit_page_length=page_size,
+		)
+
+	total_count = len(facility_licenses)
+
+		# Doing this to fetch the licenses field
+	facility_licenses_doc = [
+			frappe.get_doc(
+				"Facility License",
+				facility_license.name,
+			)
+			for facility_license in facility_licenses
+		]
+
+		# return facility_licenses_doc
+
+	if minimize:
+		response = [
+			FacilityLicense(
+				id=record.name,
+				hie_facility_id=record.hie_facility_id,
+				facility_name=record.facility_name,
+			).model_dump()
+			for record in facility_licenses_doc
+		]
+	else:
+		response = [
+			FacilityLicenseDetail(
+				id=record.name,
+				hie_facility_id=record.hie_facility_id,
+				facility_name=record.facility_name,
+				facility_licenses=extract_facility_license_fields(record.facility_licenses),
+			).model_dump()
+			for record in facility_licenses_doc
+		]
+	return response, total_count
