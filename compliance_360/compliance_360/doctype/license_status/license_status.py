@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class FacilityLicenseStatus(Document):
+class LicenseStatus(Document):
 	pass

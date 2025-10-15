@@ -9,22 +9,7 @@ from compliance_360.schemas.professional_license import (
 )
 from compliance_360.schemas.license_record import LicenseRecord
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
-
-
-def extract_license_fields(licenses: List[Any]) -> List[LicenseRecord]:
-	"""
-	Extract license fields from a given license doctype.
-	"""
-	return [
-		LicenseRecord(
-			license_reference=field.license_reference if field.license_reference else None,
-			license_type=field.license_type if field.license_type else "",
-			payment_status=field.payment_status if field.payment_status else None,
-			professional_license_status=field.professional_license_status if field.professional_license_status else None,
-			facility_license_status=field.facility_license_status if field.facility_license_status else None,
-		).model_dump()
-		for field in licenses
-	]
+from compliance_360.utils.common import extract_license_record_fields
 
 
 @frappe.whitelist()
@@ -76,7 +61,8 @@ def fetch_health_professional_license(**kwargs):
 	response = []
 	try:
 		# all_licenses = frappe.get_list("Professional License", filters=health_professional_filters)
-		response,total_count = get_data(health_professional_filters, minimize, start, end)
+		response, total_count = get_data(filters=health_professional_filters, minimize=minimize, start=start, end=end)
+
 
 		if debug_mode:
 			return api_response_formatter(
@@ -117,18 +103,24 @@ def fetch_health_professional_license(**kwargs):
 		frappe.local.response["error"] = str(e)
 		return
 
-def get_data(health_professional_filters, minimize, start, page_size):
+def get_data(**kwargs):
+	filters = kwargs.get("filters", {})
+	minimize = kwargs.get("minimize", False)
+	start = kwargs.get("start", 0)
+	page_size = kwargs.get("page_size", 20)
+
 	professional_licenses = frappe.get_list(
 			"Professional License",
-			fields=["*"],
-			filters=health_professional_filters,
+			fields=["name"],
+			filters=filters,
 			limit_start=start,
 			limit_page_length=page_size,
 		)
 
 	total_count = len(professional_licenses)
 
-		# Doing this to fetch the licenses field
+
+	# Doing this to fetch the licenses field
 	professional_license_docs = [
 			frappe.get_doc(
 				"Professional License",
@@ -157,8 +149,8 @@ def get_data(health_professional_filters, minimize, start, page_size):
 				last_name=record.last_name,
 				date_of_birth=record.date_of_birth,
 				gender=record.gender,
-				licenses=extract_license_fields(record.licenses),
+				licenses=extract_license_record_fields(record.licenses),
 			).model_dump()
 			for record in professional_license_docs
 		]
-	return response, total_count
+	return (response, total_count)

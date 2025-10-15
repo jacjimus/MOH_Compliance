@@ -9,16 +9,15 @@
  "field_order": [
   "license_reference",
   "payment_status",
-  "comments",
   "column_break_bcda",
   "license_status",
   "license_type",
-  "category_practice"
+  "category_of_practice"
  ],
  "fields": [
   {
    "fieldname": "license_reference",
-   "fieldtype": "Data",
+   "fieldtype": "Link",
    "in_list_view": 1,
    "label": "License Reference",
    "options": "License Records",
@@ -48,20 +47,16 @@
   {
    "fieldname": "license_status",
    "fieldtype": "Select",
-   "label": "License Status",
-   "reqd": 1
-  },
-  {
-   "fieldname": "comments",
-   "fieldtype": "Small Text",
-   "label": "Comments"
+   "in_list_view": 1,
+   "label": "License Status"
   },
   {
    "depends_on": "eval: doc.parenttype == \"Professional License\";",
    "fetch_from": "license_reference.license_type",
-   "fieldname": "category_practice",
+   "fieldname": "category_of_practice",
    "fieldtype": "Select",
    "in_list_view": 1,
+   "in_preview": 1,
    "label": "Category of Practice",
    "mandatory_depends_on": "parent.doctype == \"Professional License\";"
   }
@@ -70,7 +65,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-10-14 14:15:56.318107",
+ "modified": "2025-10-15 16:27:10.087367",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "License Record",

@@ -12,9 +12,7 @@
   "facility_classifications_tab",
   "facility_classifications",
   "tab_4_tab",
-  "facility_license_status",
-  "health_professional_license_status_tab",
-  "health_professional_license_status",
+  "license_status",
   "issue_status_tab",
   "compliance_issue_status",
   "category_of_practice_tab",
@@ -52,24 +50,7 @@
   {
    "fieldname": "tab_4_tab",
    "fieldtype": "Tab Break",
-   "label": "Health Facility License Status"
-  },
-  {
-   "fieldname": "facility_license_status",
-   "fieldtype": "Table",
-   "label": "Facility License Status",
-   "options": "Facility License Status"
-  },
-  {
-   "fieldname": "health_professional_license_status_tab",
-   "fieldtype": "Tab Break",
-   "label": "Health Professional License Status"
-  },
-  {
-   "fieldname": "health_professional_license_status",
-   "fieldtype": "Table",
-   "label": "Health Professional License Status",
-   "options": "Professional License Status"
+   "label": "License Status"
   },
   {
    "fieldname": "issue_status_tab",
@@ -97,13 +78,19 @@
    "fieldname": "category_of_practice_tab",
    "fieldtype": "Tab Break",
    "label": "Category of Practice"
+  },
+  {
+   "fieldname": "license_status",
+   "fieldtype": "Table",
+   "label": "License Status",
+   "options": "License Status"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-10-14 14:29:24.807404",
+ "modified": "2025-10-15 16:00:34.111640",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Regulator Configuration Settings",

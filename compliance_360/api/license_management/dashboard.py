@@ -40,8 +40,8 @@ def fetch_metrics(**kwargs):
 
 
 	minimize=False
-	professional_licenses = get_professional_data({}, minimize, start, end)
-	facility_licenses = get_facility_data({}, minimize, start, end)
+	professional_licenses = get_professional_data(filters={}, minimize=minimize, start=start, end=end)
+	facility_licenses = get_facility_data(filters={}, minimize=minimize, start=start, end=end)
 	data_response = {**card_metrics, "professional_licenses": professional_licenses, "facility_licenses": facility_licenses}
 	if debug_mode:
 			return api_response_formatter(

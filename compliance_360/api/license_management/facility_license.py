@@ -8,24 +8,10 @@ from compliance_360.schemas.facility_license import (
 	FacilityLicenseDetail,
 )
 
-from compliance_360.schemas.license_record import LicenseRecord
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
+from compliance_360.utils.common import extract_license_record_fields
 
 
-def extract_facility_license_fields(licenses: List[Any]) -> List[LicenseRecord]:
-	"""
-	Extract license fields from a given license doctype.
-	"""
-	return [
-		LicenseRecord(
-			license_reference=field.license_reference if field.license_reference else None,
-			license_type=field.license_type if field.license_type else "",
-			payment_status=field.payment_status if field.payment_status else None,
-			professional_license_status=field.professional_license_status if field.professional_license_status else None,
-			facility_license_status=field.facility_license_status if field.facility_license_status else None,
-		).model_dump()
-		for field in licenses
-	]
 
 @frappe.whitelist()
 def fetch_health_facility_license(**kwargs):
@@ -67,8 +53,7 @@ def fetch_health_facility_license(**kwargs):
 
 	response = []
 	try:
-		# all_lfacilityappe.get_list("Professional License", filters=health_professional_filters)
-		response = get_data(health_facility_filters, minimize, start, end)
+		response, total_count = get_data(filters=health_facility_filters, minimize=minimize, start=start, end=end)
 
 		if debug_mode:
 			return api_response_formatter(
@@ -109,18 +94,24 @@ def fetch_health_facility_license(**kwargs):
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
 		return
 
-def get_data(health_facility_filters: dict, minimize: bool, start: int, page_size: int) -> List[Any]:
+def get_data(**kwargs: dict) -> List[Any]:
+	# health_facility_filters: dict, minimize: bool, start: int, page_size: int
+	filters = kwargs.get("health_facility_filters", {})
+	minimize = kwargs.get("minimize", False)
+	start = kwargs.get("start", 0)
+	page_size = kwargs.get("page_size", 10)
+
 	facility_licenses = frappe.get_list(
 			"Facility License",
-			fields=["*"],
-			filters=health_facility_filters,
+			fields=["name"],
+			filters=filters,
 			limit_start=start,
 			limit_page_length=page_size,
 		)
 
 	total_count = len(facility_licenses)
 
-		# Doing this to fetch the licenses field
+	# Doing this to fetch the licenses field
 	facility_licenses_doc = [
 			frappe.get_doc(
 				"Facility License",
@@ -129,7 +120,6 @@ def get_data(health_facility_filters: dict, minimize: bool, start: int, page_siz
 			for facility_license in facility_licenses
 		]
 
-		# return facility_licenses_doc
 
 	if minimize:
 		response = [
@@ -141,13 +131,20 @@ def get_data(health_facility_filters: dict, minimize: bool, start: int, page_siz
 			for record in facility_licenses_doc
 		]
 	else:
+		# res1 = []
+		# for record in facility_licenses_doc:
+		# 	for field in record.facility_licenses:
+		# 		res1.append(field.get('category_of_practice'))
+		# frappe.log_error("Res", res1)
+
 		response = [
 			FacilityLicenseDetail(
 				id=record.name,
 				hie_facility_id=record.hie_facility_id,
 				facility_name=record.facility_name,
-				facility_licenses=extract_facility_license_fields(record.facility_licenses),
+				facility_licenses=extract_license_record_fields(record.facility_licenses),
 			).model_dump()
 			for record in facility_licenses_doc
 		]
-	return response, total_count
+
+	return (response, total_count)

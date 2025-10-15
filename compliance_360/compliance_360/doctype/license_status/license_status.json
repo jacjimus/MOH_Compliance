@@ -39,7 +39,7 @@
  "modified": "2025-09-30 14:57:23.494459",
  "modified_by": "Administrator",
  "module": "Compliance 360",
- "name": "Facility License Status",
+ "name": "License Status",
  "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [],
