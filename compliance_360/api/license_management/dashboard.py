@@ -1,7 +1,7 @@
 import frappe
 from compliance_360.utils.common import parse_param
-from compliance_360.api.professional_license import get_data as get_professional_data
-from compliance_360.api.facility_license import get_data as get_facility_data
+from compliance_360.api.license_management.professional_license import get_data as get_professional_data
+from compliance_360.api.license_management.facility_license import get_data as get_facility_data
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 
@@ -80,5 +80,3 @@ def count_records(filters):
 	limit_page_length=0,
 	ignore_permissions=False
 	))
-
-
