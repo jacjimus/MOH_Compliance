@@ -11,10 +11,10 @@ def fetch_metrics(**kwargs):
 
 	"""Fetches and returns dashboard data for the Compliance 360 application."""
 	agent = frappe.request.headers.get("X-HIE-AGENT")
-	debug_mode = parse_param(payload.get("debug_mode", 0))
+	debug_mode = parse_param(payload.get("debug_mode"), 0)
 	type = parse_param(payload.get("license_type"))
-	name = parse_param(payload.get("name", ""))
-	license_status = parse_param(payload.get("license_status", ""))
+	name = parse_param(payload.get("name"), "")
+	license_status = parse_param(payload.get("license_status"), "")
 	page = parse_param(payload.get("page"), 1)
 	page_size = parse_param(payload.get("page_size"), 10)
 	start = (page - 1) * page_size
