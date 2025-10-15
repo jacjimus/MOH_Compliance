@@ -32,10 +32,10 @@ def fetch_all(**kwargs):
 	filter = {"parenttype": type}
 
 	card_metrics = {
-		"total_licenses": frappe.db.count("License Record"),
-		"expired_licenses": frappe.db.count("License Record", filters={**filter, "license_status": "Expired"}),
-		"approved_licenses": frappe.db.count("License Record", filters={**filter,"license_status": "Approved"}),
-		"denied_licenses": frappe.db.count("License Record", filters={**filter,"license_status": "Denied"}),
+		"total_licenses": count_records({}),
+		"expired_licenses": count_records({**filter, "license_status": "Expired"}),
+		"approved_licenses": count_records({**filter,"license_status": "Approved"}),
+		"denied_licenses": count_records({**filter,"license_status": "Denied"}),
 	}
 
 
@@ -70,5 +70,15 @@ def fetch_all(**kwargs):
 				#count=len(professional_licenses),
 			),
 		)
+
+
+def count_records(filters):
+	return len(frappe.get_list(
+	"License Record",
+	filters=filters,
+	fields=["name"],
+	limit_page_length=0,
+	ignore_permissions=False
+	))
 
 
