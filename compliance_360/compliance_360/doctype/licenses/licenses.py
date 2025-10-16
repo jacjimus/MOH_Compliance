@@ -3,7 +3,13 @@
 
 # import frappe
 from frappe.model.document import Document
+import frappe
 
 
-class LicenseRecord(Document):
+class Licenses(Document):
+	pass
+
+
+
+def set_licenses(doc, method):
 	pass

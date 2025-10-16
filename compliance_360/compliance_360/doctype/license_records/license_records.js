@@ -19,7 +19,6 @@ frappe.ui.form.on("License Records", {
 						"",
 						...response["license_status"],
 					]);
-
 					frm.set_df_property("license_type", "options", [
 						"",
 						...response["license_types"],
@@ -27,6 +26,10 @@ frappe.ui.form.on("License Records", {
 					frm.set_df_property("category_of_practice", "options", [
 						"",
 						...response["category_of_practice"],
+					]);
+					frm.set_df_property("payment_status", "options", [
+						"",
+						...response["payment_status"],
 					]);
 				}
 			},

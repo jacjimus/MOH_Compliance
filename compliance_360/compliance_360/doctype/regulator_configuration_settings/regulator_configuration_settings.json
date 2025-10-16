@@ -16,7 +16,9 @@
   "issue_status_tab",
   "compliance_issue_status",
   "category_of_practice_tab",
-  "category_of_practices"
+  "category_of_practices",
+  "payment_status_tab",
+  "payment_status"
  ],
  "fields": [
   {
@@ -84,13 +86,24 @@
    "fieldtype": "Table",
    "label": "License Status",
    "options": "License Status"
+  },
+  {
+   "fieldname": "payment_status_tab",
+   "fieldtype": "Tab Break",
+   "label": "Payment Status"
+  },
+  {
+   "fieldname": "payment_status",
+   "fieldtype": "Table",
+   "label": "Payment Status",
+   "options": "Payment status"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-10-15 16:00:34.111640",
+ "modified": "2025-10-16 10:46:40.185823",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Regulator Configuration Settings",

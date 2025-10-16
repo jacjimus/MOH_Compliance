@@ -26,8 +26,7 @@
   {
    "fieldname": "payment_status",
    "fieldtype": "Select",
-   "label": "Payment Status",
-   "options": "\nPaid\nPending"
+   "label": "Payment Status"
   },
   {
    "fieldname": "column_break_vohu",
@@ -60,7 +59,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-15 16:26:28.449595",
+ "modified": "2025-10-16 11:27:45.947408",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "License Records",

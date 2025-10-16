@@ -6,6 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "hie_facility_id",
+  "column_break_pooy",
   "facility_name",
   "section_break_tyty",
   "facility_licenses"
@@ -35,13 +36,17 @@
    "fieldname": "facility_licenses",
    "fieldtype": "Table",
    "label": "Facility Licenses",
-   "options": "License Record"
+   "options": "Licenses"
+  },
+  {
+   "fieldname": "column_break_pooy",
+   "fieldtype": "Column Break"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-15 16:06:50.904910",
+ "modified": "2025-10-16 13:39:08.521959",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Facility License",

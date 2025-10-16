@@ -35,6 +35,15 @@ def get_category_of_practices():
         return []
 
 @frappe.whitelist()
+def get_payment_status():
+    try:
+        config = frappe.get_doc("Regulator Configuration Settings")
+        options = [row.status_name for row in config.payment_status]
+        return options
+    except Exception:
+        return []
+
+@frappe.whitelist()
 def get_compliance_issue_status():
     try:
         config = frappe.get_doc("Regulator Configuration Settings")
@@ -58,5 +67,6 @@ def combine_configurations_status():
         license_types = get_license_types(),
         compliance_issue_status = get_compliance_issue_status(),
         facility_classifications = get_facility_classifications(),
-        category_of_practice = get_category_of_practices()
+        category_of_practice = get_category_of_practices(),
+        payment_status = get_payment_status(),
         )
