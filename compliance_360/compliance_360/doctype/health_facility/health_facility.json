@@ -76,8 +76,7 @@
    "in_list_view": 1,
    "label": "Department",
    "options": "Department",
-   "reqd": 1,
-   "unique": 1
+   "reqd": 1
   }
  ],
  "grid_page_length": 50,
@@ -88,7 +87,7 @@
    "link_fieldname": "facility_name"
   }
  ],
- "modified": "2025-10-03 13:58:45.098558",
+ "modified": "2025-10-16 12:22:22.727057",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Health Facility",

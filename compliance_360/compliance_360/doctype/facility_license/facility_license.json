@@ -6,6 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "hie_facility_id",
+  "column_break_pooy",
   "facility_name",
   "section_break_tyty",
   "facility_licenses"
@@ -16,14 +17,17 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "HIE Facility ID"
+   "label": "HIE Facility ID",
+   "unique": 1
   },
   {
    "fieldname": "facility_name",
-   "fieldtype": "Data",
+   "fieldtype": "Link",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Facility Name"
+   "label": "Facility Name",
+   "options": "Health Facility",
+   "unique": 1
   },
   {
    "fieldname": "section_break_tyty",
@@ -33,13 +37,17 @@
    "fieldname": "facility_licenses",
    "fieldtype": "Table",
    "label": "Facility Licenses",
-   "options": "License Record"
+   "options": "Licenses"
+  },
+  {
+   "fieldname": "column_break_pooy",
+   "fieldtype": "Column Break"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-14 14:43:35.405238",
+ "modified": "2025-10-16 20:16:36.890750",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Facility License",

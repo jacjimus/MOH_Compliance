@@ -1,4 +1,6 @@
-from typing import Optional, Union, Any
+from typing import Optional, Union, Any, List
+from compliance_360.schemas.license_record import LicenseRecord
+
 
 def parse_param(param: Optional[str], fallback=None) -> Union[str, Optional[Any]]:
 	if isinstance(fallback, int):
@@ -19,3 +21,19 @@ def parse_param(param: Optional[str], fallback=None) -> Union[str, Optional[Any]
 		param = fallback
 
 	return param
+
+def extract_license_record_fields(licenses: List[Any]) -> List[LicenseRecord]:
+	"""
+	Extract license fields from a given license doctype.
+	"""
+	return [
+		LicenseRecord(
+			license_reference=field.license_reference if field.license_reference else None,
+			license_type=field.license_type if field.license_type else "",
+			license_status=field.license_status if field.license_status else None,
+			payment_status=field.payment_status if field.payment_status else None,
+			category_of_practice=field.license_type if field.license_type else None,
+			comments=field.comments if field.comments else None,
+			).model_dump()
+		for field in licenses
+	]

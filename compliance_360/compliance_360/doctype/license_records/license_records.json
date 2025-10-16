@@ -8,8 +8,10 @@
  "field_order": [
   "license_reference",
   "payment_status",
+  "comments",
   "column_break_vohu",
   "license_status",
+  "category_of_practice",
   "license_type"
  ],
  "fields": [
@@ -24,8 +26,7 @@
   {
    "fieldname": "payment_status",
    "fieldtype": "Select",
-   "label": "Payment Status",
-   "options": "\nPaid\nPending"
+   "label": "Payment Status"
   },
   {
    "fieldname": "column_break_vohu",
@@ -40,15 +41,25 @@
    "reqd": 1
   },
   {
-   "fieldname": "license_type",
+   "fieldname": "category_of_practice",
    "fieldtype": "Select",
    "label": "Category of Practice"
+  },
+  {
+   "fieldname": "comments",
+   "fieldtype": "Small Text",
+   "label": "Comments"
+  },
+  {
+   "fieldname": "license_type",
+   "fieldtype": "Select",
+   "label": "License Type"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-14 13:48:54.044306",
+ "modified": "2025-10-16 11:27:45.947408",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "License Records",

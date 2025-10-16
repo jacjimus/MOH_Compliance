@@ -1,7 +1,7 @@
 import frappe
 from compliance_360.utils.common import parse_param
-from compliance_360.api.professional_license import get_data as get_professional_data
-from compliance_360.api.facility_license import get_data as get_facility_data
+from compliance_360.api.license_management.professional_license import get_data as get_professional_data
+from compliance_360.api.license_management.facility_license import get_data as get_facility_data
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 
@@ -11,10 +11,10 @@ def fetch_metrics(**kwargs):
 
 	"""Fetches and returns dashboard data for the Compliance 360 application."""
 	agent = frappe.request.headers.get("X-HIE-AGENT")
-	debug_mode = parse_param(payload.get("debug_mode", 0))
+	debug_mode = parse_param(payload.get("debug_mode"), 0)
 	type = parse_param(payload.get("license_type"))
-	name = parse_param(payload.get("name", ""))
-	license_status = parse_param(payload.get("license_status", ""))
+	name = parse_param(payload.get("name"), "")
+	license_status = parse_param(payload.get("license_status"), "")
 	page = parse_param(payload.get("page"), 1)
 	page_size = parse_param(payload.get("page_size"), 10)
 	start = (page - 1) * page_size
@@ -40,8 +40,8 @@ def fetch_metrics(**kwargs):
 
 
 	minimize=False
-	professional_licenses = get_professional_data({}, minimize, start, end)
-	facility_licenses = get_facility_data({}, minimize, start, end)
+	professional_licenses = get_professional_data(filters={}, minimize=minimize, start=start, end=end)
+	facility_licenses = get_facility_data(filters={}, minimize=minimize, start=start, end=end)
 	data_response = {**card_metrics, "professional_licenses": professional_licenses, "facility_licenses": facility_licenses}
 	if debug_mode:
 			return api_response_formatter(
@@ -80,5 +80,3 @@ def count_records(filters):
 	limit_page_length=0,
 	ignore_permissions=False
 	))
-
-
