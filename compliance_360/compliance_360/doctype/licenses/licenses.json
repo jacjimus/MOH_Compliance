@@ -9,10 +9,7 @@
  "field_order": [
   "license_reference",
   "column_break_bcda",
-  "license_status",
-  "payment_status",
-  "category_of_practice",
-  "license_type"
+  "license_status"
  ],
  "fields": [
   {
@@ -33,31 +30,13 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "License Status"
-  },
-  {
-   "fieldname": "payment_status",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Payment Status"
-  },
-  {
-   "fieldname": "category_of_practice",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Category Of Practice"
-  },
-  {
-   "fieldname": "license_type",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "License Type"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-10-16 15:02:04.989983",
+ "modified": "2025-10-16 19:25:22.185266",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Licenses",

@@ -139,11 +139,6 @@ app_license = "mit"
 # 		"on_trash": "method"
 # 	}
 # }
-doc_events = {
-    "Facility License": {
-        "before_save": "compliance_360.compliance_360.doctype.licenses.licenses.set_licenses"
-    }
-}
 
 # Scheduled Tasks
 # ---------------

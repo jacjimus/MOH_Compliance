@@ -26,8 +26,6 @@ def extract_license_record_fields(licenses: List[Any]) -> List[LicenseRecord]:
 	"""
 	Extract license fields from a given license doctype.
 	"""
-
-
 	return [
 		LicenseRecord(
 			license_reference=field.license_reference if field.license_reference else None,

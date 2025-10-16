@@ -1,23 +1,15 @@
 # Copyright (c) 2025, Tiberbu and contributors
 # For license information, please see license.txt
 
-# import frappe
+import frappe
 from frappe.model.document import Document
 
-
 class FacilityLicense(Document):
-	# begin: auto-generated types
-	# This code is auto-generated. Do not modify anything in this block.
 
-	from typing import TYPE_CHECKING
+	def validate(self):
+		for row in self.get("facility_licenses") or []:
+			if row.license_reference:
+				status = frappe.db.get_value("License Records", row.license_reference, "license_status")
+				if status:
+					row.license_status = status
 
-	if TYPE_CHECKING:
-		from compliance_360.compliance_360.doctype.license_record.license_record import LicenseRecord
-		from frappe.types import DF
-
-		facility_licenses: DF.Table[LicenseRecord]
-		facility_name: DF.Data | None
-		hie_facility_id: DF.Data | None
-	# end: auto-generated types
-
-	pass
