@@ -3,7 +3,7 @@ on:
   push:
     branches: [ "master", "main", "staging", "develop" ]
   pull_request:
-    branches: [ master", main", "staging", "develop" ]
+    branches: [ "master", main", "staging", "develop" ]
   workflow_dispatch:
 
 jobs:
