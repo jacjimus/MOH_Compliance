@@ -42,9 +42,9 @@ def fetch_metrics(**kwargs):
 
 	if license_type == RecordLicenseType.PROFESSIONAL.value:
 
-		all_professional_licenses, all_professional_licenses_count = get_professional_data(get_data(filters={}, record_type=RecordLicenseType.PROFESSIONAL), RecordLicenseType.PROFESSIONAL)
-		expired_professional_licenses, expired_professional_licenses_count = get_professional_data(get_data(filters=dict(license_status="Expired"), record_type=RecordLicenseType.PROFESSIONAL), RecordLicenseType.PROFESSIONAL)
-		denied_professional_licenses, denied_professional_licenses_count = get_professional_data(get_data(filters=dict(license_status="Denied"), record_type=RecordLicenseType.PROFESSIONAL), RecordLicenseType.PROFESSIONAL)
+		all_professional_licenses, all_professional_licenses_count = get_professional_data(items=get_data(filters={}, record_type=RecordLicenseType.PROFESSIONAL), record_type=RecordLicenseType.PROFESSIONAL.value)
+		expired_professional_licenses, expired_professional_licenses_count = get_professional_data(items=get_data(filters=dict(license_status="Expired"), record_type=RecordLicenseType.PROFESSIONAL.value), record_type=RecordLicenseType.PROFESSIONAL.value)
+		denied_professional_licenses, denied_professional_licenses_count = get_professional_data(items=get_data(filters=dict(license_status="Denied"), record_type=RecordLicenseType.PROFESSIONAL.value), record_type=RecordLicenseType.PROFESSIONAL.value)
 
 		card_metrics = dict(
 			total_professional_licenses_count=all_professional_licenses_count,
@@ -59,9 +59,9 @@ def fetch_metrics(**kwargs):
 		}
 	else:
 
-		all_facility_licenses, all_facility_licenses_count = get_professional_data(get_data(filters={}, record_type=RecordLicenseType.FACILITY), RecordLicenseType.FACILITY)
-		expired_facility_licenses, expired_facility_licenses_count = get_professional_data(get_data(filters=dict(license_status="Expired"), record_type=RecordLicenseType.FACILITY), RecordLicenseType.FACILITY)
-		denied_facility_licenses, denied_facility_licenses_count = get_professional_data(get_data(filters=dict(license_status="Denied"), record_type=RecordLicenseType.FACILITY), RecordLicenseType.FACILITY)
+		all_facility_licenses, all_facility_licenses_count = get_professional_data(items=get_data(filters={}, record_type=RecordLicenseType.FACILITY.value), recordrecord_type_type=RecordLicenseType.FACILITY.value)
+		expired_facility_licenses, expired_facility_licenses_count = get_professional_data(items=get_data(filters=dict(license_status="Expired"), record_type=RecordLicenseType.FACILITY.value), record_type=RecordLicenseType.FACILITY.value)
+		denied_facility_licenses, denied_facility_licenses_count = get_professional_data(items=get_data(filters=dict(license_status="Denied"), record_type=RecordLicenseType.FACILITY.value), record_type=RecordLicenseType.FACILITY.value)
 
 		card_metrics = dict(
 			total_facility_licenses_count=all_facility_licenses_count,
@@ -105,15 +105,3 @@ def fetch_metrics(**kwargs):
 				#count=len(professional_licenses),
 			),
 		)
-
-
-def count_records(filters):
-
-	# return filters
-	return len(frappe.get_list(
-	"License Records",
-	filters=dict(license_status="Expired"),
-	fields=["name"],
-	limit_page_length=0,
-	ignore_permissions=False
-	))
