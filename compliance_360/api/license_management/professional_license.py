@@ -11,7 +11,7 @@ from compliance_360.schemas.license_record import LicenseRecord
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import extract_license_record_fields
 from compliance_360.utils.licenses import get_data_response, get_data
-from compliance_360.utils.licenses import RecordType
+from compliance_360.utils.licenses import RecordLicenseType
 
 @frappe.whitelist()
 def fetch_health_professional_licenses(**kwargs):
@@ -30,6 +30,7 @@ def fetch_health_professional_licenses(**kwargs):
 	middle_name = parse_param(payload.get("middle_name"))
 	last_name = parse_param(payload.get("last_name"))
 	debug_mode = parse_param(payload.get("debug_mode"), False)
+	license_status = parse_param(payload.get("status"))
 	minimize = parse_param(payload.get("minimize"), False)
 	page = parse_param(payload.get("page"), 1)
 	page_size = parse_param(payload.get("page_size"), 5)
@@ -58,11 +59,15 @@ def fetch_health_professional_licenses(**kwargs):
 		health_professional_filters["identification_type"] = identification_type
 	if last_name:
 		health_professional_filters["last_name"] = last_name
+	if license_status:
+		health_professional_filters["license_status"] = license_status
+
+	# return health_professional_filters
 
 	response = []
 	try:
-		professionals = get_data(filters=health_professional_filters, page_size=page_size, start=start, record_type=RecordType.PROFESSIONAL)
-		response, total_count = get_data_response(professionals, RecordType.PROFESSIONAL, minimize)
+		professionals = get_data(filters=health_professional_filters, page_size=page_size, start=start, record_type=RecordLicenseType.PROFESSIONAL.value)
+		response, total_count = get_data_response(items=professionals, record_type=RecordLicenseType.PROFESSIONAL.value, minimize=minimize)
 
 
 		if debug_mode:
