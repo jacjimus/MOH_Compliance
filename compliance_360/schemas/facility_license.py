@@ -1,10 +1,10 @@
-from pydantic import BaseModel
+# from pydantic import BaseModel
 from compliance_360.schemas.license_record import LicenseRecord
-from typing import List
+from typing import List, TypedDict
 
 
-class FacilityLicense(BaseModel):
-	id: str
+class FacilityLicense(TypedDict):
+	# id: str
 	hie_facility_id: str
 	facility_name: str
 

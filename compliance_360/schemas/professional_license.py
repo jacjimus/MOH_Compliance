@@ -1,10 +1,10 @@
-from pydantic import BaseModel, field_validator
-from typing import List, Optional
+from pydantic import field_validator
+from typing import List, Optional, TypedDict
 from datetime import date
 from .license_record import LicenseRecord
 
 
-class ProfessionalLicense(BaseModel):
+class ProfessionalLicense(TypedDict):
 	license_number: str
 	identification_number: str
 	identification_type: str

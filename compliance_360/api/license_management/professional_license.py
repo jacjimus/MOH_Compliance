@@ -10,10 +10,11 @@ from compliance_360.schemas.professional_license import (
 from compliance_360.schemas.license_record import LicenseRecord
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import extract_license_record_fields
-
+from compliance_360.utils.licenses import get_data_response, get_data
+from compliance_360.utils.licenses import RecordType
 
 @frappe.whitelist()
-def fetch_health_professional_license(**kwargs):
+def fetch_health_professional_licenses(**kwargs):
 	"""
 	Fetch health professional licenses
 	"""
@@ -60,8 +61,8 @@ def fetch_health_professional_license(**kwargs):
 
 	response = []
 	try:
-		# all_licenses = frappe.get_list("Professional License", filters=health_professional_filters)
-		response, total_count = get_data(filters=health_professional_filters, minimize=minimize, start=start, end=end)
+		professionals = get_data(filters=health_professional_filters, page_size=page_size, start=start, record_type=RecordType.PROFESSIONAL)
+		response, total_count = get_data_response(professionals, RecordType.PROFESSIONAL, minimize)
 
 
 		if debug_mode:
@@ -102,55 +103,3 @@ def fetch_health_professional_license(**kwargs):
 		frappe.local.response["http_status_code"] = 500
 		frappe.local.response["error"] = str(e)
 		return
-
-def get_data(**kwargs):
-	filters = kwargs.get("filters", {})
-	minimize = kwargs.get("minimize", False)
-	start = kwargs.get("start", 0)
-	page_size = kwargs.get("page_size", 20)
-
-	professional_licenses = frappe.get_list(
-			"Professional License",
-			fields=["name"],
-			filters=filters,
-			limit_start=start,
-			limit_page_length=page_size,
-		)
-
-	total_count = len(professional_licenses)
-
-
-	# Doing this to fetch the licenses field
-	professional_license_docs = [
-			frappe.get_doc(
-				"Professional License",
-				pro_license.name,
-			)
-			for pro_license in professional_licenses
-		]
-
-	if minimize:
-			response = [
-				ProfessionalLicense(
-					license_number=record.license_number,
-					identification_type=record.identification_type,
-					identification_number=record.identification_number,
-				).model_dump()
-				for record in professional_license_docs
-			]
-	else:
-		response = [
-			ProfessionalLicenseDetail(
-				license_number=record.license_number,
-				identification_type=record.identification_type,
-				identification_number=record.identification_number,
-				first_name=record.first_name,
-				middle_name=record.middle_name,
-				last_name=record.last_name,
-				date_of_birth=record.date_of_birth,
-				gender=record.gender,
-				licenses=extract_license_record_fields(record.licenses),
-			).model_dump()
-			for record in professional_license_docs
-		]
-	return (response, total_count)
