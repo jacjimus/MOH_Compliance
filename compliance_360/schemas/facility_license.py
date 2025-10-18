@@ -5,7 +5,7 @@ from typing import List, TypedDict
 
 class FacilityLicense(TypedDict):
 	# id: str
-	hie_facility_id: str
+	facility_id: str
 	facility_name: str
 
 class FacilityLicenseDetail(FacilityLicense):
