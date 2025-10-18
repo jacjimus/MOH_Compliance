@@ -55,7 +55,6 @@ def fetch_health_facility_licenses(**kwargs):
 	if license_status:
 		health_facility_filters["license_status"] = license_status
 
-
 	response = []
 
 	try:

@@ -62,8 +62,6 @@ def fetch_health_professional_licenses(**kwargs):
 	if license_status:
 		health_professional_filters["license_status"] = license_status
 
-	# return health_professional_filters
-
 	response = []
 	try:
 		professionals = get_data(filters=health_professional_filters, page_size=page_size, start=start, record_type=RecordLicenseType.PROFESSIONAL.value)

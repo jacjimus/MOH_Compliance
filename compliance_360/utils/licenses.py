@@ -15,13 +15,14 @@ class RecordLicenseType(Enum):
 
 
 
-def  get_data_response(items: List[ItemRecord], record_type: RecordLicenseType, minimize: bool = False, filters:Dict[str, str] = {}) -> Tuple[List[Union[FacilityLicenseDetail, ProfessionalLicenseDetail]], int]:
+def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail, ProfessionalLicenseDetail]], int]:
+
+	items = kwargs.get("items", [])
+	record_type = kwargs.get("record_type", RecordLicenseType.FACILITY.value)
+	minimize = kwargs.get("minimize", False)
 	total_count = len(items)
-
 	item_records = []
-
 	record_type = parse_param(record_type)
-
 	license_filters = {}
 
 	# if "license_status" in filters:
@@ -41,7 +42,6 @@ def  get_data_response(items: List[ItemRecord], record_type: RecordLicenseType, 
 					# license_filters["name"] = lic_ref
 
 					lic_doc = frappe.get_doc("License Records", lic_ref)
-
 					comments = lic_doc.get("comments", "")
 					lic_status = lic_doc.get("license_status", "")
 					category = lic_doc.get("category_of_practice", "")
@@ -80,7 +80,6 @@ def  get_data_response(items: List[ItemRecord], record_type: RecordLicenseType, 
 					# license_filters["name"] = lic_ref
 
 					lic_doc = frappe.get_doc("License Records", lic_ref)
-
 					comments = lic_doc.get("comments", "")
 					lic_status = lic_doc.get("license_status", "")
 					category = lic_doc.get("category_of_practice", "")
