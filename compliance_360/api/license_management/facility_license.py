@@ -12,7 +12,7 @@ from compliance_360.schemas.license_record import LicenseRecord
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import extract_license_record_fields
 from compliance_360.utils.licenses import get_data_response, get_data
-from compliance_360.utils.licenses import RecordType
+from compliance_360.utils.licenses import RecordLicenseType
 
 
 @frappe.whitelist()
@@ -28,6 +28,7 @@ def fetch_health_facility_licenses(**kwargs):
 	hie_facility_id = parse_param(payload.get("facility_id"))
 	facility_name = parse_param(payload.get("facility_name"))
 	license_id = parse_param(payload.get("id"))
+	license_status = parse_param(payload.get("status"))
 
 	debug_mode = parse_param(payload.get("debug_mode"), False)
 	page = parse_param(payload.get("page"), 1)
@@ -51,12 +52,14 @@ def fetch_health_facility_licenses(**kwargs):
 		health_facility_filters["facility_name"] = facility_name
 	if license_id:
 		health_facility_filters["name"] = license_id
+	if license_status:
+		health_facility_filters["license_status"] = license_status
 
 	response = []
-	try:
-		facilities = get_data(filters=health_facility_filters, page_size=page_size, start=start, record_type=RecordType.FACILITY)
-		response, total_count = get_data_response(facilities, RecordType.FACILITY)
 
+	try:
+		facilities = get_data(filters=health_facility_filters, page_size=page_size, start=start, record_type=RecordLicenseType.FACILITY.value)
+		response, total_count = get_data_response(items=facilities, record_type=RecordLicenseType.FACILITY.value)
 
 		if debug_mode:
 			return api_response_formatter(

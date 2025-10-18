@@ -1,9 +1,11 @@
 import frappe
 from compliance_360.utils.common import parse_param
-from compliance_360.api.license_management.professional_license import get_data as get_professional_data
-from compliance_360.api.license_management.facility_license import get_data as get_facility_data
+from compliance_360.utils.licenses import get_data_response as get_professional_data
+from compliance_360.utils.licenses import get_data_response as get_facility_data
+from compliance_360.utils.licenses import get_data
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
+from compliance_360.utils.licenses import RecordLicenseType
 
 @frappe.whitelist()
 def fetch_metrics(**kwargs):
@@ -12,7 +14,7 @@ def fetch_metrics(**kwargs):
 	"""Fetches and returns dashboard data for the Compliance 360 application."""
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 	debug_mode = parse_param(payload.get("debug_mode"), 0)
-	type = parse_param(payload.get("license_type"))
+	license_type = parse_param(payload.get("license_type"))
 	name = parse_param(payload.get("name"), "")
 	license_status = parse_param(payload.get("license_status"), "")
 	page = parse_param(payload.get("page"), 1)
@@ -20,29 +22,62 @@ def fetch_metrics(**kwargs):
 	start = (page - 1) * page_size
 	end = start + page_size
 
-	if(type not in ["professional license", "facility license"]):
+
+	valid_license_types = [license_type.value for license_type in RecordLicenseType]
+
+	if license_type and license_type not in valid_license_types:
 		frappe.local.response["http_status_code"] = 400
-		frappe.local.response["error"] = "license_type should be either 'Professional License' or 'Facility License'."
+		frappe.local.response["error"] = f"license_type should be either '{RecordLicenseType.FACILITY.value}' or '{RecordLicenseType.PROFESSIONAL.value}'."
 		return
 
 	if not agent:
 			frappe.local.response["http_status_code"] = 401
 			frappe.local.response["error"] = "Failed to authorize the request."
 			return
-	filter = {"parenttype": type}
 
-	card_metrics = {
-		"total_licenses": count_records({}),
-		"expired_licenses": count_records({**filter, "license_status": "Expired"}),
-		"approved_licenses": count_records({**filter,"license_status": "Approved"}),
-		"denied_licenses": count_records({**filter,"license_status": "Denied"}),
-	}
+	card_metrics = {}
+	data_response = {}
 
+	# return license_type, (license_type == RecordLicenseType.PROFESSIONAL.value), RecordLicenseType.PROFESSIONAL.value
 
-	minimize=False
-	professional_licenses = get_professional_data(filters={}, minimize=minimize, start=start, end=end)
-	facility_licenses = get_facility_data(filters={}, minimize=minimize, start=start, end=end)
-	data_response = {**card_metrics, "professional_licenses": professional_licenses, "facility_licenses": facility_licenses}
+	if license_type == RecordLicenseType.PROFESSIONAL.value:
+
+		all_professional_licenses, all_professional_licenses_count = get_professional_data(get_data(filters={}, record_type=RecordLicenseType.PROFESSIONAL), RecordLicenseType.PROFESSIONAL)
+		expired_professional_licenses, expired_professional_licenses_count = get_professional_data(get_data(filters=dict(license_status="Expired"), record_type=RecordLicenseType.PROFESSIONAL), RecordLicenseType.PROFESSIONAL)
+		denied_professional_licenses, denied_professional_licenses_count = get_professional_data(get_data(filters=dict(license_status="Denied"), record_type=RecordLicenseType.PROFESSIONAL), RecordLicenseType.PROFESSIONAL)
+
+		card_metrics = dict(
+			total_professional_licenses_count=all_professional_licenses_count,
+			expired_professional_licenses_count=expired_professional_licenses_count,
+			denied_professional_licenses_count=denied_professional_licenses_count
+		)
+		data_response = {
+			**card_metrics,
+			"all_professional_licenses": all_professional_licenses,
+		 	"expired_professional_licenses": expired_professional_licenses,
+			"denied_professional_licenses": denied_professional_licenses
+		}
+	else:
+
+		all_facility_licenses, all_facility_licenses_count = get_professional_data(get_data(filters={}, record_type=RecordLicenseType.FACILITY), RecordLicenseType.FACILITY)
+		expired_facility_licenses, expired_facility_licenses_count = get_professional_data(get_data(filters=dict(license_status="Expired"), record_type=RecordLicenseType.FACILITY), RecordLicenseType.FACILITY)
+		denied_facility_licenses, denied_facility_licenses_count = get_professional_data(get_data(filters=dict(license_status="Denied"), record_type=RecordLicenseType.FACILITY), RecordLicenseType.FACILITY)
+
+		card_metrics = dict(
+			total_facility_licenses_count=all_facility_licenses_count,
+			expired_facility_licenses_count=expired_facility_licenses_count,
+			denied_facility_licenses_count=denied_facility_licenses_count
+		)
+
+		data_response = {
+			**card_metrics,
+			"all_facility_licenses": all_facility_licenses,
+		 	"expired_facility_licenses": expired_facility_licenses,
+			"denied_facility_licenses": denied_facility_licenses
+		}
+
+	# minimize=False
+
 	if debug_mode:
 			return api_response_formatter(
 				success=True,
@@ -73,9 +108,11 @@ def fetch_metrics(**kwargs):
 
 
 def count_records(filters):
+
+	# return filters
 	return len(frappe.get_list(
-	"License Record",
-	filters=filters,
+	"License Records",
+	filters=dict(license_status="Expired"),
 	fields=["name"],
 	limit_page_length=0,
 	ignore_permissions=False

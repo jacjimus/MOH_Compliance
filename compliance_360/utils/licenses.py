@@ -1,35 +1,47 @@
 import frappe
-from typing import List, Union, Tuple, TypedDict
+from typing import List, Union, Tuple, TypedDict, Dict
 from enum import Enum
 from compliance_360.schemas.facility_license import FacilityLicenseDetail
 from compliance_360.schemas.professional_license import ProfessionalLicenseDetail, ProfessionalLicense
 from compliance_360.schemas.license_record import LicenseRecord
+from compliance_360.utils.common import parse_param
 
 class ItemRecord(TypedDict):
 	name: str
 
-class RecordType(Enum):
-	FACILITY = "Facility"
-	PROFESSIONAL = "Professional"
-LicenseRecord
-def  get_data_response(items: List[ItemRecord], record_type: RecordType, minimize: bool = False) -> Tuple[List[Union[FacilityLicenseDetail, ProfessionalLicenseDetail]], int]:
-	total_count = len(items)
+class RecordLicenseType(Enum):
+	FACILITY = "facility"
+	PROFESSIONAL = "professional"
 
+
+
+def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail, ProfessionalLicenseDetail]], int]:
+
+	items = kwargs.get("items", [])
+	record_type = kwargs.get("record_type", RecordLicenseType.FACILITY.value)
+	minimize = kwargs.get("minimize", False)
+	total_count = len(items)
 	item_records = []
+	record_type = parse_param(record_type)
+	license_filters = {}
+
+	# if "license_status" in filters:
+	# 	license_filters["license_status"] = filters.get("license_status", None)
 
 	for i in items:
 		licenses = []
 		item_license_details = {}
 
-		if record_type == RecordType.FACILITY:
+		if record_type == RecordLicenseType.FACILITY.value:
 			i_record = frappe.get_doc("Facility License", i)
 			i_licenses = i_record.get("facility_licenses", [])
 			if i_licenses:
 				for lic in i_licenses:
 					# Extract from License Records
 					lic_ref = lic.get("license_reference")
-					lic_doc = frappe.get_doc("License Records", lic_ref)
+					# license_filters["name"] = lic_ref
 
+					lic_doc = frappe.get_doc("License Records", lic_ref)
 					comments = lic_doc.get("comments", "")
 					lic_status = lic_doc.get("license_status", "")
 					category = lic_doc.get("category_of_practice", "")
@@ -60,12 +72,14 @@ def  get_data_response(items: List[ItemRecord], record_type: RecordType, minimiz
 		else:
 			i_record = frappe.get_doc("Professional License", i)
 			i_licenses = i_record.get("licenses", [])
+
 			if i_licenses:
 				for lic in i_licenses:
 					# Extract from License Records
 					lic_ref = lic.get("license_reference")
-					lic_doc = frappe.get_doc("License Records", lic_ref)
+					# license_filters["name"] = lic_ref
 
+					lic_doc = frappe.get_doc("License Records", lic_ref)
 					comments = lic_doc.get("comments", "")
 					lic_status = lic_doc.get("license_status", "")
 					category = lic_doc.get("category_of_practice", "")
@@ -112,14 +126,14 @@ def  get_data_response(items: List[ItemRecord], record_type: RecordType, minimiz
 
 
 def get_data(**kwargs: dict) -> List[ItemRecord]:
-	record_type = kwargs.get("record_type", RecordType.FACILITY)
+	record_type = parse_param(kwargs.get("record_type"), RecordLicenseType.FACILITY)
 	filters = kwargs.get("filters", {})
 	start = kwargs.get("start", 0)
 	page_size = kwargs.get("page_size", 10)
 	minimize = kwargs.get("minimize", False)
 
 	items = []
-	if record_type == RecordType.FACILITY:
+	if record_type == RecordLicenseType.FACILITY.value:
 		items = frappe.get_list(
 				"Facility License",
 				fields=["name"],
