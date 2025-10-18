@@ -68,7 +68,7 @@
   {
    "fieldname": "license_types_tab",
    "fieldtype": "Tab Break",
-   "label": "Facility License Types"
+   "label": "License Types"
   },
   {
    "fieldname": "category_of_practices",
@@ -103,7 +103,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-10-16 10:46:40.185823",
+ "modified": "2025-10-18 15:32:09.595296",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Regulator Configuration Settings",

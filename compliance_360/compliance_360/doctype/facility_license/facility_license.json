@@ -27,6 +27,7 @@
    "in_standard_filter": 1,
    "label": "Facility Name",
    "options": "Health Facility",
+   "reqd": 1,
    "unique": 1
   },
   {
@@ -47,7 +48,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-16 20:16:36.890750",
+ "modified": "2025-10-18 19:05:02.469409",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Facility License",
