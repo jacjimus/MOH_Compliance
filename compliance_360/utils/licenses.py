@@ -64,7 +64,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 			item_records.append(
 				FacilityLicenseDetail(
 				# id=i_record.get("id"),
-				hie_facility_id=i_record.get("hie_facility_id"),
+				facility_id=i_record.get("hie_facility_id"),
 				facility_name=i_record.get("facility_name"),
 				facility_licenses=licenses
 				)
