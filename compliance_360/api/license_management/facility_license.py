@@ -11,11 +11,12 @@ from compliance_360.schemas.license_record import LicenseRecord
 
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import extract_license_record_fields
-
+from compliance_360.utils.licenses import get_data_response, get_data
+from compliance_360.utils.licenses import RecordType
 
 
 @frappe.whitelist()
-def fetch_health_facility_license(**kwargs):
+def fetch_health_facility_licenses(**kwargs):
 	"""
 	Fetch health facility licenses
 	"""
@@ -53,7 +54,9 @@ def fetch_health_facility_license(**kwargs):
 
 	response = []
 	try:
-		response, total_count = get_data(filters = health_facility_filters, start = start, end = end)
+		facilities = get_data(filters=health_facility_filters, page_size=page_size, start=start, record_type=RecordType.FACILITY)
+		response, total_count = get_data_response(facilities, RecordType.FACILITY)
+
 
 		if debug_mode:
 			return api_response_formatter(
@@ -93,112 +96,3 @@ def fetch_health_facility_license(**kwargs):
 		frappe.local.response["http_status_code"] = 500
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
 		return
-
-# def get_data(**kwargs: dict) -> List[Any]:
-# 	# health_facility_filters: dict, minimize: bool, start: int, page_size: int
-# 	filters = kwargs.get("health_facility_filters", {})
-# 	minimize = kwargs.get("minimize", False)
-# 	start = kwargs.get("start", 0)
-# 	page_size = kwargs.get("page_size", 10)
-	
-# 	facility_licenses = frappe.get_list(
-# 			"Facility License",
-# 			fields=["name"],
-# 			filters=filters,
-# 			limit_start=start,
-# 			limit_page_length=page_size,
-# 		)
-
-# 	total_count = len(facility_licenses)
-
-# 	# Doing this to fetch the licenses field
-# 	facility_licenses_doc = [
-# 			frappe.get_doc(
-# 				"Facility License",
-# 				facility_license.name,
-# 			)
-# 			for facility_license in facility_licenses
-# 		]
-
-
-# 	if minimize:
-# 		response = [
-# 			FacilityLicense(
-# 				id=record.name,
-# 				hie_facility_id=record.hie_facility_id,
-# 				facility_name=record.facility_name,
-# 			).model_dump()
-# 			for record in facility_licenses_doc
-# 		]
-# 	else:
-# 		# res1 = []
-# 		# for record in facility_licenses_doc:
-# 		# 	for field in record.facility_licenses:
-# 		# 		res1.append(field.get('category_of_practice'))
-# 		# frappe.log_error("Res", res1)
-
-# 		response = [
-# 			FacilityLicenseDetail(
-# 				id=record.name,
-# 				hie_facility_id=record.hie_facility_id,
-# 				facility_name=record.facility_name,
-# 				facility_licenses=extract_license_record_fields(record.facility_licenses),
-# 			).model_dump()
-# 			for record in facility_licenses_doc
-# 		]
-
-# 	return (response, total_count)
-
-def get_data(**kwargs: dict) -> List[Any]:
-	filters = kwargs.get("health_facility_filters", {})
-	start = kwargs.get("start", 0)
-	page_size = kwargs.get("page_size", 10)
-	
-	facilities = frappe.get_list(
-			"Facility License",
-			fields=["name"],
-			filters=filters,
-			limit_start=start,
-			limit_page_length=page_size,
-		)
-	total_count = len(facilities)
-
-	facility_records = []
-
-	for fac in facilities:
-		licenses = []
-		facility_license_details = {}
-		fac_record = frappe.get_doc("Facility License", fac)
-
-		facility_license_details["name"] = fac_record.get("facility_name")
-		facility_license_details["facility_id"] = fac_record.get("hie_facility_id")
-
-		fac_licenses = fac_record.get("facility_licenses", [])
-		if fac_licenses:
-			for lic in fac_licenses:
-				# Extract from License Records
-				lic_ref = lic.get("license_reference")
-				lic_doc = frappe.get_doc("License Records", lic_ref)
-
-				comments = lic_doc.get("comments", "")
-				lic_status = lic_doc.get("license_status", "")
-				category = lic_doc.get("category_of_practice", "")
-				lic_type = lic_doc.get("license_type", "")
-				pay_status = lic_doc.get("payment_status", "")
-				# created = lic_doc.get("creation")
-				# modified = lic_doc.get("modified")
-
-				licenses.append(
-					LicenseRecord(
-						license_id = lic_ref,
-						license_status = lic_status,
-						payment_status = pay_status,
-						license_type = lic_type,
-						category_of_practice = category,
-						comment = comments
-					).model_dump()
-				)
-		
-		facility_license_details["facility_licenses"] = licenses
-		facility_records.append(facility_license_details)
-	return facility_records, total_count
