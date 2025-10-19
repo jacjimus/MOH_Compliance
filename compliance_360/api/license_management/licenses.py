@@ -62,14 +62,14 @@ def create_license(**kwargs):
         args = HealthFacilityRecord(**args).model_dump()
     if owner_key == "professional":
         # Validate professional exists
-        professional_record = frappe.get_list(
-            "Professional Record",
-            filters={"name": professional_record_id},
-            pluck = "name",
-            limit=1
-        )
+        # professional_record = frappe.get_list(
+        #     "Professional Record",
+        #     filters={"name": professional_record_id},
+        #     pluck = "name",
+        #     limit=1
+        # )
 
-        if not professional_record:
+        if not frappe.db.exists("Professional Record", professional_record_id):
             frappe.local.response["error"] = "Health professional record does not exist."
             frappe.local.response["http_status_code"] = 400
             return
