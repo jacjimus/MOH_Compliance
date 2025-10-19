@@ -76,7 +76,7 @@
    "fieldname": "gender",
    "fieldtype": "Select",
    "label": "Gender",
-   "options": "Male\nFemale"
+   "options": "\nMale\nFemale"
   },
   {
    "fieldname": "column_break_dhhl",
@@ -167,7 +167,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-19 12:08:40.339340",
+ "modified": "2025-10-19 13:20:04.175930",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Professional Record",
