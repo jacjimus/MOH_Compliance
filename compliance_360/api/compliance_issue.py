@@ -60,7 +60,7 @@ def fetch_issues(**kwargs):
         total_records = frappe.get_list(
             "Compliance Issue",
             filters=compliance_filters,
-            pluck = "name",
+            fields = ["name"],
             order_by="creation desc" if sort_criteria == "recent" else f"creation {criteria.get('sort_criteria').value}",
         )
         total_count = len(total_records)

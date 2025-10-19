@@ -113,7 +113,7 @@
    "fieldname": "professional_record_id",
    "fieldtype": "Link",
    "label": "Professional Record ID",
-   "options": "Professional License"
+   "options": "Professional Record"
   },
   {
    "fieldname": "facility_record_id",
@@ -139,7 +139,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-18 20:53:13.100541",
+ "modified": "2025-10-19 12:34:13.407751",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "License Records",

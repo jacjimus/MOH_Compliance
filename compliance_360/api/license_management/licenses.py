@@ -61,6 +61,19 @@ def create_license(**kwargs):
         )
         args = HealthFacilityRecord(**args).model_dump()
     if owner_key == "professional":
+        # Validate professional exists
+        professional_record = frappe.get_list(
+            "Professional Record",
+            filters={"name": professional_record_id},
+            pluck = "name",
+            limit=1
+        )
+
+        if not professional_record:
+            frappe.local.response["error"] = "Health professional record does not exist."
+            frappe.local.response["http_status_code"] = 400
+            return
+
         args = dict(
             license_grouping = mapped_owner,
             licensing_body = licensing_body,
@@ -102,7 +115,7 @@ def update_facility_licenses(facility_record_id, license_name):
 
 
 def update_professional_licenses(professional_record_id, license_name):
-    professional_doc = frappe.get_doc("Professional License", professional_record_id)
+    professional_doc = frappe.get_doc("Professional Record", professional_record_id)
 
     professional_doc.append("licenses", {
         "license_reference": license_name,

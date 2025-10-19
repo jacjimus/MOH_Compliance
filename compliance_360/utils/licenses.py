@@ -70,7 +70,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 				)
 			)
 		else:
-			i_record = frappe.get_doc("Professional License", i)
+			i_record = frappe.get_doc("Professional Record", i)
 			i_licenses = i_record.get("licenses", [])
 
 			if i_licenses:
@@ -143,7 +143,7 @@ def get_data(**kwargs: dict) -> List[ItemRecord]:
 			)
 	else:
 		items = frappe.get_list(
-				"Professional License",
+				"Professional Record",
 				fields=["name"],
 				filters=filters,
 				limit_start=start,
