@@ -184,10 +184,10 @@
  "links": [
   {
    "link_doctype": "Compliance Issue",
-   "link_fieldname": "facility_name"
+   "link_fieldname": "facility_record_id"
   }
  ],
- "modified": "2025-10-20 17:57:53.022078",
+ "modified": "2025-10-20 20:34:58.971517",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Facility Record",
