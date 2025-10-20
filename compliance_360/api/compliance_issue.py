@@ -98,6 +98,7 @@ def fetch_issues(**kwargs):
                     id=i.get("name"),
                     date=i.get("reported_date"),
                     facility_id=i.get("facility_record_id"),
+					facility_name = get_facility_details(facility_id=i.get("facility_record_id")).get("facility_name") or ""
                 ).model_dump()
                 for i in compliance_issues
             ]
@@ -107,6 +108,7 @@ def fetch_issues(**kwargs):
                     id=i.get("name"),
                     date=i.get("reported_date"),
                     facility_id=i.get("facility_record_id"),
+					facility_name = get_facility_details(facility_id=i.get("facility_record_id")).get("facility_name") or "",
                     issue_description=i.get("issue_description"),
                     issue_status=i.get("issue_status"),
                     resolution_note=i.get("resolution_note"),
