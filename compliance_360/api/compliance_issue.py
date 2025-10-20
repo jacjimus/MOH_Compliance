@@ -249,7 +249,7 @@ def update_issue(**kwargs):
 	if isinstance(payload, str):
 		payload = frappe.parse_json(payload)
 	compliance_issue_id = parse_param(payload.get("id")).upper()
-	issue_status = parse_param(payload.get("issue_status")).title()
+	issue_status = parse_param(payload.get("issue_status", "")).title()
 	issue_description = parse_param(payload.get("issue_description"))
 	resolution_note = parse_param(payload.get("resolution_note"), "")
 
@@ -263,7 +263,7 @@ def update_issue(**kwargs):
 
 	if not issue_description:
 		frappe.local.response["http_status_code"] = 400
-		frappe.local.response["error"] = "Compliance Issue Description is required"
+		frappe.local.response["error"] = "Compliance Issue description is required."
 		return
 
 	issue_statuses = combine_configurations_status().get("compliance_issue_status", [])
@@ -303,7 +303,8 @@ def update_issue(**kwargs):
 		response = PIIEncryptionDecryption(payload=response, agent=agent).encrypt_payload()
 		return api_response_formatter(success=True, data=response, status_code=200)
 	
-	except Exception:
+	except Exception as e:
+		frappe.log_error("Failed to update issue", str(e))
 		frappe.local.response["http_status_code"] = 500
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again."
 		return
