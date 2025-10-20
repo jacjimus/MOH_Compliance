@@ -3,21 +3,11 @@ from typing import Optional, Union
 from datetime import date
 from enum import Enum
 
-class ComplianceIssue(BaseModel):
-	id: str
-	date: str
-	facility_id: str
-
-	@field_validator("date", mode="before")
-	def convert(cls, v):
-		if isinstance(v, date):
-			return v.isoformat()
-		return str(v)
-
 class ComplianceIssues(BaseModel):
 	id: str
 	date: str
 	facility_id: str
+	facility_name:str
 	issue_description: str
 	issue_status: Optional[str]
 	resolution_note: Optional[str]
@@ -32,20 +22,7 @@ class ComplianceIssue(BaseModel):
 	id: str
 	date: str
 	facility_id: str
-
-	@field_validator("date", mode="before")
-	def convert(cls, v):
-		if isinstance(v, date):
-			return v.isoformat()
-		return str(v)
-
-class ComplianceIssues(BaseModel):
-	id: str
-	date: str
-	facility_id: str
-	issue_description: Optional[str] = Field(default = None) 
-	issue_status: Optional[str]
-	resolution_note: Optional[str] = Field(default = None)
+	facility_name:str
 
 	@field_validator("date", mode="before")
 	def convert(cls, v):
