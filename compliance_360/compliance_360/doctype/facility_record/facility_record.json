@@ -181,8 +181,13 @@
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
- "links": [],
- "modified": "2025-10-20 16:50:46.008225",
+ "links": [
+  {
+   "link_doctype": "Compliance Issue",
+   "link_fieldname": "facility_record_id"
+  }
+ ],
+ "modified": "2025-10-20 20:34:58.971517",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Facility Record",
