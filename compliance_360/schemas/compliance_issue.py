@@ -6,7 +6,7 @@ from enum import Enum
 class ComplianceIssue(BaseModel):
 	id: str
 	date: str
-	facility_name: str
+	facility_id: str
 
 	@field_validator("date", mode="before")
 	def convert(cls, v):
@@ -17,7 +17,7 @@ class ComplianceIssue(BaseModel):
 class ComplianceIssues(BaseModel):
 	id: str
 	date: str
-	facility_name: str
+	facility_id: str
 	issue_description: str
 	issue_status: Optional[str]
 	resolution_note: Optional[str]
@@ -31,7 +31,7 @@ class ComplianceIssues(BaseModel):
 class ComplianceIssue(BaseModel):
 	id: str
 	date: str
-	facility_name: str
+	facility_id: str
 
 	@field_validator("date", mode="before")
 	def convert(cls, v):
@@ -42,7 +42,7 @@ class ComplianceIssue(BaseModel):
 class ComplianceIssues(BaseModel):
 	id: str
 	date: str
-	facility_name: str
+	facility_id: str
 	issue_description: Optional[str] = Field(default = None) 
 	issue_status: Optional[str]
 	resolution_note: Optional[str] = Field(default = None)
