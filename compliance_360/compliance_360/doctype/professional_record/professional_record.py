@@ -4,6 +4,7 @@
 # import frappe
 from frappe.model.document import Document
 
-
 class ProfessionalRecord(Document):
-	pass
+	def before_save(self):
+		names = [self.first_name, self.middle_name, self.last_name]
+		self.full_name = " ".join(filter(None, names)).strip()

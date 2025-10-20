@@ -4,10 +4,14 @@
 import frappe
 from frappe.model.document import Document
 
-class FacilityLicense(Document):
+class FacilityRecord(Document):
+
+	def before_save(self):
+		self.hie_facility_id = self.name
+		self.facility_name = self.facility_name.upper()
 
 	def validate(self):
-		for row in self.get("facility_licenses") or []:
+		for row in self.get("facility_records") or []:
 			if row.license_reference:
 				status = frappe.db.get_value("License Records", row.license_reference, "license_status")
 				if status:

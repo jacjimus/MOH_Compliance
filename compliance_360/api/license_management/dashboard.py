@@ -18,7 +18,7 @@ def fetch_metrics(**kwargs):
 	name = parse_param(payload.get("name"), "")
 	license_status = parse_param(payload.get("license_status"), "")
 	page = parse_param(payload.get("page"), 1)
-	page_size = parse_param(payload.get("page_size"), 10)
+	page_size = parse_param(payload.get("page_size"), 5)
 	start = (page - 1) * page_size
 	end = start + page_size
 
@@ -31,9 +31,9 @@ def fetch_metrics(**kwargs):
 		return
 
 	if not agent:
-			frappe.local.response["http_status_code"] = 401
-			frappe.local.response["error"] = "Failed to authorize the request."
-			return
+		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["error"] = "Failed to authorize the request."
+		return
 
 	card_metrics = {}
 	data_response = {}
@@ -79,23 +79,9 @@ def fetch_metrics(**kwargs):
 	# minimize=False
 
 	if debug_mode:
-			return api_response_formatter(
-				success=True,
-				data=data_response,
-				status_code=200,
-				pagination=dict(
-					current_page=page,
-					page_size=page_size,
-					start=start,
-					#end=min(end, len(professional_licenses)),
-					#count=len(professional_licenses),
-				),
-			)
-
-	response = PIIEncryptionDecryption(payload=data_response, agent=agent).encrypt_payload()
-	return api_response_formatter(
+		return api_response_formatter(
 			success=True,
-			data=response,
+			data=data_response,
 			status_code=200,
 			pagination=dict(
 				current_page=page,
@@ -103,5 +89,19 @@ def fetch_metrics(**kwargs):
 				start=start,
 				#end=min(end, len(professional_licenses)),
 				#count=len(professional_licenses),
+				),
+			)
+
+	response = PIIEncryptionDecryption(payload=data_response, agent=agent).encrypt_payload()
+	return api_response_formatter(
+		success=True,
+		data=response,
+		status_code=200,
+		pagination=dict(
+			current_page=page,
+			page_size=page_size,
+			start=start,
+			#end=min(end, len(professional_licenses)),
+			#count=len(professional_licenses),
 			),
 		)

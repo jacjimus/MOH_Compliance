@@ -33,7 +33,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 		item_license_details = {}
 
 		if record_type == RecordLicenseType.FACILITY.value:
-			i_record = frappe.get_doc("Facility License", i)
+			i_record = frappe.get_doc("Facility Record", i)
 			i_licenses = i_record.get("facility_licenses", [])
 			if i_licenses:
 				for lic in i_licenses:
@@ -135,7 +135,7 @@ def get_data(**kwargs: dict) -> List[ItemRecord]:
 	items = []
 	if record_type == RecordLicenseType.FACILITY.value:
 		items = frappe.get_list(
-				"Facility License",
+				"Facility Record",
 				fields=["name"],
 				filters=filters,
 				limit_start=start,
