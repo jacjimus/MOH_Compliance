@@ -16,6 +16,7 @@
   "first_name",
   "middle_name",
   "last_name",
+  "full_name",
   "date_of_birth",
   "gender",
   "professional_specializations_section",
@@ -162,12 +163,18 @@
   {
    "fieldname": "column_break_cjgg",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "full_name",
+   "fieldtype": "Data",
+   "label": "Full Name",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-19 13:20:04.175930",
+ "modified": "2025-10-20 16:54:27.645638",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Professional Record",

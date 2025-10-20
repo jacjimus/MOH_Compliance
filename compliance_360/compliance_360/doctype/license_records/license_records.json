@@ -119,7 +119,7 @@
    "fieldname": "facility_record_id",
    "fieldtype": "Link",
    "label": "Facility Record ID",
-   "options": "Facility License"
+   "options": "Facility Record"
   },
   {
    "fieldname": "column_break_ausm",
@@ -139,7 +139,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-19 12:34:13.407751",
+ "modified": "2025-10-20 15:47:05.523668",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "License Records",

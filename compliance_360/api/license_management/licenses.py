@@ -47,6 +47,10 @@ def create_license(**kwargs):
 
     args = None
     if owner_key == "facility":
+        if not frappe.db.exists("Facility Record", facility_record_id):
+            frappe.local.response["error"] = "Health facility record does not exist."
+            frappe.local.response["http_status_code"] = 400
+            return
         args = dict(
             license_grouping = mapped_owner,
             licensing_body = licensing_body,
@@ -103,7 +107,7 @@ def create_license(**kwargs):
     return "License created and linked to {owner}.".format(owner = mapped_owner)
 
 def update_facility_licenses(facility_record_id, license_name):
-    facility_doc = frappe.get_doc("Facility License", facility_record_id)
+    facility_doc = frappe.get_doc("Facility Record", facility_record_id)
 
     facility_doc.append("facility_licenses", {
         "license_reference": license_name,
