@@ -21,7 +21,7 @@
   {
    "fieldname": "date",
    "fieldtype": "Date",
-   "label": "Date"
+   "label": "Reported Date"
   },
   {
    "fieldname": "column_break_ukew",
@@ -32,7 +32,7 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Facility Name",
-   "options": "Health Facility"
+   "options": "Facility Record"
   },
   {
    "fieldname": "section_break_iyab",
@@ -51,9 +51,10 @@
   },
   {
    "fieldname": "issue_description",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "in_list_view": 1,
-   "label": "Issue Description"
+   "label": "Issue Description",
+   "reqd": 1
   },
   {
    "fieldname": "section_break_diax",
@@ -78,7 +79,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-03 10:55:11.760166",
+ "modified": "2025-10-20 18:04:33.506920",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Compliance Issue",
@@ -102,5 +103,6 @@
  "rows_threshold_for_grid_search": 20,
  "sort_field": "creation",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "track_changes": 1
 }

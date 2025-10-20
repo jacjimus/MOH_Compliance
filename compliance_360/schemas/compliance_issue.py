@@ -43,9 +43,9 @@ class ComplianceIssues(BaseModel):
 	id: str
 	date: str
 	facility_name: str
-	issue_description: str
+	issue_description: Optional[str] = Field(default = None) 
 	issue_status: Optional[str]
-	resolution_note: str
+	resolution_note: Optional[str] = Field(default = None)
 
 	@field_validator("date", mode="before")
 	def convert(cls, v):
