@@ -1,0 +1,194 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:PID-{##}-{#####}",
+ "creation": "2025-10-02 12:49:56.030897",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "bio_details_tab",
+  "license_number",
+  "registration_number",
+  "identification_type",
+  "identification_number",
+  "passport_number",
+  "column_break_dhhl",
+  "first_name",
+  "middle_name",
+  "last_name",
+  "date_of_birth",
+  "gender",
+  "professional_specializations_section",
+  "specialty",
+  "sub_specialty",
+  "professional_cadre",
+  "column_break_cjgg",
+  "type_of_practice",
+  "discipline",
+  "professional_license_details_section",
+  "licenses",
+  "contact_details_tab",
+  "email_address",
+  "phone_number",
+  "postal_address"
+ ],
+ "fields": [
+  {
+   "fieldname": "license_number",
+   "fieldtype": "Data",
+   "label": "License Number"
+  },
+  {
+   "fieldname": "identification_type",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Identification Type"
+  },
+  {
+   "fieldname": "identification_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Identification Number"
+  },
+  {
+   "fieldname": "first_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "First Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "last_name",
+   "fieldtype": "Data",
+   "label": "Last Name"
+  },
+  {
+   "fieldname": "middle_name",
+   "fieldtype": "Data",
+   "label": "Middle Name"
+  },
+  {
+   "fieldname": "date_of_birth",
+   "fieldtype": "Date",
+   "label": "Date of Birth"
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Select",
+   "label": "Gender",
+   "options": "\nMale\nFemale"
+  },
+  {
+   "fieldname": "column_break_dhhl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "licenses",
+   "fieldtype": "Table",
+   "label": "Licenses",
+   "options": "Licenses"
+  },
+  {
+   "fieldname": "professional_license_details_section",
+   "fieldtype": "Tab Break",
+   "label": "Professional License Details"
+  },
+  {
+   "fieldname": "bio_details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Bio Details"
+  },
+  {
+   "fieldname": "passport_number",
+   "fieldtype": "Data",
+   "label": "Passport Number"
+  },
+  {
+   "fieldname": "registration_number",
+   "fieldtype": "Data",
+   "label": "Registration Number",
+   "reqd": 1
+  },
+  {
+   "fieldname": "contact_details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Contact Details"
+  },
+  {
+   "fieldname": "email_address",
+   "fieldtype": "Data",
+   "label": "Email Address"
+  },
+  {
+   "fieldname": "phone_number",
+   "fieldtype": "Data",
+   "label": "Phone Number"
+  },
+  {
+   "fieldname": "postal_address",
+   "fieldtype": "Small Text",
+   "label": "Postal Address"
+  },
+  {
+   "fieldname": "professional_specializations_section",
+   "fieldtype": "Section Break",
+   "label": "Professional Specializations"
+  },
+  {
+   "fieldname": "specialty",
+   "fieldtype": "Data",
+   "label": "Specialty"
+  },
+  {
+   "fieldname": "sub_specialty",
+   "fieldtype": "Data",
+   "label": "Sub Specialty"
+  },
+  {
+   "fieldname": "professional_cadre",
+   "fieldtype": "Data",
+   "label": "Professional Cadre"
+  },
+  {
+   "fieldname": "type_of_practice",
+   "fieldtype": "Data",
+   "label": "Type of Practice"
+  },
+  {
+   "fieldname": "discipline",
+   "fieldtype": "Data",
+   "label": "Discipline"
+  },
+  {
+   "fieldname": "column_break_cjgg",
+   "fieldtype": "Column Break"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-10-19 13:20:04.175930",
+ "modified_by": "Administrator",
+ "module": "Compliance 360",
+ "name": "Professional Record",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
