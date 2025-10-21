@@ -284,7 +284,7 @@ def update_issue(**kwargs):
 			frappe.local.response["http_status_code"] = 400
 			return
 		
-		compliance_issue = frappe.get_doc("Compliance Issue", name=compliance_issue_id)
+		compliance_issue = frappe.get_doc("Compliance Issue", compliance_issue_id)
 		compliance_issue.issue_status = issue_status
 		compliance_issue.issue_description = issue_description
 		compliance_issue.resolution_note = resolution_note
