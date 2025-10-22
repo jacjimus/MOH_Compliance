@@ -7,9 +7,10 @@
  "engine": "InnoDB",
  "field_order": [
   "issue_id",
-  "date",
+  "reported_date",
   "column_break_ukew",
-  "facility_name",
+  "facility_record_id",
+  "compliance_issue_hash",
   "section_break_iyab",
   "issue_status",
   "column_break_tvde",
@@ -19,20 +20,8 @@
  ],
  "fields": [
   {
-   "fieldname": "date",
-   "fieldtype": "Date",
-   "label": "Date"
-  },
-  {
    "fieldname": "column_break_ukew",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "facility_name",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Facility Name",
-   "options": "Facility"
   },
   {
    "fieldname": "section_break_iyab",
@@ -41,8 +30,8 @@
   {
    "fieldname": "issue_status",
    "fieldtype": "Select",
+   "in_list_view": 1,
    "label": "Issue Status",
-   "options": "\nPending Review\nIn Progress\nResolved",
    "search_index": 1
   },
   {
@@ -51,9 +40,10 @@
   },
   {
    "fieldname": "issue_description",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "in_list_view": 1,
-   "label": "Issue Description"
+   "label": "Issue Description",
+   "reqd": 1
   },
   {
    "fieldname": "section_break_diax",
@@ -73,12 +63,30 @@
    "label": "Issue ID",
    "read_only": 1,
    "unique": 1
+  },
+  {
+   "fieldname": "facility_record_id",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Facility Record ID",
+   "options": "Facility Record"
+  },
+  {
+   "fieldname": "compliance_issue_hash",
+   "fieldtype": "Data",
+   "label": "Compliance Issue Hash",
+   "unique": 1
+  },
+  {
+   "fieldname": "reported_date",
+   "fieldtype": "Date",
+   "label": "Reported Date"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-09-29 14:48:03.256589",
+ "modified": "2025-10-20 20:28:57.322807",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Compliance Issue",
@@ -102,5 +110,6 @@
  "rows_threshold_for_grid_search": 20,
  "sort_field": "creation",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "track_changes": 1
 }

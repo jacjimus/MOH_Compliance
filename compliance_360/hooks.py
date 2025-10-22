@@ -174,7 +174,7 @@ app_license = "mit"
 # 	 "c360.v1.dashboard": "compliance_360.api.v1.dashboard.get_dashboard_data"
 # }
 
-#Route Mapping
+# Route Mapping
 # override_whitelisted_methods.update({
 #     "api/c360/v1/dashboard": "api/method/compliance_360.api.v1.dashboard.get_dashboard_data"
 # })
@@ -242,7 +242,3 @@ app_license = "mit"
 # default_log_clearing_doctypes = {
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
-
-
-
-

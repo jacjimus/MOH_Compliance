@@ -1,0 +1,167 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:PFLR-{####}",
+ "creation": "2025-10-02 20:17:34.715803",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "license_reference",
+  "license_status",
+  "payment_status",
+  "column_break_cdxr",
+  "license_grouping",
+  "license_details_section",
+  "licensing_body",
+  "license_start",
+  "license_end",
+  "is_active",
+  "license_cost",
+  "column_break_cbhc",
+  "comments",
+  "tab_break_b1xw",
+  "category_of_practice",
+  "license_type",
+  "column_break_ausm",
+  "professional_record_id",
+  "tab_break_07yw",
+  "facility_record_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "license_reference",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "License Reference",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "payment_status",
+   "fieldtype": "Select",
+   "label": "Payment Status"
+  },
+  {
+   "fieldname": "license_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "License Status",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "category_of_practice",
+   "fieldtype": "Select",
+   "label": "Category of Practice"
+  },
+  {
+   "fieldname": "comments",
+   "fieldtype": "Small Text",
+   "label": "Comments"
+  },
+  {
+   "fieldname": "license_type",
+   "fieldtype": "Select",
+   "label": "License Type"
+  },
+  {
+   "fieldname": "tab_break_b1xw",
+   "fieldtype": "Tab Break",
+   "label": "Health Professional"
+  },
+  {
+   "fieldname": "tab_break_07yw",
+   "fieldtype": "Tab Break",
+   "label": "Health Facility"
+  },
+  {
+   "fieldname": "column_break_cbhc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "license_details_section",
+   "fieldtype": "Section Break",
+   "label": "Additional Details"
+  },
+  {
+   "fieldname": "licensing_body",
+   "fieldtype": "Link",
+   "label": "Licensing Body",
+   "options": "Company"
+  },
+  {
+   "fieldname": "license_start",
+   "fieldtype": "Date",
+   "label": "License Start"
+  },
+  {
+   "fieldname": "license_end",
+   "fieldtype": "Date",
+   "label": "License End"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  },
+  {
+   "fieldname": "license_cost",
+   "fieldtype": "Float",
+   "label": "License Cost"
+  },
+  {
+   "fieldname": "professional_record_id",
+   "fieldtype": "Link",
+   "label": "Professional Record ID",
+   "options": "Professional Record"
+  },
+  {
+   "fieldname": "facility_record_id",
+   "fieldtype": "Link",
+   "label": "Facility Record ID",
+   "options": "Facility Record"
+  },
+  {
+   "fieldname": "column_break_ausm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "license_grouping",
+   "fieldtype": "Select",
+   "label": "License Grouping",
+   "options": "\nHealth Facility\nHealth Professional"
+  },
+  {
+   "fieldname": "column_break_cdxr",
+   "fieldtype": "Column Break"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-10-20 20:30:56.340307",
+ "modified_by": "Administrator",
+ "module": "Compliance 360",
+ "name": "License Records",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

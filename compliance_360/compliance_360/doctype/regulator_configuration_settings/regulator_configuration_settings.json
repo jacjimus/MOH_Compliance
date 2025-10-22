@@ -1,0 +1,127 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-09-30 10:19:19.230906",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "license_types_tab",
+  "license_types",
+  "tab_break_of02",
+  "facility_types",
+  "facility_classifications_tab",
+  "facility_classifications",
+  "tab_4_tab",
+  "license_status",
+  "issue_status_tab",
+  "compliance_issue_status",
+  "category_of_practice_tab",
+  "category_of_practices",
+  "payment_status_tab",
+  "payment_status"
+ ],
+ "fields": [
+  {
+   "fieldname": "license_types",
+   "fieldtype": "Table",
+   "label": "License types",
+   "options": "License Types"
+  },
+  {
+   "fieldname": "facility_types",
+   "fieldtype": "Table",
+   "label": "Facility Types",
+   "options": "Facility Types"
+  },
+  {
+   "fieldname": "tab_break_of02",
+   "fieldtype": "Tab Break",
+   "label": "Facility Types"
+  },
+  {
+   "fieldname": "facility_classifications_tab",
+   "fieldtype": "Tab Break",
+   "label": "Facility Classifications"
+  },
+  {
+   "fieldname": "facility_classifications",
+   "fieldtype": "Table",
+   "label": "Facility Classifications",
+   "options": "Facility Classifications"
+  },
+  {
+   "fieldname": "tab_4_tab",
+   "fieldtype": "Tab Break",
+   "label": "License Status"
+  },
+  {
+   "fieldname": "issue_status_tab",
+   "fieldtype": "Tab Break",
+   "label": "Compliance Issue Status"
+  },
+  {
+   "fieldname": "compliance_issue_status",
+   "fieldtype": "Table",
+   "label": "Compliance Issue Status",
+   "options": "Compliance Issue Status"
+  },
+  {
+   "fieldname": "license_types_tab",
+   "fieldtype": "Tab Break",
+   "label": "License Types"
+  },
+  {
+   "fieldname": "category_of_practices",
+   "fieldtype": "Table",
+   "label": "Category of practice",
+   "options": "Category of Practice"
+  },
+  {
+   "fieldname": "category_of_practice_tab",
+   "fieldtype": "Tab Break",
+   "label": "Category of Practice"
+  },
+  {
+   "fieldname": "license_status",
+   "fieldtype": "Table",
+   "label": "License Status",
+   "options": "License Status"
+  },
+  {
+   "fieldname": "payment_status_tab",
+   "fieldtype": "Tab Break",
+   "label": "Payment Status"
+  },
+  {
+   "fieldname": "payment_status",
+   "fieldtype": "Table",
+   "label": "Payment Status",
+   "options": "Payment status"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2025-10-18 15:32:09.595296",
+ "modified_by": "Administrator",
+ "module": "Compliance 360",
+ "name": "Regulator Configuration Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
