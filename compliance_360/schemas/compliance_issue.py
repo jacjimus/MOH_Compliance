@@ -6,9 +6,8 @@ from enum import Enum
 class ComplianceIssues(BaseModel):
 	id: str
 	date: str
-	facility_id: str
-	facility_name:str
-	issue_description: str
+	facility: Optional[dict]
+	issue_description: Optional[str]
 	issue_status: Optional[str]
 	resolution_note: Optional[str]
 
@@ -21,8 +20,8 @@ class ComplianceIssues(BaseModel):
 class ComplianceIssue(BaseModel):
 	id: str
 	date: str
-	facility_id: str
-	facility_name:str
+	facility_record_id: str
+	facility_name:Optional[str]
 
 	@field_validator("date", mode="before")
 	def convert(cls, v):
