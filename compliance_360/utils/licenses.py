@@ -134,7 +134,41 @@ def get_data(**kwargs: dict) -> List[ItemRecord]:
 
 	items = []
 	if record_type == RecordLicenseType.FACILITY.value:
-		items = frappe.get_list(
+
+
+		if filters and "license_status" in filters:
+			facility_ids = frappe.get_list(
+				"License Records",
+				fields=["facility_record_id"],
+				filters=filters
+				)
+
+			# items = license_refs
+			items = frappe.get_list(
+				"Facility Record",
+				fields=["name"],
+				filters={"hie_facility_id": ("in", [i.get("facility_record_id", None) for i in facility_ids])},
+				limit_start=start,
+				limit_page_length=page_size,
+			)
+
+		elif filters and "license_type" in  filters:
+			facility_ids = frappe.get_list(
+				"License Records",
+				fields=["facility_record_id"],
+				filters=filters
+				)
+
+			items = frappe.get_list(
+				"Facility Record",
+				fields=["name"],
+				filters={"hie_facility_id": ("in", [i.get("facility_record_id", None) for i in facility_ids])},
+				limit_start=start,
+				limit_page_length=page_size,
+			)
+
+		else:
+			items = frappe.get_list(
 				"Facility Record",
 				fields=["name"],
 				filters=filters,
@@ -142,11 +176,40 @@ def get_data(**kwargs: dict) -> List[ItemRecord]:
 				limit_page_length=page_size,
 			)
 	else:
-		items = frappe.get_list(
+		if filters and "license_status" in filters:
+			professional_ids = frappe.get_list(
+				"License Records",
+				fields=["professional_record_id"],
+				filters=filters
+				)
+
+			items = frappe.get_list(
 				"Professional Record",
 				fields=["name"],
-				filters=filters,
+				filters={"name": ("in", [i.get("professional_record_id", None) for i in professional_ids])},
 				limit_start=start,
 				limit_page_length=page_size,
 			)
+		elif filters and "license_type" in  filters:
+			professional_ids = frappe.get_list(
+				"License Records",
+				fields=["professional_record_id"],
+				filters=filters
+				)
+
+			items = frappe.get_list(
+				"Professional Record",
+				fields=["name"],
+				filters={"name": ("in", [i.get("professional_record_id", None) for i in professional_ids])},
+				limit_start=start,
+				limit_page_length=page_size,
+			)
+		else:
+			items = frappe.get_list(
+					"Professional Record",
+					fields=["name"],
+					filters=filters,
+					limit_start=start,
+					limit_page_length=page_size,
+				)
 	return items
