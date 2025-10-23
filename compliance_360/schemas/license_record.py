@@ -9,6 +9,7 @@ class LicenseRecord(BaseModel):
 	payment_status: Optional[str] = Field(default=None)
 	license_type: Optional[str] = Field(default = None)
 	category_of_practice: Optional[str] = Field(default=None)
+	is_archived: bool = Field(default=False)
 	comment: Optional[str] = Field(default=None)
 
 
@@ -29,7 +30,7 @@ class ProfessionalRecord(BaseModel):
 	license_status: str
 	professional_record_id: str
 	license_reference:str
-	
+
 class HealthFacilityRecord(BaseModel):
 	license_grouping: LicenseOwner
 	licensing_body: str

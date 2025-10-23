@@ -18,7 +18,9 @@
   "category_of_practice_tab",
   "category_of_practices",
   "payment_status_tab",
-  "payment_status"
+  "payment_status",
+  "facility_category_tab",
+  "facility_categories"
  ],
  "fields": [
   {
@@ -97,13 +99,24 @@
    "fieldtype": "Table",
    "label": "Payment Status",
    "options": "Payment status"
+  },
+  {
+   "fieldname": "facility_category_tab",
+   "fieldtype": "Tab Break",
+   "label": "Facility Categories"
+  },
+  {
+   "fieldname": "facility_categories",
+   "fieldtype": "Table",
+   "label": "Facility Categories",
+   "options": "Facility Category"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-10-18 15:32:09.595296",
+ "modified": "2025-10-23 23:55:22.437781",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Regulator Configuration Settings",

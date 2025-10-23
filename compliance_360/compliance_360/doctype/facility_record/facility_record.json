@@ -9,6 +9,7 @@
   "hie_facility_id",
   "facility_name",
   "facility_type",
+  "facility_category",
   "department",
   "keph_level",
   "description",
@@ -177,6 +178,11 @@
    "fieldtype": "Link",
    "label": "Regulatory Body",
    "options": "Company"
+  },
+  {
+   "fieldname": "facility_category",
+   "fieldtype": "Select",
+   "label": "Facility Category"
   }
  ],
  "grid_page_length": 50,
@@ -187,7 +193,7 @@
    "link_fieldname": "facility_record_id"
   }
  ],
- "modified": "2025-10-20 20:34:58.971517",
+ "modified": "2025-10-23 23:59:10.322625",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Facility Record",
