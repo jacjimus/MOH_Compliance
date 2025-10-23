@@ -7,7 +7,10 @@ from .license_record import LicenseRecord
 class ProfessionalLicense(TypedDict):
 	license_number: str
 	identification_number: str
-	identification_type: str
+	license_type: str
+	payment_status: str
+	status: str # license_status
+	is_archived: bool
 
 
 class ProfessionalLicenseDetail(ProfessionalLicense):

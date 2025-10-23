@@ -28,12 +28,12 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 	# if "license_status" in filters:
 	# 	license_filters["license_status"] = filters.get("license_status", None)
 
-	for i in items:
+	for idx, item in enumerate(items):
 		licenses = []
 		item_license_details = {}
 
 		if record_type == RecordLicenseType.FACILITY.value:
-			i_record = frappe.get_doc("Facility Record", i)
+			i_record = frappe.get_doc("Facility Record", item)
 			i_licenses = i_record.get("facility_licenses", [])
 			if i_licenses:
 				for lic in i_licenses:
@@ -70,7 +70,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 				)
 			)
 		else:
-			i_record = frappe.get_doc("Professional Record", i)
+			i_record = frappe.get_doc("Professional Record", item)
 			i_licenses = i_record.get("licenses", [])
 
 			if i_licenses:
@@ -85,6 +85,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 					category = lic_doc.get("category_of_practice", "")
 					lic_type = lic_doc.get("license_type", "")
 					pay_status = lic_doc.get("payment_status", "")
+					is_archived = lic_doc.get("is_archived", False)
 					# created = lic_doc.get("creation")
 					# modified = lic_doc.get("modified")
 
@@ -100,11 +101,15 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 					)
 
 			if minimize:
+				# item_records.append(licenses[idx-1].get("license_status", None))
 				item_records.append(
 				ProfessionalLicense(
 							license_number=i_record.get("license_number", None),
-							identification_type=i_record.get("identification_number", None),
 							identification_number=i_record.get("identification_type", None),
+							license_type=licenses[idx-1].get("license_type", None),
+							payment_status=licenses[idx-1].get("payment_status", None),
+							license_status=licenses[idx-1].get("license_status", None),
+							is_archived=licenses[idx-1].get("is_archived", False)
 						)
 				)
 			else:
