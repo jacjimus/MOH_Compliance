@@ -11,15 +11,14 @@
   "tab_break_of02",
   "facility_types",
   "facility_classifications",
+  "facility_categories",
   "issue_status_tab",
   "compliance_issue_status",
   "non_compliance_issue_types",
   "professional_settings_tab",
   "category_of_practices",
   "payment_status_tab",
-  "payment_status",
-  "facility_category_tab",
-  "facility_categories"
+  "payment_status"
  ],
  "fields": [
   {
@@ -95,13 +94,18 @@
    "fieldtype": "Table",
    "label": "Facility Categories",
    "options": "Facility Category"
+  },
+  {
+   "fieldname": "license_settings_tab",
+   "fieldtype": "Tab Break",
+   "label": "License Settings"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-10-23 19:26:14.408442",
+ "modified": "2025-10-24 14:58:37.287240",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Regulator Configuration Settings",

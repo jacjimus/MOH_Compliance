@@ -4,8 +4,8 @@ from datetime import datetime
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.api.configurations import combine_configurations_status
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
-from compliance_360.schemas.compliance_issue import ComplianceIssue, ComplianceIssues, SortingIssuesCriteria, ComplianceIssueSort
-from compliance_360.api.helpers import generate_issue_hash, get_facility_details
+from compliance_360.schemas.compliance_issue import SortingIssuesCriteria, ComplianceIssueSort
+from compliance_360.api.helpers import generate_issue_hash, ComplianceIssuesHelper
 from compliance_360.utils.common import parse_param
 
 @frappe.whitelist()
@@ -27,12 +27,11 @@ def fetch_issues(**kwargs):
 
 	criteria = ComplianceIssueSort(sort_criteria=sort_criteria)._to_dict()
 
-	issue_status = (payload.get("status") or "").title()
+	issue_status = (payload.get("status", "")).title()
 	issue_id = payload.get("id")
-	page = int(payload.get("page")) or 1
-	page_size = payload.get("page_size") or 5
+	page = int(payload.get("page", 1))
+	page_size = int(payload.get("page_size", 5))
 	facility_record_id = (payload.get("facility_id") or "").upper()
-
 
 	start = (page - 1) * page_size
 	end = start + page_size
@@ -92,29 +91,10 @@ def fetch_issues(**kwargs):
 				limit_start=start,
 				limit_page_length=page_size,
 			)
-
 		if minimize:
-			response_payload = [
-				ComplianceIssue(
-					id=i.get("name"),
-					date=i.get("reported_date"),
-					facility_record_id=i.get("facility_record_id"),
-					facility_name = get_facility_details(facility_record_id=i.get("facility_record_id")).get("facility_name") or ""
-				).model_dump()
-				for i in compliance_issues
-			]
+			response_payload = ComplianceIssuesHelper(issues=compliance_issues).extract_compliance_details()
 		else:
-			response_payload = [
-				ComplianceIssues(
-					id=i.get("name"),
-					date=i.get("reported_date"),
-					facility = get_facility_details(facility_record_id=i.get("facility_record_id"), all=True),
-					issue_description=i.get("issue_description"),
-					issue_status=i.get("issue_status"),
-					resolution_note=i.get("resolution_note"),
-				).model_dump()
-				for i in compliance_issues
-			]
+			response_payload = ComplianceIssuesHelper(issues=compliance_issues).extract_compliance_details(all = True)
 
 		pagination_data = dict(
 			current_page=page,
@@ -184,7 +164,7 @@ def create_issue(**kwargs):
 		frappe.local.response["error"] = "Failed to authorize the request."
 		return
 
-	facility_details = get_facility_details(facility_record_id = facility_id)
+	facility_name = ComplianceIssuesHelper(facility_id=facility_id).extract_facility_name()
 
 	# Check if issue status is valid
 	issue_statuses = combine_configurations_status()["compliance_issue_status"]
@@ -226,7 +206,7 @@ def create_issue(**kwargs):
 			issue_id=compliance_issue.get("name"),
 			date=compliance_issue.get("reported_date"),
 			facility_id=compliance_issue.get("facility_record_id"),
-			facility_name = facility_details.get("facility_name"),
+			facility_name = facility_name,
 			issue_status=compliance_issue.get("issue_status"),
 			description=compliance_issue.get("issue_description"),
 			resolution_note=compliance_issue.get("resolution_note"),

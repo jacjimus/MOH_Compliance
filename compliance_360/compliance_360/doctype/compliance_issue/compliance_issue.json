@@ -12,13 +12,15 @@
   "facility_record_id",
   "compliance_issue_hash",
   "issue_status",
+  "penaties_and_fines_section",
+  "non_compliance_type",
+  "penalty_fee",
+  "column_break_fffh",
+  "issue_action",
   "tab_break_oq5o",
   "issue_description",
   "column_break_lwkr",
-  "resolution_note",
-  "penaties_and_fines_section",
-  "non_compliance_type",
-  "penalty_fee"
+  "resolution_note"
  ],
  "fields": [
   {
@@ -84,23 +86,33 @@
   {
    "fieldname": "penaties_and_fines_section",
    "fieldtype": "Section Break",
-   "label": "Penaties and Fines"
+   "label": "Non Compliance, Penaties and Fines"
   },
   {
    "fieldname": "non_compliance_type",
-   "fieldtype": "Data",
+   "fieldtype": "Select",
    "label": "Non Compliance Type"
   },
   {
    "fieldname": "penalty_fee",
    "fieldtype": "Data",
    "label": "Penalty Fee"
+  },
+  {
+   "fieldname": "column_break_fffh",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "issue_action",
+   "fieldtype": "Select",
+   "label": "Issue Action",
+   "options": "\nIssue Warning\nIssue Penalty\nResolve\nSuspend License"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-23 19:04:15.904662",
+ "modified": "2025-10-24 15:21:50.150748",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Compliance Issue",
