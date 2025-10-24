@@ -5,22 +5,20 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "license_types_tab",
+  "license_settings_tab",
   "license_types",
+  "license_status",
   "tab_break_of02",
   "facility_types",
-  "facility_classifications_tab",
   "facility_classifications",
-  "tab_4_tab",
-  "license_status",
+  "facility_categories",
   "issue_status_tab",
   "compliance_issue_status",
-  "category_of_practice_tab",
+  "non_compliance_issue_types",
+  "professional_settings_tab",
   "category_of_practices",
   "payment_status_tab",
-  "payment_status",
-  "facility_category_tab",
-  "facility_categories"
+  "payment_status"
  ],
  "fields": [
   {
@@ -38,12 +36,7 @@
   {
    "fieldname": "tab_break_of02",
    "fieldtype": "Tab Break",
-   "label": "Facility Types"
-  },
-  {
-   "fieldname": "facility_classifications_tab",
-   "fieldtype": "Tab Break",
-   "label": "Facility Classifications"
+   "label": "Facility Settings"
   },
   {
    "fieldname": "facility_classifications",
@@ -52,14 +45,9 @@
    "options": "Facility Classifications"
   },
   {
-   "fieldname": "tab_4_tab",
-   "fieldtype": "Tab Break",
-   "label": "License Status"
-  },
-  {
    "fieldname": "issue_status_tab",
    "fieldtype": "Tab Break",
-   "label": "Compliance Issue Status"
+   "label": "Compliance Issues"
   },
   {
    "fieldname": "compliance_issue_status",
@@ -68,20 +56,10 @@
    "options": "Compliance Issue Status"
   },
   {
-   "fieldname": "license_types_tab",
-   "fieldtype": "Tab Break",
-   "label": "License Types"
-  },
-  {
    "fieldname": "category_of_practices",
    "fieldtype": "Table",
    "label": "Category of practice",
    "options": "Category of Practice"
-  },
-  {
-   "fieldname": "category_of_practice_tab",
-   "fieldtype": "Tab Break",
-   "label": "Category of Practice"
   },
   {
    "fieldname": "license_status",
@@ -101,22 +79,33 @@
    "options": "Payment status"
   },
   {
-   "fieldname": "facility_category_tab",
+   "fieldname": "non_compliance_issue_types",
+   "fieldtype": "Table",
+   "label": "Non Compliance Issue Types",
+   "options": "Non Compliance Types"
+  },
+  {
+   "fieldname": "professional_settings_tab",
    "fieldtype": "Tab Break",
-   "label": "Facility Categories"
+   "label": "Professional Settings"
   },
   {
    "fieldname": "facility_categories",
    "fieldtype": "Table",
    "label": "Facility Categories",
    "options": "Facility Category"
+  },
+  {
+   "fieldname": "license_settings_tab",
+   "fieldtype": "Tab Break",
+   "label": "License Settings"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-10-23 23:55:22.437781",
+ "modified": "2025-10-24 14:58:37.287240",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Regulator Configuration Settings",

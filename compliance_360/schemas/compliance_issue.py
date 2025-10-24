@@ -3,15 +3,32 @@ from typing import Optional, Union
 from datetime import date
 from enum import Enum
 
-class ComplianceIssues(BaseModel):
-	id: str
-	date: str
-	facility: Optional[dict]
-	issue_description: Optional[str]
-	issue_status: Optional[str]
-	resolution_note: Optional[str]
 
-	@field_validator("date", mode="before")
+class ComplianceIssueMax(BaseModel):
+	id: str
+	reported_date: Optional[str] = Field(default = None)
+	issue_description: Optional[str] = Field(default = None)
+	issue_status: Optional[str] = Field(default = None)
+	resolution_note: Optional[str] = Field(default = None)
+	facility_id: Optional[str] = Field(default = None)
+	facility_name:Optional[str] = Field(default = None)
+
+	# Additional Details
+	facility_classification: Optional[str] = Field(default = None)
+	facility_type: Optional[str] = Field(default = None)
+	facility_category: Optional[str] = Field(default = None)
+	facility_code: Optional[str] = Field(default = None)
+	registration_number: Optional[str] = Field(default = None)
+	owner: Optional[str] = Field(default = None)
+	telephone_number: Optional[str] = Field(default = None)
+	official_email: Optional[str] = Field(default = None)
+	physical_address: Optional[str] = Field(default = None)
+	county: Optional[str] = Field(default = None)
+	sub_county: Optional[str] = Field(default = None)
+	ward: Optional[str] = Field(default = None)
+	constituency: Optional[str] = Field(default = None)
+
+	@field_validator("reported_date", mode="before")
 	def convert(cls, v):
 		if isinstance(v, date):
 			return v.isoformat()
@@ -19,11 +36,14 @@ class ComplianceIssues(BaseModel):
 
 class ComplianceIssue(BaseModel):
 	id: str
-	date: str
-	facility_record_id: str
-	facility_name:Optional[str]
+	reported_date: Optional[str] = Field(default = None)
+	issue_description: Optional[str] = Field(default = None)
+	issue_status: Optional[str] = Field(default = None)
+	resolution_note: Optional[str] = Field(default = None)
+	facility_id: Optional[str] = Field(default = None)
+	facility_name:Optional[str] = Field(default = None)
 
-	@field_validator("date", mode="before")
+	@field_validator("reported_date", mode="before")
 	def convert(cls, v):
 		if isinstance(v, date):
 			return v.isoformat()

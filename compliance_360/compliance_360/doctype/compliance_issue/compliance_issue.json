@@ -11,21 +11,21 @@
   "column_break_ukew",
   "facility_record_id",
   "compliance_issue_hash",
-  "section_break_iyab",
   "issue_status",
-  "column_break_tvde",
+  "penaties_and_fines_section",
+  "non_compliance_type",
+  "penalty_fee",
+  "column_break_fffh",
+  "issue_action",
+  "tab_break_oq5o",
   "issue_description",
-  "section_break_diax",
+  "column_break_lwkr",
   "resolution_note"
  ],
  "fields": [
   {
    "fieldname": "column_break_ukew",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "section_break_iyab",
-   "fieldtype": "Section Break"
   },
   {
    "fieldname": "issue_status",
@@ -35,19 +35,11 @@
    "search_index": 1
   },
   {
-   "fieldname": "column_break_tvde",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "issue_description",
    "fieldtype": "Small Text",
    "in_list_view": 1,
    "label": "Issue Description",
    "reqd": 1
-  },
-  {
-   "fieldname": "section_break_diax",
-   "fieldtype": "Section Break"
   },
   {
    "fieldname": "resolution_note",
@@ -81,12 +73,46 @@
    "fieldname": "reported_date",
    "fieldtype": "Date",
    "label": "Reported Date"
+  },
+  {
+   "fieldname": "tab_break_oq5o",
+   "fieldtype": "Tab Break",
+   "label": "Issue Resolution & Description"
+  },
+  {
+   "fieldname": "column_break_lwkr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "penaties_and_fines_section",
+   "fieldtype": "Section Break",
+   "label": "Non Compliance, Penaties and Fines"
+  },
+  {
+   "fieldname": "non_compliance_type",
+   "fieldtype": "Select",
+   "label": "Non Compliance Type"
+  },
+  {
+   "fieldname": "penalty_fee",
+   "fieldtype": "Data",
+   "label": "Penalty Fee"
+  },
+  {
+   "fieldname": "column_break_fffh",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "issue_action",
+   "fieldtype": "Select",
+   "label": "Issue Action",
+   "options": "\nIssue Warning\nIssue Penalty\nResolve\nSuspend License"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-20 20:28:57.322807",
+ "modified": "2025-10-24 15:21:50.150748",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Compliance Issue",

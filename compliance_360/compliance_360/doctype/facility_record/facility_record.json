@@ -15,6 +15,7 @@
   "description",
   "column_break_xjcj",
   "facility_code",
+  "fac_owner",
   "registration_number",
   "registration_fee",
   "annual_license_fee",
@@ -180,6 +181,11 @@
    "options": "Company"
   },
   {
+   "fieldname": "fac_owner",
+   "fieldtype": "Data",
+   "label": "Owner"
+  },
+  {
    "fieldname": "facility_category",
    "fieldtype": "Select",
    "label": "Facility Category"
@@ -193,7 +199,7 @@
    "link_fieldname": "facility_record_id"
   }
  ],
- "modified": "2025-10-23 23:59:10.322625",
+ "modified": "2025-10-23 18:57:28.131381",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Facility Record",
