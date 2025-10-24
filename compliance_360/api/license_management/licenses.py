@@ -20,6 +20,7 @@ def fetch_licenses(**kwargs):
 		facility_name = parse_param(kwargs.get("facility_name"))
 		license_id = parse_param(kwargs.get("id"))
 		license_status = parse_param(kwargs.get("status"))
+		minimize = parse_param(kwargs.get("minimize"), False)
 
 		debug_mode = parse_param(kwargs.get("debug_mode"), False)
 		page = parse_param(kwargs.get("page"), 1)
@@ -33,7 +34,8 @@ def fetch_licenses(**kwargs):
 			page_size=page_size,
 			debug_mode=debug_mode,
 			license_id=license_id,
-			status=license_status
+			status=license_status,
+			minimize=minimize
 		)
 	elif license_type == RecordLicenseType.PROFESSIONAL.value:
 		license_no = parse_param(kwargs.get("license_no"))
