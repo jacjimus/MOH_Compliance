@@ -29,6 +29,9 @@ def fetch_health_facility_licenses(**kwargs):
 	facility_name = parse_param(payload.get("facility_name"))
 	license_id = parse_param(payload.get("id"))
 	license_status = parse_param(payload.get("status"))
+	minimize = parse_param(payload.get("minimize"), False)
+	is_archived = parse_param(payload.get("is_archived"), False)
+
 
 	debug_mode = parse_param(payload.get("debug_mode"), False)
 	page = parse_param(payload.get("page"), 1)
@@ -54,12 +57,14 @@ def fetch_health_facility_licenses(**kwargs):
 		health_facility_filters["name"] = license_id
 	if license_status:
 		health_facility_filters["license_status"] = license_status
+	if is_archived:
+		health_facility_filters["is_archived"] = is_archived
 
 	response = []
 
 	try:
 		facilities = get_data(filters=health_facility_filters, page_size=page_size, start=start, record_type=RecordLicenseType.FACILITY.value)
-		response, total_count = get_data_response(items=facilities, record_type=RecordLicenseType.FACILITY.value)
+		response, total_count = get_data_response(items=facilities, record_type=RecordLicenseType.FACILITY.value, minimize=minimize)
 
 		if debug_mode:
 			return api_response_formatter(

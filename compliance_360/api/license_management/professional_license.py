@@ -31,6 +31,7 @@ def fetch_health_professional_licenses(**kwargs):
 	last_name = parse_param(payload.get("last_name"))
 	debug_mode = parse_param(payload.get("debug_mode"), False)
 	license_status = parse_param(payload.get("status"))
+	is_archived = parse_param(payload.get("is_archived"), False)
 	minimize = parse_param(payload.get("minimize"), False)
 	page = parse_param(payload.get("page"), 1)
 	page_size = parse_param(payload.get("page_size"), 5)
@@ -61,6 +62,8 @@ def fetch_health_professional_licenses(**kwargs):
 		health_professional_filters["last_name"] = last_name
 	if license_status:
 		health_professional_filters["license_status"] = license_status
+	if is_archived:
+		health_professional_filters["is_archived"] = is_archived
 
 	response = []
 	try:

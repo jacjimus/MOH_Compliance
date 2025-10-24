@@ -9,6 +9,7 @@
   "hie_facility_id",
   "facility_name",
   "facility_type",
+  "facility_category",
   "department",
   "keph_level",
   "description",
@@ -183,6 +184,11 @@
    "fieldname": "fac_owner",
    "fieldtype": "Data",
    "label": "Owner"
+  },
+  {
+   "fieldname": "facility_category",
+   "fieldtype": "Select",
+   "label": "Facility Category"
   }
  ],
  "grid_page_length": 50,

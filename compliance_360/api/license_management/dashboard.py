@@ -42,41 +42,45 @@ def fetch_metrics(**kwargs):
 
 	if license_type == RecordLicenseType.PROFESSIONAL.value:
 
-		all_professional_licenses, all_professional_licenses_count = get_professional_data(items=get_data(filters={}, record_type=RecordLicenseType.PROFESSIONAL), record_type=RecordLicenseType.PROFESSIONAL.value)
-		expired_professional_licenses, expired_professional_licenses_count = get_professional_data(items=get_data(filters=dict(license_status="Expired"), record_type=RecordLicenseType.PROFESSIONAL.value), record_type=RecordLicenseType.PROFESSIONAL.value)
-		denied_professional_licenses, denied_professional_licenses_count = get_professional_data(items=get_data(filters=dict(license_status="Denied"), record_type=RecordLicenseType.PROFESSIONAL.value), record_type=RecordLicenseType.PROFESSIONAL.value)
+		all_professional_licenses_count = get_professional_data(items=get_data(filters={}, record_type=RecordLicenseType.PROFESSIONAL), record_type=RecordLicenseType.PROFESSIONAL.value)[1]
+		expired_professional_licenses_count = get_professional_data(items=get_data(filters=dict(license_status="Expired"), record_type=RecordLicenseType.PROFESSIONAL.value), record_type=RecordLicenseType.PROFESSIONAL.value)[1]
+		approved_professional_licenses_count = get_professional_data(items=get_data(filters=dict(license_status="Approved"), record_type=RecordLicenseType.PROFESSIONAL.value), record_type=RecordLicenseType.PROFESSIONAL.value)[1]
+		denied_professional_licenses_count = get_professional_data(items=get_data(filters=dict(license_status="Denied"), record_type=RecordLicenseType.PROFESSIONAL.value), record_type=RecordLicenseType.PROFESSIONAL.value)[1]
 
 		card_metrics = dict(
 			total_professional_licenses_count=all_professional_licenses_count,
 			expired_professional_licenses_count=expired_professional_licenses_count,
-			denied_professional_licenses_count=denied_professional_licenses_count
+			denied_professional_licenses_count=denied_professional_licenses_count,
+			approved_professional_licenses_count=approved_professional_licenses_count
 		)
 		data_response = {
 			**card_metrics,
-			"all_professional_licenses": all_professional_licenses,
-		 	"expired_professional_licenses": expired_professional_licenses,
-			"denied_professional_licenses": denied_professional_licenses
+			# "all_professional_licenses": all_professional_licenses,
+			# "expired_professional_licenses": expired_professional_licenses,
+			# "denied_professional_licenses": denied_professional_licenses,
+			# "approved_professional_licenses": approved_professional_licenses
 		}
 	else:
-
-		all_facility_licenses, all_facility_licenses_count = get_professional_data(items=get_data(filters={}, record_type=RecordLicenseType.FACILITY.value), recordrecord_type_type=RecordLicenseType.FACILITY.value)
-		expired_facility_licenses, expired_facility_licenses_count = get_professional_data(items=get_data(filters=dict(license_status="Expired"), record_type=RecordLicenseType.FACILITY.value), record_type=RecordLicenseType.FACILITY.value)
-		denied_facility_licenses, denied_facility_licenses_count = get_professional_data(items=get_data(filters=dict(license_status="Denied"), record_type=RecordLicenseType.FACILITY.value), record_type=RecordLicenseType.FACILITY.value)
+		all_facility_licenses_count = get_facility_data(items=get_data(filters={}, record_type=RecordLicenseType.FACILITY.value), record_type=RecordLicenseType.FACILITY.value)[1]
+		expired_facility_licenses_count = get_facility_data(items=get_data(filters=dict(license_status="Expired"), record_type=RecordLicenseType.FACILITY.value), record_type=RecordLicenseType.FACILITY.value)[1]
+		denied_facility_licenses_count = get_facility_data(items=get_data(filters=dict(license_status="Denied"), record_type=RecordLicenseType.FACILITY.value), record_type=RecordLicenseType.FACILITY.value)[1]
+		approved_facility_licenses_count = get_facility_data(items=get_data(filters=dict(license_status="Approved"), record_type=RecordLicenseType.FACILITY.value), record_type=RecordLicenseType.FACILITY.value)[1]
 
 		card_metrics = dict(
 			total_facility_licenses_count=all_facility_licenses_count,
 			expired_facility_licenses_count=expired_facility_licenses_count,
-			denied_facility_licenses_count=denied_facility_licenses_count
+			denied_facility_licenses_count=denied_facility_licenses_count,
+			approved_facility_licenses_count=approved_facility_licenses_count
 		)
 
 		data_response = {
 			**card_metrics,
-			"all_facility_licenses": all_facility_licenses,
-		 	"expired_facility_licenses": expired_facility_licenses,
-			"denied_facility_licenses": denied_facility_licenses
+			# "all_facility_licenses": all_facility_licenses,
+		 	# "expired_facility_licenses": expired_facility_licenses,
+			# "denied_facility_licenses": denied_facility_licenses,
+			# "approved_facility_licenses": approved_facility_licenses,
 		}
 
-	# minimize=False
 
 	if debug_mode:
 		return api_response_formatter(

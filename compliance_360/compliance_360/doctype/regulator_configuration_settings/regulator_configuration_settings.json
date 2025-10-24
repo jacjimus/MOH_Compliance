@@ -17,7 +17,9 @@
   "professional_settings_tab",
   "category_of_practices",
   "payment_status_tab",
-  "payment_status"
+  "payment_status",
+  "facility_category_tab",
+  "facility_categories"
  ],
  "fields": [
   {
@@ -89,9 +91,10 @@
    "label": "Professional Settings"
   },
   {
-   "fieldname": "license_settings_tab",
-   "fieldtype": "Tab Break",
-   "label": "License Settings"
+   "fieldname": "facility_categories",
+   "fieldtype": "Table",
+   "label": "Facility Categories",
+   "options": "Facility Category"
   }
  ],
  "grid_page_length": 50,
