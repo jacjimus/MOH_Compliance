@@ -11,21 +11,19 @@
   "column_break_ukew",
   "facility_record_id",
   "compliance_issue_hash",
-  "section_break_iyab",
   "issue_status",
-  "column_break_tvde",
+  "tab_break_oq5o",
   "issue_description",
-  "section_break_diax",
-  "resolution_note"
+  "column_break_lwkr",
+  "resolution_note",
+  "penaties_and_fines_section",
+  "non_compliance_type",
+  "penalty_fee"
  ],
  "fields": [
   {
    "fieldname": "column_break_ukew",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "section_break_iyab",
-   "fieldtype": "Section Break"
   },
   {
    "fieldname": "issue_status",
@@ -35,19 +33,11 @@
    "search_index": 1
   },
   {
-   "fieldname": "column_break_tvde",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "issue_description",
    "fieldtype": "Small Text",
    "in_list_view": 1,
    "label": "Issue Description",
    "reqd": 1
-  },
-  {
-   "fieldname": "section_break_diax",
-   "fieldtype": "Section Break"
   },
   {
    "fieldname": "resolution_note",
@@ -81,12 +71,36 @@
    "fieldname": "reported_date",
    "fieldtype": "Date",
    "label": "Reported Date"
+  },
+  {
+   "fieldname": "tab_break_oq5o",
+   "fieldtype": "Tab Break",
+   "label": "Issue Resolution & Description"
+  },
+  {
+   "fieldname": "column_break_lwkr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "penaties_and_fines_section",
+   "fieldtype": "Section Break",
+   "label": "Penaties and Fines"
+  },
+  {
+   "fieldname": "non_compliance_type",
+   "fieldtype": "Data",
+   "label": "Non Compliance Type"
+  },
+  {
+   "fieldname": "penalty_fee",
+   "fieldtype": "Data",
+   "label": "Penalty Fee"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-20 20:28:57.322807",
+ "modified": "2025-10-23 19:04:15.904662",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Compliance Issue",

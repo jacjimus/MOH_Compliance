@@ -13,8 +13,9 @@ frappe.ui.form.on("Compliance Issue", {
             method: "compliance_360.api.configurations.combine_configurations_status",
             callback: function(r) {
                 if (r.message) {
-                    let {prof_license_status, fac_license_status, license_types, compliance_issue_status, facility_classifications} = r.message;
-                    frm.set_df_property("issue_status", "options", ["", ...compliance_issue_status]);
+                    let response = r.message;
+                    frm.set_df_property("issue_status", "options", ["", ...response["compliance_issue_status"]]);
+                    frm.set_df_property("non_compliance_type", "options", ["", ...response["non_compliance_type"]]);
                 }
             }
         });

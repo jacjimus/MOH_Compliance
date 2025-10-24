@@ -27,11 +27,12 @@ def fetch_issues(**kwargs):
 
 	criteria = ComplianceIssueSort(sort_criteria=sort_criteria)._to_dict()
 
-	issue_status = parse_param(payload.get("status", "")).title()
-	issue_id = parse_param(payload.get("id", ""))
-	page = parse_param(payload.get("page"), 1)
-	page_size = parse_param(payload.get("page_size"), 5)
-	facility_record_id = parse_param(payload.get("facility_id", ""))
+	issue_status = (payload.get("status") or "").title()
+	issue_id = payload.get("id")
+	page = int(payload.get("page")) or 1
+	page_size = payload.get("page_size") or 5
+	facility_record_id = (payload.get("facility_id") or "").upper()
+
 
 	start = (page - 1) * page_size
 	end = start + page_size
@@ -98,7 +99,7 @@ def fetch_issues(**kwargs):
 					id=i.get("name"),
 					date=i.get("reported_date"),
 					facility_record_id=i.get("facility_record_id"),
-					facility_name = get_facility_details(facility_id=i.get("facility_record_id")).get("facility_name") or ""
+					facility_name = get_facility_details(facility_record_id=i.get("facility_record_id")).get("facility_name") or ""
 				).model_dump()
 				for i in compliance_issues
 			]
@@ -107,7 +108,7 @@ def fetch_issues(**kwargs):
 				ComplianceIssues(
 					id=i.get("name"),
 					date=i.get("reported_date"),
-					facility = get_facility_details(facility_record_id=i.get("facility_record_id"),all=True),
+					facility = get_facility_details(facility_record_id=i.get("facility_record_id"), all=True),
 					issue_description=i.get("issue_description"),
 					issue_status=i.get("issue_status"),
 					resolution_note=i.get("resolution_note"),
@@ -160,12 +161,14 @@ def create_issue(**kwargs):
 		data = frappe.parse_json(data)
 
 	agent = frappe.request.headers.get("X-HIE-AGENT")
+
 	date = parse_param(data.get("date")) or str(datetime.today().date())
-	facility_id = parse_param(data.get("facility_id")).upper()
-	issue_status = parse_param(data.get("issue_status", "")).title()
+	facility_id = (parse_param(data.get("facility_id")) or "").upper()
+	issue_status = (parse_param(data.get("issue_status")) or "").title()
 	issue_description = parse_param(data.get("issue_description"))
-	resolution_note = parse_param(data.get("resolution_note"))
-	debug_mode = parse_param(data.get("debug_mode"), 0)
+	resolution_note = parse_param(data.get("resolution_note")) or ""
+	non_compliance_type = (parse_param(data.get("non_compliance_type")) or "").title()
+	debug_mode = int(data.get("debug_mode")) or 0
 
 	# Validate required fields
 	required_fields = ["facility_id", "issue_status", "issue_description"]
@@ -181,7 +184,7 @@ def create_issue(**kwargs):
 		frappe.local.response["error"] = "Failed to authorize the request."
 		return
 
-	facility_details = get_facility_details(facility_id = facility_id)
+	facility_details = get_facility_details(facility_record_id = facility_id)
 
 	# Check if issue status is valid
 	issue_statuses = combine_configurations_status()["compliance_issue_status"]
@@ -211,7 +214,8 @@ def create_issue(**kwargs):
 				"issue_status": issue_status,
 				"issue_description": issue_description,
 				"resolution_note": resolution_note,
-				"compliance_issue_hash": issue_hash
+				"compliance_issue_hash": issue_hash,
+				"non_compliance_type": non_compliance_type
 			}
 		)
 		compliance_issue.save()
@@ -248,10 +252,14 @@ def update_issue(**kwargs):
 
 	if isinstance(payload, str):
 		payload = frappe.parse_json(payload)
-	compliance_issue_id = parse_param(payload.get("id")).upper()
-	issue_status = parse_param(payload.get("issue_status", "")).title()
+
+	compliance_issue_id = (parse_param(payload.get("id")) or "").upper()
+	issue_status = (parse_param(payload.get("issue_status")) or "").title()
 	issue_description = parse_param(payload.get("issue_description"))
-	resolution_note = parse_param(payload.get("resolution_note"), "")
+	resolution_note = parse_param(payload.get("resolution_note")) or ""
+	non_compliance_type = (parse_param(payload.get("non_compliance_type")) or "").title()
+	issue_action = (parse_param(payload.get("action_taken")) or "").title()
+
 
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 	debug_mode = parse_param(payload.get("debug_mode"), 0)
@@ -261,10 +269,20 @@ def update_issue(**kwargs):
 		frappe.local.response["error"] = "Compliance Issue ID is required"
 		return
 
-	if not issue_description:
+	if not non_compliance_type or not issue_action or not issue_description:
 		frappe.local.response["http_status_code"] = 400
-		frappe.local.response["error"] = "Compliance Issue description is required."
+		frappe.local.response["error"] = "Missing required fields."
 		return
+	
+	penalty_fee = 0.0
+	if issue_action.title() == "Issue Penalty":
+		# validate non compliance types and penalties/fines
+		config = frappe.get_doc("Regulator Configuration Settings")
+		issue_types = config.non_compliance_issue_types
+		nct, fee = get_non_compliance_fines(non_compliance_type, issue_types)
+
+		non_compliance_type = nct	
+		penalty_fee = float(fee)	
 
 	issue_statuses = combine_configurations_status().get("compliance_issue_status", [])
 
@@ -288,6 +306,9 @@ def update_issue(**kwargs):
 		compliance_issue.issue_status = issue_status
 		compliance_issue.issue_description = issue_description
 		compliance_issue.resolution_note = resolution_note
+		compliance_issue.non_compliance_type = non_compliance_type
+		compliance_issue.penalty_fee = penalty_fee
+		compliance_issue.issue_action = issue_action.title()
 		compliance_issue.save()
 
 		response = dict(
@@ -309,3 +330,12 @@ def update_issue(**kwargs):
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again."
 		return
 
+def get_non_compliance_fines(nct, issue_types):
+    for issue in issue_types:
+        non_compliance_type = issue.get("non_compliance_type", "").title()
+        associated_fee = issue.get("associated_fee", 0)
+
+        if nct == non_compliance_type:
+            return non_compliance_type, associated_fee
+
+    return None, None
