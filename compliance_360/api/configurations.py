@@ -60,6 +60,16 @@ def get_facility_classifications():
         return options
     except Exception:
         return []
+
+@frappe.whitelist()
+def get_facility_categories():
+    try:
+        config = frappe.get_doc("Regulator Configuration Settings")
+        options = [row.category_name for row in config.facility_categories]
+        return options
+    except Exception:
+        return []
+
 @frappe.whitelist()
 def combine_configurations_status():
     return dict(
@@ -69,4 +79,5 @@ def combine_configurations_status():
         facility_classifications = get_facility_classifications(),
         category_of_practice = get_category_of_practices(),
         payment_status = get_payment_status(),
+        facility_categories = get_facility_categories()
         )
