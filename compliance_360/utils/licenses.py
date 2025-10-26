@@ -90,9 +90,11 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 					facility_licenses=licenses
 					)
 				)
-		else:
+
+		if record_type == RecordLicenseType.PROFESSIONAL.value:
 			i_record = frappe.get_doc("Professional Record", item)
 			i_licenses = i_record.get("licenses", [])
+
 
 			if i_licenses:
 				for lic in i_licenses:
@@ -103,10 +105,15 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 					lic_doc = frappe.get_doc("License Records", lic_ref)
 					comments = lic_doc.get("comments", None)
 					lic_status = lic_doc.get("license_status", None)
-					category = lic_doc.get("category_of_practice", None)
+					# category = lic_doc.get("category_of_practice", None)
 					lic_type = lic_doc.get("license_type", None)
-					pay_status = lic_doc.get("payment_status", None)
+					# pay_status = lic_doc.get("payment_status", None)
 					is_archived = bool(lic_doc.get("is_archived", False))
+					facility_record_id = lic_doc.get("facility_record_id", "Not Found")
+
+					# Get facility name from facility record id
+					facility_name = frappe.get_value("Facility Record", facility_record_id, "facility_name")
+
 					# created = lic_doc.get("creation")
 					# modified = lic_doc.get("modified")
 
@@ -114,25 +121,30 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 						LicenseRecord(
 							license_id = lic_ref,
 							license_status = lic_status,
-							payment_status = pay_status,
+							lic_doc=lic_doc,
+							# payment_status = pay_status,
 							license_type = lic_type,
-							category_of_practice = category,
+							facility_name = facility_name,
+							facility_record_id = facility_record_id,
+							# category_of_practice = category,
 							is_archived = is_archived,
 							comment = comments
 						).model_dump()
 					)
 
 			if minimize:
-				item_records.append(
-				ProfessionalLicense(
-							license_number=i_record.get("license_number", None),
-							identification_number=i_record.get("identification_type", None),
-							license_type=licenses[idx-1].get("license_type", None),
-							payment_status=licenses[idx-1].get("payment_status", None),
-							license_status=licenses[idx-1].get("license_status", None),
-							is_archived=licenses[idx-1].get("is_archived", False)
-						)
-				)
+				item_records.append((lic_doc, licenses[idx-1].get("facility_record_id", None), licenses[idx-1].get("facility_name", None)))
+				# item_records.append(
+				# ProfessionalLicense(
+				# 			full_name=i_record.get("full_name", None),
+				# 			license_number=i_record.get("license_number", None),
+				# 			identification_number=i_record.get("identification_number", None),
+				# 			license_type=licenses[idx-1].get("license_type", None),
+				# 			affiliation=licenses[idx-1].get("facility_name", None),
+				# 			status=licenses[idx-1].get("license_status", None),
+				# 			is_archived=licenses[idx-1].get("is_archived", False)
+				# 		)
+				# )
 			else:
 				item_records.append(
 				ProfessionalLicenseDetail(
