@@ -1,0 +1,54 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-10-26 22:36:01.276175",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "facility_reference",
+  "facility_type",
+  "column_break_xfgi",
+  "start_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "facility_reference",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Facility Reference",
+   "options": "Facility Record"
+  },
+  {
+   "fieldname": "column_break_xfgi",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Start Date"
+  },
+  {
+   "fieldname": "facility_type",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Facility Type"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-10-27 00:06:21.153037",
+ "modified_by": "Administrator",
+ "module": "Compliance 360",
+ "name": "Professional Facility Affiliation",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
