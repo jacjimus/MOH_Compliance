@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, Dict, Any, List
 from enum import Enum
 from datetime import datetime, date
 
@@ -8,6 +8,7 @@ class LicenseRecord(BaseModel):
 	license_status: str
 	payment_status: Optional[str] = Field(default=None)
 	license_type: Optional[str] = Field(default = None)
+	affiliations: Optional[List[Any]] = Field(default=None)
 	category_of_practice: Optional[str] = Field(default=None)
 	is_archived: bool = Field(default=False)
 	comment: Optional[str] = Field(default=None)

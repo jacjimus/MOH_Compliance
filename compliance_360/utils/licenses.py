@@ -13,7 +13,11 @@ class RecordLicenseType(Enum):
 	FACILITY = "facility"
 	PROFESSIONAL = "professional"
 
-
+class ProfessionalAffiliation(TypedDict):
+	facility_name: str
+	facility_type: str
+	keph_level: str
+	start_date: str
 
 def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail, ProfessionalLicenseDetail]], int]:
 
@@ -90,46 +94,69 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 					facility_licenses=licenses
 					)
 				)
-		else:
+
+		if record_type == RecordLicenseType.PROFESSIONAL.value:
 			i_record = frappe.get_doc("Professional Record", item)
 			i_licenses = i_record.get("licenses", [])
 
+			professional_affiliations = []
 			if i_licenses:
 				for lic in i_licenses:
 					# Extract from License Records
 					lic_ref = lic.get("license_reference")
-					# license_filters["name"] = lic_ref
-
 					lic_doc = frappe.get_doc("License Records", lic_ref)
 					comments = lic_doc.get("comments", None)
 					lic_status = lic_doc.get("license_status", None)
-					category = lic_doc.get("category_of_practice", None)
 					lic_type = lic_doc.get("license_type", None)
-					pay_status = lic_doc.get("payment_status", None)
 					is_archived = bool(lic_doc.get("is_archived", False))
+					facility_affiliations = lic_doc.get("facility_affiliations", [])
+					# pay_status = lic_doc.get("payment_status", None)
+					# category = lic_doc.get("category_of_practice", None)
 					# created = lic_doc.get("creation")
 					# modified = lic_doc.get("modified")
+
+
+					for affiliation in facility_affiliations:
+						professional_affiliations.append(
+							ProfessionalAffiliation(
+								facility_name=affiliation.get("facility_name", None),
+								facility_type=affiliation.get("facility_type", None),
+								keph_level=affiliation.get("keph_level", None),
+								start_date=affiliation.get("start_date", None),
+							)
+						)
 
 					licenses.append(
 						LicenseRecord(
 							license_id = lic_ref,
 							license_status = lic_status,
-							payment_status = pay_status,
+							lic_doc=lic_doc,
+							affiliations=professional_affiliations,
 							license_type = lic_type,
-							category_of_practice = category,
 							is_archived = is_archived,
+							# payment_status = pay_status,
+							# category_of_practice = category,
 							comment = comments
 						).model_dump()
 					)
 
 			if minimize:
+				# item_records.append(licenses[idx-1])
+				recent_facility_affiliation = ProfessionalAffiliation(
+					facility_name=licenses[idx-1].get("affiliations", [None])[0].get("facility_name", None),
+					facility_type=licenses[idx-1].get("affiliations", [None])[0].get("facility_type", None),
+					keph_level=licenses[idx-1].get("affiliations", [None])[0].get("keph_level", None),
+					start_date=licenses[idx-1].get("affiliations", [None])[0].get("start_date", "3/07/2025")
+				)
+
 				item_records.append(
 				ProfessionalLicense(
+							full_name=i_record.get("full_name", None),
 							license_number=i_record.get("license_number", None),
-							identification_number=i_record.get("identification_type", None),
+							identification_number=i_record.get("identification_number", None),
 							license_type=licenses[idx-1].get("license_type", None),
-							payment_status=licenses[idx-1].get("payment_status", None),
-							license_status=licenses[idx-1].get("license_status", None),
+							affiliations=licenses[idx-1].get("affiliations", None), #recent_facility_affiliation,
+							status=licenses[idx-1].get("license_status", None),
 							is_archived=licenses[idx-1].get("is_archived", False)
 						)
 				)
@@ -177,6 +204,7 @@ def get_data(**kwargs: dict) -> List[ItemRecord]:
 				limit_start=start,
 				limit_page_length=page_size,
 			)
+
 		# Filter Facility Record by license type
 		elif filters and "license_type" in  filters:
 			facility_ids = frappe.get_list(

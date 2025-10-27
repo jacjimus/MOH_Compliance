@@ -5,10 +5,11 @@ from .license_record import LicenseRecord
 
 
 class ProfessionalLicense(TypedDict):
+	full_name: Optional[str]
 	license_number: Optional[str]
 	identification_number: Optional[str]
 	license_type: Optional[str]
-	payment_status: Optional[str]
+	affiliations: Optional[str]
 	status: Optional[str]
 	is_archived: bool
 
