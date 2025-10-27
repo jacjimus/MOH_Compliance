@@ -34,30 +34,5 @@ frappe.ui.form.on("License Records", {
 				}
 			},
 		});
-
-		frm.fields_dict["facility_affiliations"].grid.update_docfield_property(
-			"facility_type",
-			"default",
-			"Clinic",
-		);
 	},
-	// after_save: function (frm, cdt, cdn) {
-	// 	// let row = frappe.get_doc(cdt, cdn);
-
-	// 	// const payload = JSON.stringify(frm.fields_dict["facility_affiliation"]);
-	// 	// frappe.throw(cdn);
-
-	// 	frm.fields_dict["facility_affiliations"].grid.update_docfield_property(
-	// 		"facility_type",
-	// 		"default",
-	// 		"Clinic",
-	// 	);
-
-	// 	// console.dir(frm.fields_dict.facility_affiliation.grid.doc_fields);
-	// },
-	//
-
-	// facility_type_add: function (frm, cdt, cdn) {
-	// 	frappe.model.set_value(cdt, cdn, "facility_type", "Clinic");
-	// },
 });

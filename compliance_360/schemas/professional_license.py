@@ -9,7 +9,7 @@ class ProfessionalLicense(TypedDict):
 	license_number: Optional[str]
 	identification_number: Optional[str]
 	license_type: Optional[str]
-	affiliation: Optional[str]
+	affiliations: Optional[str]
 	status: Optional[str]
 	is_archived: bool
 
