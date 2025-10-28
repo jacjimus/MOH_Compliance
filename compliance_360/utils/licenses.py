@@ -123,6 +123,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 								facility_type=affiliation.get("facility_type", None),
 								keph_level=affiliation.get("keph_level", None),
 								start_date=affiliation.get("start_date", None),
+								is_full_time=bool(affiliation.get("is_full_time", False))
 							)
 						)
 
@@ -134,21 +135,13 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 							affiliations=professional_affiliations,
 							license_type = lic_type,
 							is_archived = is_archived,
+							comment = comments
 							# payment_status = pay_status,
 							# category_of_practice = category,
-							comment = comments
 						).model_dump()
 					)
 
 			if minimize:
-				# item_records.append(licenses[idx-1])
-				recent_facility_affiliation = ProfessionalAffiliation(
-					facility_name=licenses[idx-1].get("affiliations", [None])[0].get("facility_name", None),
-					facility_type=licenses[idx-1].get("affiliations", [None])[0].get("facility_type", None),
-					keph_level=licenses[idx-1].get("affiliations", [None])[0].get("keph_level", None),
-					start_date=licenses[idx-1].get("affiliations", [None])[0].get("start_date", "3/07/2025")
-				)
-
 				item_records.append(
 				ProfessionalLicense(
 							full_name=i_record.get("full_name", None),
@@ -157,20 +150,29 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 							license_type=licenses[idx-1].get("license_type", None),
 							affiliations=licenses[idx-1].get("affiliations", None), #recent_facility_affiliation,
 							status=licenses[idx-1].get("license_status", None),
-							is_archived=licenses[idx-1].get("is_archived", False)
+							is_archived=bool(licenses[idx-1].get("is_archived", False))
 						)
 				)
 			else:
+				# Remove affiliations in licenses
+				professional_affiliations = licenses[idx-1].get("affiliations", None)[0]
+				for license in licenses:
+					license.pop("affiliations")
+
 				item_records.append(
 				ProfessionalLicenseDetail(
-							license_number=i_record.get("license_number", None),
-							identification_type=i_record.get("identification_type", None),
+							full_name=i_record.get("full_name", None),
+							email=i_record.get("email_address", None),
+							phone=i_record.get("phone_number", None),
 							identification_number=i_record.get("identification_number", None),
-							first_name=i_record.get("first_name", None),
-							middle_name=i_record.get("middle_name", None),
-							last_name=i_record.get("last_name", None),
-							date_of_birth=i_record.get("date_of_birth", None),
-							gender=i_record.get("gender", None),
+							country=i_record.get("country", None),
+							nationality=i_record.get("nationality", None),
+							county=i_record.get("county", None),
+							status=licenses[idx-1].get("license_status", None),
+							registration_number=i_record.get("registration_number", None),
+							level_of_education=i_record.get("level_of_education", None),
+							place_of_practice=i_record.get("place_of_practice", None),
+							affiliations=professional_affiliations,
 							licenses=licenses
 						)
 				)

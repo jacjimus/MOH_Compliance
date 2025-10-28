@@ -15,15 +15,20 @@ class ProfessionalLicense(TypedDict):
 
 
 class ProfessionalLicenseDetail(ProfessionalLicense):
-	first_name: str
-	middle_name: Optional[str] = None
-	last_name: str
-	date_of_birth: str
-	gender: str
+	email: Optional[str]
+	phone: Optional[str]
+	country: Optional[str]
+	nationality: Optional[str]
+	county: Optional[str]
+	registration_number: Optional[str]
+	category_of_practice: Optional[str]
+	level_of_education: Optional[str]
+	place_of_practice: Optional[str]
 	licenses: List[LicenseRecord]
+	# date_of_birth: str
 
-	@field_validator("date_of_birth", mode="before")
-	def convert(cls, v):
-		if isinstance(v, date):
-			return v.isoformat()
-		return str(v)
+	# @field_validator("date_of_birth", mode="before")
+	# def convert(cls, v):
+	# 	if isinstance(v, date):
+	# 		return v.isoformat()
+	# 	return str(v)
