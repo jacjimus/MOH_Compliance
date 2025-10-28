@@ -171,7 +171,7 @@ def create_issue(**kwargs):
 	issue_statuses = combine_configurations_status()["compliance_issue_status"]
 	if issue_status and issue_status not in [status.title() for status in issue_statuses]:
 		frappe.local.response["http_status_code"] = 400
-		frappe.local.response["error"] = f"Invalid compliance issue status. Valid Issue Statuses: {issue_statuses}"
+		frappe.local.response["error"] = "Invalid compliance issue status."
 		return
 
 	# Check for duplicate issue
@@ -246,7 +246,7 @@ def update_issue(**kwargs):
 	channel = (parse_param(payload.get("reporting_channel")) or "").upper()
 
 	agent = frappe.request.headers.get("X-HIE-AGENT")
-	debug_mode = payload.get("debug_mode", 0)
+	debug_mode = int(payload.get("debug_mode", 0))
 
 	if not compliance_issue_id:
 		frappe.local.response["http_status_code"] = 400
