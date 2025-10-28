@@ -4,17 +4,17 @@ from datetime import date
 from .license_record import LicenseRecord
 
 
-class ProfessionalLicense(TypedDict):
+class HealthProfessional(TypedDict):
 	full_name: Optional[str]
 	license_number: Optional[str]
 	identification_number: Optional[str]
 	license_type: Optional[str]
 	affiliations: Optional[str]
 	status: Optional[str]
-	is_archived: bool
+	# is_archived: bool
 
 
-class ProfessionalLicenseDetail(ProfessionalLicense):
+class HealthProfessionalDetail(HealthProfessional):
 	email: Optional[str]
 	phone: Optional[str]
 	country: Optional[str]

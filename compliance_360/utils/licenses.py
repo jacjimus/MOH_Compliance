@@ -2,7 +2,7 @@ import frappe
 from typing import List, Union, Tuple, TypedDict, Dict
 from enum import Enum
 from compliance_360.schemas.facility_license import FacilityLicenseDetail, FacilityLicense
-from compliance_360.schemas.professional_license import ProfessionalLicenseDetail, ProfessionalLicense
+from compliance_360.schemas.professional_license import HealthProfessionalDetail, HealthProfessional
 from compliance_360.schemas.license_record import LicenseRecord
 from compliance_360.utils.common import parse_param
 
@@ -19,7 +19,7 @@ class ProfessionalAffiliation(TypedDict):
 	keph_level: str
 	start_date: str
 
-def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail, ProfessionalLicenseDetail]], int]:
+def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail, HealthProfessionalDetail]], int]:
 
 	items = kwargs.get("items", [])
 	record_type = kwargs.get("record_type", RecordLicenseType.FACILITY.value)
@@ -144,24 +144,24 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 
 			if minimize:
 				item_records.append(
-				ProfessionalLicense(
+				HealthProfessional(
 							full_name=i_record.get("full_name", None),
 							license_number=i_record.get("license_number", None),
 							identification_number=i_record.get("identification_number", None),
 							license_type=licenses[idx-1].get("license_type", None),
-							affiliations=licenses[idx-1].get("affiliations", None), #recent_facility_affiliation,
+							affiliations=licenses[idx-1].get("affiliations", None),
 							status=licenses[idx-1].get("license_status", None),
-							is_archived=bool(licenses[idx-1].get("is_archived", False))
+							# is_archived=bool(licenses[idx-1].get("is_archived", False))
 						)
 				)
 			else:
 				# Remove affiliations in licenses
-				professional_affiliations = licenses[idx-1].get("affiliations", None)[0]
+				professional_affiliations = licenses[idx-1].get("affiliations", None)
 				for license in licenses:
 					license.pop("affiliations")
 
 				item_records.append(
-				ProfessionalLicenseDetail(
+				HealthProfessionalDetail(
 							full_name=i_record.get("full_name", None),
 							email=i_record.get("email_address", None),
 							phone=i_record.get("phone_number", None),
