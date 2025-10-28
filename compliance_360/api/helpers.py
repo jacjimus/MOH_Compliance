@@ -2,7 +2,9 @@ import frappe
 import hashlib
 import json
 
-from compliance_360.schemas.compliance_issue import ComplianceIssue, ComplianceIssueMax
+from datetime import datetime
+
+from compliance_360.schemas.compliance_issue import ComplianceIssue, ComplianceIssueMax, TrailLog
 
 def generate_issue_hash(facility_record_id, reported_date, issue_description, issue_status):
 	data = {
@@ -36,6 +38,8 @@ class ComplianceIssuesHelper:
 		issue_description = None
 		issue_status = None
 		resolution_note = None
+		issue_action = None
+		issue_penalty = None
 
 		# Additional details
 		facility_classification = None
@@ -60,7 +64,16 @@ class ComplianceIssuesHelper:
 			issue_status = issue.get("issue_status")
 			resolution_note = issue.get("resolution_note")
 
+			issue_action = issue.get("issue_action", "")
+			issue_penalty = issue.get("penalty_fee", "")
+
 			facility_id = issue.get("facility_record_id")
+
+			# Logs
+			created_by = issue.get("owner")
+			created_on = issue.get("creation", "")
+			modified_by = issue.get("modified_by", "")
+			modified_on = issue.get("modified", "")
 
 			if facility_id:
 				# Extract facility name information
@@ -92,6 +105,8 @@ class ComplianceIssuesHelper:
 						issue_description = issue_description,
 						issue_status = issue_status,
 						resolution_note = resolution_note,
+						action = issue_action,
+						penalty = issue_penalty,
 						facility_id = facility_id,
 						facility_name = facility_name,
 						facility_classification = facility_classification,
@@ -106,7 +121,14 @@ class ComplianceIssuesHelper:
 						county = county,
 						sub_county = sub_county,
 						ward = ward,
-						constituency = constituency
+						constituency = constituency,
+
+						logs = TrailLog(
+							created_by = created_by,
+							created_on = created_on,
+							modified_by = modified_by,
+							modified_on = modified_on
+						).model_dump()
 					).model_dump()
 				)
 
