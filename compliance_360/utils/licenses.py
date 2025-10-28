@@ -136,7 +136,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 							date_of_issuance=date_of_issuance,
 							license_type = lic_type,
 							payment_status = pay_status,
-							# is_archived = is_archived,
+							is_archived = is_archived,
 							# comment = comments,
 							# category_of_practice = category,
 						)
@@ -151,7 +151,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 							license_type=licenses[idx-1].get("license_type", None),
 							affiliations=licenses[idx-1].get("affiliations", None),
 							status=licenses[idx-1].get("license_status", None),
-							# is_archived=bool(licenses[idx-1].get("is_archived", False))
+							is_archived=bool(licenses[idx-1].get("is_archived", False))
 						)
 				)
 			else:
