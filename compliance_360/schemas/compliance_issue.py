@@ -1,8 +1,13 @@
 from pydantic import BaseModel, Field, field_validator
 from typing import Optional, Union
-from datetime import date
+from datetime import date, datetime
 from enum import Enum
 
+class TrailLog(BaseModel):
+	created_by:str
+	created_on: Optional[Union[str, datetime]] = Field(default = None)
+	modified_by: Optional[str] = Field(default = None)
+	modified_on: Optional[Union[str, datetime]] = Field(default = None)
 
 class ComplianceIssueMax(BaseModel):
 	id: str
@@ -10,6 +15,8 @@ class ComplianceIssueMax(BaseModel):
 	issue_description: Optional[str] = Field(default = None)
 	issue_status: Optional[str] = Field(default = None)
 	resolution_note: Optional[str] = Field(default = None)
+	action: Optional[str] = Field(default = None)
+	penalty: Optional[Union[float, int, str]] = Field(default = None)
 	facility_id: Optional[str] = Field(default = None)
 	facility_name:Optional[str] = Field(default = None)
 
@@ -27,6 +34,8 @@ class ComplianceIssueMax(BaseModel):
 	sub_county: Optional[str] = Field(default = None)
 	ward: Optional[str] = Field(default = None)
 	constituency: Optional[str] = Field(default = None)
+
+	logs: TrailLog
 
 	@field_validator("reported_date", mode="before")
 	def convert(cls, v):

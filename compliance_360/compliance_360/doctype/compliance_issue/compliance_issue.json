@@ -17,6 +17,7 @@
   "penalty_fee",
   "column_break_fffh",
   "issue_action",
+  "reporting_channel",
   "tab_break_oq5o",
   "issue_description",
   "column_break_lwkr",
@@ -107,12 +108,18 @@
    "fieldtype": "Select",
    "label": "Issue Action",
    "options": "\nIssue Warning\nIssue Penalty\nResolve\nSuspend License"
+  },
+  {
+   "fieldname": "reporting_channel",
+   "fieldtype": "Select",
+   "label": "Reporting Channel",
+   "options": "\nSMS\nEMAIL\nBOTH"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-24 15:21:50.150748",
+ "modified": "2025-10-28 10:52:20.444578",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Compliance Issue",

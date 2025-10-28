@@ -91,6 +91,7 @@ def fetch_issues(**kwargs):
 				limit_start=start,
 				limit_page_length=page_size,
 			)
+		# return compliance_issues
 		if minimize:
 			response_payload = ComplianceIssuesHelper(issues=compliance_issues).extract_compliance_details()
 		else:
@@ -145,13 +146,13 @@ def create_issue(**kwargs):
 	date = parse_param(data.get("date")) or str(datetime.today().date())
 	facility_id = (parse_param(data.get("facility_id")) or "").upper()
 	issue_status = (parse_param(data.get("issue_status")) or "").title()
-	issue_description = parse_param(data.get("issue_description"))
-	resolution_note = parse_param(data.get("resolution_note")) or ""
+	issue_description = (parse_param(data.get("issue_description"))).capitalize()
+	resolution_note = (parse_param(data.get("resolution_note")) or "").capitalize()
 	non_compliance_type = (parse_param(data.get("non_compliance_type")) or "").title()
 	debug_mode = int(data.get("debug_mode")) or 0
 
 	# Validate required fields
-	required_fields = ["facility_id", "issue_status", "issue_description"]
+	required_fields = ["facility_id", "issue_description"]
 	missing_fields = [f for f in required_fields if not data.get(f)]
 
 	if missing_fields:
@@ -186,6 +187,9 @@ def create_issue(**kwargs):
 
 	try:
 		# Create a new compliance issue
+		if not issue_status:
+			issue_status = "Pending Review"
+		
 		compliance_issue = frappe.get_doc(
 			{
 				"doctype": "Compliance Issue",
@@ -239,10 +243,10 @@ def update_issue(**kwargs):
 	resolution_note = parse_param(payload.get("resolution_note")) or ""
 	non_compliance_type = (parse_param(payload.get("non_compliance_type")) or "").title()
 	issue_action = (parse_param(payload.get("action_taken")) or "").title()
-
+	channel = (parse_param(payload.get("reporting_channel")) or "").upper()
 
 	agent = frappe.request.headers.get("X-HIE-AGENT")
-	debug_mode = parse_param(payload.get("debug_mode"), 0)
+	debug_mode = payload.get("debug_mode", 0)
 
 	if not compliance_issue_id:
 		frappe.local.response["http_status_code"] = 400
@@ -283,12 +287,19 @@ def update_issue(**kwargs):
 			return
 
 		compliance_issue = frappe.get_doc("Compliance Issue", compliance_issue_id)
+		current_issue_status = compliance_issue.get("issue_status", "")
+
+		final_actions = ["Issue Warning", "Issue Penalty", "Resolve", "Suspend License"]
+		if current_issue_status == "Pending Review" and issue_action.title() in final_actions:
+			issue_status = "Resolved" or current_issue_status
+
 		compliance_issue.issue_status = issue_status
 		compliance_issue.issue_description = issue_description
 		compliance_issue.resolution_note = resolution_note
 		compliance_issue.non_compliance_type = non_compliance_type
 		compliance_issue.penalty_fee = penalty_fee
 		compliance_issue.issue_action = issue_action.title()
+		compliance_issue.reporting_channel = channel
 		compliance_issue.save()
 
 		response = dict(
