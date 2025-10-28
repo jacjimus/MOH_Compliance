@@ -247,7 +247,6 @@ def update_issue(**kwargs):
 	issue_action = (parse_param(payload.get("action_taken")) or "").title()
 	channel = (parse_param(payload.get("reporting_channel")) or "")
 	channel = channel.upper() if channel.lower() == "sms" else channel.title()
-	return channel
 
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 	debug_mode = int(payload.get("debug_mode", 0))
