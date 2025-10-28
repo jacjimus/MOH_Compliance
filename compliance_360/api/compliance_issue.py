@@ -149,6 +149,7 @@ def create_issue(**kwargs):
 	issue_description = (parse_param(data.get("issue_description"))).capitalize()
 	resolution_note = (parse_param(data.get("resolution_note")) or "").capitalize()
 	non_compliance_type = (parse_param(data.get("non_compliance_type")) or "").title()
+	issue_type = data.get("issue_type", "Non Compliance")
 	debug_mode = int(data.get("debug_mode")) or 0
 
 	# Validate required fields
@@ -199,6 +200,7 @@ def create_issue(**kwargs):
 				"issue_description": issue_description,
 				"resolution_note": resolution_note,
 				"compliance_issue_hash": issue_hash,
+				"issue_type": issue_type,
 				"non_compliance_type": non_compliance_type
 			}
 		)
@@ -243,7 +245,8 @@ def update_issue(**kwargs):
 	resolution_note = parse_param(payload.get("resolution_note")) or ""
 	non_compliance_type = (parse_param(payload.get("non_compliance_type")) or "").title()
 	issue_action = (parse_param(payload.get("action_taken")) or "").title()
-	channel = (parse_param(payload.get("reporting_channel")) or "").upper()
+	channel = (parse_param(payload.get("reporting_channel")) or "")
+	channel = channel.upper() if channel.lower() == "sms" else channel.title()
 
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 	debug_mode = int(payload.get("debug_mode", 0))

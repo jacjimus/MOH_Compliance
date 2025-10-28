@@ -8,6 +8,7 @@
  "field_order": [
   "issue_id",
   "reported_date",
+  "issue_type",
   "column_break_ukew",
   "facility_record_id",
   "compliance_issue_hash",
@@ -113,13 +114,19 @@
    "fieldname": "reporting_channel",
    "fieldtype": "Select",
    "label": "Reporting Channel",
-   "options": "\nSMS\nEMAIL\nBOTH"
+   "options": "\nSMS\nEmail\nBoth"
+  },
+  {
+   "fieldname": "issue_type",
+   "fieldtype": "Select",
+   "label": "Issue Type",
+   "options": "\nNon Compliance"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-28 10:52:20.444578",
+ "modified": "2025-10-28 18:18:29.671248",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Compliance Issue",
