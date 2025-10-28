@@ -36,10 +36,13 @@ class ComplianceIssuesHelper:
 		facility_id = None
 		facility_name = None
 		issue_description = None
+		issue_type = None
 		issue_status = None
 		resolution_note = None
 		issue_action = None
 		issue_penalty = None
+		non_compliance_type = None
+		notification_channel = None
 
 		# Additional details
 		facility_classification = None
@@ -62,8 +65,11 @@ class ComplianceIssuesHelper:
 			reported_date = issue.get("reported_date")
 			issue_description = issue.get("issue_description")
 			issue_status = issue.get("issue_status")
+			issue_type = issue.get("issue_type")
 			resolution_note = issue.get("resolution_note")
 
+			non_compliance_type = issue.get("non_compliance_type")
+			notification_channel = issue.get("reporting_channel")
 			issue_action = issue.get("issue_action", "")
 			issue_penalty = issue.get("penalty_fee", "")
 
@@ -104,7 +110,10 @@ class ComplianceIssuesHelper:
 						reported_date = reported_date,
 						issue_description = issue_description,
 						issue_status = issue_status,
+						issue_type = issue_type,
 						resolution_note = resolution_note,
+						non_compliance_type = non_compliance_type,
+						notification_channel = notification_channel,
 						action = issue_action,
 						penalty = issue_penalty,
 						facility_id = facility_id,

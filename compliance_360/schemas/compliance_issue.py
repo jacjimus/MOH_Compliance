@@ -13,8 +13,11 @@ class ComplianceIssueMax(BaseModel):
 	id: str
 	reported_date: Optional[str] = Field(default = None)
 	issue_description: Optional[str] = Field(default = None)
+	issue_type: Optional[str] = Field(default = None)
 	issue_status: Optional[str] = Field(default = None)
 	resolution_note: Optional[str] = Field(default = None)
+	non_compliance_type: Optional[str] = Field(default = None)
+	notification_channel: Optional[str] = Field(default = None)
 	action: Optional[str] = Field(default = None)
 	penalty: Optional[Union[float, int, str]] = Field(default = None)
 	facility_id: Optional[str] = Field(default = None)
