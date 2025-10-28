@@ -46,8 +46,6 @@ def get_professional_licenses(**kwargs):
 	response = []
 
 
-
-
 	for profession in professionals:
 		licenses = profession.get("licenses", [])
 		identification_number =  profession.get("identification_number", None)
@@ -62,7 +60,6 @@ def get_professional_licenses(**kwargs):
 					is_archived=bool(license.get("is_archived", False))
 				))
 
-	return response
 
 	return api_response_formatter(
 		success=True,
