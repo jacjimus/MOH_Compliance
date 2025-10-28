@@ -244,8 +244,8 @@ def update_issue(**kwargs):
 	issue_description = parse_param(payload.get("issue_description"))
 	resolution_note = parse_param(payload.get("resolution_note")) or ""
 	non_compliance_type = (parse_param(payload.get("non_compliance_type")) or "").title()
-	issue_action = (parse_param(payload.get("action_taken")) or "").title()
-	channel = (parse_param(payload.get("reporting_channel")) or "")
+	issue_action = (parse_param(payload.get("action")) or "").title()
+	channel = (parse_param(payload.get("notification_channel")) or "")
 	channel = channel.upper() if channel.lower() == "sms" else channel.title()
 
 	agent = frappe.request.headers.get("X-HIE-AGENT")
@@ -255,14 +255,19 @@ def update_issue(**kwargs):
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Compliance Issue ID is required"
 		return
-
-	if not non_compliance_type or not issue_action or not issue_description:
+	
+	if not issue_action or not issue_description:
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Missing required fields."
 		return
 	
 	penalty_fee = 0.0
 	if issue_action.title() == "Issue Penalty":
+
+		if not non_compliance_type:
+			frappe.local.response["http_status_code"] = 400
+			frappe.local.response["error"] = "Missing required fields."
+			return
 		# validate non compliance types and penalties/fines
 		config = frappe.get_doc("Regulator Configuration Settings")
 		issue_types = config.non_compliance_issue_types
@@ -291,6 +296,18 @@ def update_issue(**kwargs):
 
 		compliance_issue = frappe.get_doc("Compliance Issue", compliance_issue_id)
 		current_issue_status = compliance_issue.get("issue_status", "")
+		current_non_compliance_type = compliance_issue.get("non_compliance_type")
+		current_channel = compliance_issue.get("reporting_channel")
+		current_penalty_fee = compliance_issue.get("penalty_fee")
+
+		if not channel:
+			channel = current_channel
+
+		if not penalty_fee:
+			penalty_fee = current_penalty_fee
+		
+		if not non_compliance_type and current_non_compliance_type:
+			non_compliance_type = current_non_compliance_type
 
 		final_actions = ["Issue Warning", "Issue Penalty", "Resolve", "Suspend License"]
 		if current_issue_status == "Pending Review" and issue_action.title() in final_actions:
