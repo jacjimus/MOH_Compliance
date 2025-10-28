@@ -110,7 +110,8 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 					lic_type = lic_doc.get("license_type", None)
 					is_archived = bool(lic_doc.get("is_archived", False))
 					facility_affiliations = lic_doc.get("facility_affiliations", [])
-					# pay_status = lic_doc.get("payment_status", None)
+					date_of_issuance = lic_doc.get("license_start", None)
+					pay_status = lic_doc.get("payment_status", None)
 					# category = lic_doc.get("category_of_practice", None)
 					# created = lic_doc.get("creation")
 					# modified = lic_doc.get("modified")
@@ -129,16 +130,16 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 
 					licenses.append(
 						LicenseRecord(
-							license_id = lic_ref,
+							license_no = lic_ref,
 							license_status = lic_status,
-							lic_doc=lic_doc,
 							affiliations=professional_affiliations,
+							date_of_issuance=date_of_issuance,
 							license_type = lic_type,
-							is_archived = is_archived,
-							comment = comments
-							# payment_status = pay_status,
+							payment_status = pay_status,
+							# is_archived = is_archived,
+							# comment = comments,
 							# category_of_practice = category,
-						).model_dump()
+						)
 					)
 
 			if minimize:
