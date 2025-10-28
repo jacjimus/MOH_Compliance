@@ -1,0 +1,123 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-10-28 10:23:42.113772",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "health_worker",
+  "health_facility",
+  "employee",
+  "role",
+  "column_break_boak",
+  "start_date",
+  "end_date",
+  "affiliation_status",
+  "facility_affiliation",
+  "section_break_vscj",
+  "employment_type",
+  "column_break_ttod",
+  "designation"
+ ],
+ "fields": [
+  {
+   "fieldname": "health_worker",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Health Worker",
+   "options": "Professional Record"
+  },
+  {
+   "fieldname": "health_facility",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Health Facility",
+   "options": "Facility Record"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Employee",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "role",
+   "fieldtype": "Data",
+   "label": "Role"
+  },
+  {
+   "fieldname": "column_break_boak",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Start Date"
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Data",
+   "label": "End Date"
+  },
+  {
+   "fieldname": "affiliation_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Affiliation Status",
+   "options": "Pending\nConfirmed\nRejected\nExpired\nActive\nInactive"
+  },
+  {
+   "fieldname": "facility_affiliation",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Facility Affiliation"
+  },
+  {
+   "fieldname": "section_break_vscj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "employment_type",
+   "fieldtype": "Select",
+   "label": "Employment Type",
+   "options": "Full-time Employee\nPart-time Employee\nConsultant\nLocum/Temporary\nVolunteer\nIntern/Resident\nContracted"
+  },
+  {
+   "fieldname": "column_break_ttod",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "designation",
+   "fieldtype": "Data",
+   "label": "Designation"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-10-28 13:24:57.995266",
+ "modified_by": "Administrator",
+ "module": "Compliance 360",
+ "name": "Professional Affiliation",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
