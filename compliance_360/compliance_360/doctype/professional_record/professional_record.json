@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "format:PID-{##}-{#####}",
+ "autoname": "format:PID-{##}-{#####} ",
  "creation": "2025-10-02 12:49:56.030897",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -111,9 +111,10 @@
   {
    "fieldname": "registration_number",
    "fieldtype": "Data",
+   "in_standard_filter": 1,
    "label": "Registration Number",
    "reqd": 1,
-   "search_index": 1
+   "unique": 1
   },
   {
    "fieldname": "contact_details_tab",
@@ -179,7 +180,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-20 20:30:26.952825",
+ "modified": "2025-10-28 16:24:49.663926",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Professional Record",
