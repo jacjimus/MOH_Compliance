@@ -4,8 +4,8 @@ from compliance_360.schemas.format_response import api_response_formatter
 from typing import Any, List
 
 from compliance_360.schemas.professional_license import (
-	ProfessionalLicense,
-	ProfessionalLicenseDetail,
+	HealthProfessional,
+	HealthProfessionalDetail,
 )
 from compliance_360.schemas.license_record import LicenseRecord
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
@@ -14,7 +14,7 @@ from compliance_360.utils.licenses import get_data_response, get_data
 from compliance_360.utils.licenses import RecordLicenseType
 
 @frappe.whitelist()
-def fetch_health_professional_licenses(**kwargs):
+def get_health_professionals(**kwargs):
 	"""
 	Fetch health professional licenses
 	"""

@@ -2,7 +2,7 @@ import frappe
 from typing import List, Union, Tuple, TypedDict, Dict
 from enum import Enum
 from compliance_360.schemas.facility_license import FacilityLicenseDetail, FacilityLicense
-from compliance_360.schemas.professional_license import ProfessionalLicenseDetail, ProfessionalLicense
+from compliance_360.schemas.professional_license import HealthProfessionalDetail, HealthProfessional
 from compliance_360.schemas.license_record import LicenseRecord
 from compliance_360.utils.common import parse_param
 
@@ -19,7 +19,7 @@ class ProfessionalAffiliation(TypedDict):
 	keph_level: str
 	start_date: str
 
-def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail, ProfessionalLicenseDetail]], int]:
+def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail, HealthProfessionalDetail]], int]:
 
 	items = kwargs.get("items", [])
 	record_type = kwargs.get("record_type", RecordLicenseType.FACILITY.value)
@@ -110,7 +110,8 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 					lic_type = lic_doc.get("license_type", None)
 					is_archived = bool(lic_doc.get("is_archived", False))
 					facility_affiliations = lic_doc.get("facility_affiliations", [])
-					# pay_status = lic_doc.get("payment_status", None)
+					date_of_issuance = lic_doc.get("license_start", None)
+					pay_status = lic_doc.get("payment_status", None)
 					# category = lic_doc.get("category_of_practice", None)
 					# created = lic_doc.get("creation")
 					# modified = lic_doc.get("modified")
@@ -123,54 +124,56 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 								facility_type=affiliation.get("facility_type", None),
 								keph_level=affiliation.get("keph_level", None),
 								start_date=affiliation.get("start_date", None),
+								is_full_time=bool(affiliation.get("is_full_time", False))
 							)
 						)
 
 					licenses.append(
 						LicenseRecord(
-							license_id = lic_ref,
+							license_no = lic_ref,
 							license_status = lic_status,
-							lic_doc=lic_doc,
 							affiliations=professional_affiliations,
+							date_of_issuance=date_of_issuance,
 							license_type = lic_type,
-							is_archived = is_archived,
-							# payment_status = pay_status,
+							payment_status = pay_status,
+							# is_archived = is_archived,
+							# comment = comments,
 							# category_of_practice = category,
-							comment = comments
-						).model_dump()
+						)
 					)
 
 			if minimize:
-				# item_records.append(licenses[idx-1])
-				recent_facility_affiliation = ProfessionalAffiliation(
-					facility_name=licenses[idx-1].get("affiliations", [None])[0].get("facility_name", None),
-					facility_type=licenses[idx-1].get("affiliations", [None])[0].get("facility_type", None),
-					keph_level=licenses[idx-1].get("affiliations", [None])[0].get("keph_level", None),
-					start_date=licenses[idx-1].get("affiliations", [None])[0].get("start_date", "3/07/2025")
-				)
-
 				item_records.append(
-				ProfessionalLicense(
+				HealthProfessional(
 							full_name=i_record.get("full_name", None),
 							license_number=i_record.get("license_number", None),
 							identification_number=i_record.get("identification_number", None),
 							license_type=licenses[idx-1].get("license_type", None),
-							affiliations=licenses[idx-1].get("affiliations", None), #recent_facility_affiliation,
+							affiliations=licenses[idx-1].get("affiliations", None),
 							status=licenses[idx-1].get("license_status", None),
-							is_archived=licenses[idx-1].get("is_archived", False)
+							# is_archived=bool(licenses[idx-1].get("is_archived", False))
 						)
 				)
 			else:
+				# Remove affiliations in licenses
+				professional_affiliations = licenses[idx-1].get("affiliations", None)
+				for license in licenses:
+					license.pop("affiliations")
+
 				item_records.append(
-				ProfessionalLicenseDetail(
-							license_number=i_record.get("license_number", None),
-							identification_type=i_record.get("identification_type", None),
+				HealthProfessionalDetail(
+							full_name=i_record.get("full_name", None),
+							email=i_record.get("email_address", None),
+							phone=i_record.get("phone_number", None),
 							identification_number=i_record.get("identification_number", None),
-							first_name=i_record.get("first_name", None),
-							middle_name=i_record.get("middle_name", None),
-							last_name=i_record.get("last_name", None),
-							date_of_birth=i_record.get("date_of_birth", None),
-							gender=i_record.get("gender", None),
+							country=i_record.get("country", None),
+							nationality=i_record.get("nationality", None),
+							county=i_record.get("county", None),
+							status=licenses[idx-1].get("license_status", None),
+							registration_number=i_record.get("registration_number", None),
+							level_of_education=i_record.get("level_of_education", None),
+							place_of_practice=i_record.get("place_of_practice", None),
+							affiliations=professional_affiliations,
 							licenses=licenses
 						)
 				)

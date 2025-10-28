@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "format:PID-{##}-{#####}",
+ "autoname": "format:PID-{##}-{#####} ",
  "creation": "2025-10-02 12:49:56.030897",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -26,11 +26,17 @@
   "column_break_cjgg",
   "type_of_practice",
   "discipline",
+  "level_of_education",
+  "place_of_practice",
   "professional_license_details_section",
   "licenses",
   "contact_details_tab",
   "email_address",
   "phone_number",
+  "country",
+  "nationality",
+  "county",
+  "column_break_wuuq",
   "postal_address"
  ],
  "fields": [
@@ -111,9 +117,10 @@
   {
    "fieldname": "registration_number",
    "fieldtype": "Data",
+   "in_standard_filter": 1,
    "label": "Registration Number",
    "reqd": 1,
-   "search_index": 1
+   "unique": 1
   },
   {
    "fieldname": "contact_details_tab",
@@ -174,12 +181,41 @@
    "fieldtype": "Data",
    "label": "Full Name",
    "read_only": 1
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Data",
+   "label": "Country"
+  },
+  {
+   "fieldname": "nationality",
+   "fieldtype": "Data",
+   "label": "Nationality"
+  },
+  {
+   "fieldname": "column_break_wuuq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "county",
+   "fieldtype": "Data",
+   "label": "County"
+  },
+  {
+   "fieldname": "level_of_education",
+   "fieldtype": "Data",
+   "label": "Level of Education"
+  },
+  {
+   "fieldname": "place_of_practice",
+   "fieldtype": "Data",
+   "label": "Place of practice"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-20 20:30:26.952825",
+ "modified": "2025-10-28 18:10:51.420468",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Professional Record",

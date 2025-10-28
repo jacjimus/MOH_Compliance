@@ -22,7 +22,8 @@ class LicenseRecords(Document):
 					"facility_reference": facility.hie_facility_id,
 					"facility_type": facility.facility_type,
 					"keph_level": facility.keph_level,
-					"start_date": affiliation.start_date
+					"start_date": affiliation.start_date,
+					"is_full_time": affiliation.is_full_time
 				})
 
 		if len(existing_affiliations) > 0:
@@ -33,5 +34,6 @@ class LicenseRecords(Document):
 					"facility_reference": affiliation.get("facility_reference", None),
 					"facility_type": affiliation.get("facility_type", None),
 					"keph_level": affiliation.get("keph_level", None),
-					"start_date": affiliation.get("start_date", None)
+					"start_date": affiliation.get("start_date", None),
+					"is_full_time": bool(affiliation.get("is_full_time", False))
 				})

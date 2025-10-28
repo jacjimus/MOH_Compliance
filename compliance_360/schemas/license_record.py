@@ -1,18 +1,18 @@
-from pydantic import BaseModel, Field
-from typing import Optional, Dict, Any, List
+from pydantic import BaseModel
+from typing import Optional, Dict, Any, List, TypedDict
 from enum import Enum
 from datetime import datetime, date
 
-class LicenseRecord(BaseModel):
-	license_id: str
+class LicenseRecord(TypedDict):
+	license_no: str
 	license_status: str
-	payment_status: Optional[str] = Field(default=None)
-	license_type: Optional[str] = Field(default = None)
-	affiliations: Optional[List[Any]] = Field(default=None)
-	category_of_practice: Optional[str] = Field(default=None)
-	is_archived: bool = Field(default=False)
-	comment: Optional[str] = Field(default=None)
-
+	date_of_issuance: Optional[date]
+	payment_status: Optional[str]
+	license_type: Optional[str]
+	affiliations: Optional[List[Any]]
+	category_of_practice: Optional[str]
+	# is_archived: bool
+	# comment: Optional[str]
 
 class LicenseOwner(str, Enum):
 	FACILITY = "Health Facility"
