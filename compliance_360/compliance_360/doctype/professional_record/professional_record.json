@@ -1,6 +1,5 @@
 {
  "actions": [],
- "allow_rename": 1,
  "autoname": "field:registration_number",
  "creation": "2025-10-02 12:49:56.030897",
  "doctype": "DocType",
@@ -222,7 +221,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-29 22:47:23.406766",
+ "modified": "2025-10-30 01:05:25.344415",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Professional Record",

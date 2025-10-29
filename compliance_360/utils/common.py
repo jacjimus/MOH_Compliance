@@ -2,7 +2,7 @@ from typing import Optional, Union, Any, List
 from compliance_360.schemas.license_record import LicenseRecord
 
 
-def parse_param(param: Optional[str], fallback=None) -> Union[str, Optional[Any]]:
+def parse_param(param: Optional[str], fallback=None, preserve_case=True) -> Union[str, Optional[Any]]:
 	if isinstance(fallback, int):
 		param = int(param) if param else fallback
 	if isinstance(fallback, float):
@@ -13,9 +13,11 @@ def parse_param(param: Optional[str], fallback=None) -> Union[str, Optional[Any]
 		param = param.replace("+", " ").lower().strip()
 	if param and isinstance(param, str) and "%20" in param:
 		param = param.replace("%20", " ").lower().strip()
-	if param and isinstance(param, str) and " " in param:
+	if param and isinstance(param, str) and " " in param and not preserve_case:
 		param = param.lower().strip()
-	if param and isinstance(param, str):
+	if param and isinstance(param, str) and preserve_case:
+		param = param
+	if param and isinstance(param, str) and not preserve_case:
 		param = param.lower().strip()
 	if not param and fallback is not None and isinstance(fallback, str):
 		param = fallback
