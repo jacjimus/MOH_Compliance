@@ -3,6 +3,11 @@ from typing import List, Optional, TypedDict, Dict, Any
 from datetime import date
 from .license_record import LicenseRecord
 
+class ProfessionalAffiliation(TypedDict):
+	facility_name: str
+	facility_type: str
+	keph_level: str
+	start_date: str
 
 class HealthProfessional(TypedDict):
 	full_name: Optional[str]
@@ -10,7 +15,7 @@ class HealthProfessional(TypedDict):
 	identification_type: Optional[str]
 	identification_number: Optional[str]
 	license_type: Optional[str]
-	affiliations: Optional[Dict[str, Any]]
+	affiliations: Optional[Any]
 	status: Optional[str]
 	# is_archived: bool
 
