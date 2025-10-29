@@ -11,7 +11,6 @@ class LicenseRecord(TypedDict):
 	payment_status: Optional[str]
 	license_fee_paid: Optional[str]
 	license_type: Optional[str]
-	affiliations: Optional[List[Any]]
 	category_of_practice: Optional[str]
 	is_archived: bool
 	comments: Optional[str]

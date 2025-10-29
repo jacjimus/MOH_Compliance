@@ -1,5 +1,5 @@
 from pydantic import field_validator
-from typing import List, Optional, TypedDict
+from typing import List, Optional, TypedDict, Dict, Any
 from datetime import date
 from .license_record import LicenseRecord
 
@@ -10,7 +10,7 @@ class HealthProfessional(TypedDict):
 	identification_type: Optional[str]
 	identification_number: Optional[str]
 	license_type: Optional[str]
-	affiliations: Optional[str]
+	affiliations: Optional[Dict[str, Any]]
 	status: Optional[str]
 	# is_archived: bool
 
