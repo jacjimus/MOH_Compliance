@@ -7,12 +7,10 @@ from compliance_360.schemas.license_record import LicenseRecord
 from compliance_360.utils.common import parse_param
 
 
-def get_professional_affiliations(health_worker_id):
-	professional_affiliations = frappe.get_list("Professional Affiliation", filters={"health_worker": health_worker_id}, fields=["health_facility", "start_date", "employment_type"])
+def get_professional_affiliations(health_worker_registration_number):
+	professional_affiliations = frappe.get_list("Professional Affiliation", filters={"health_worker": health_worker_registration_number}, fields=["health_facility", "start_date", "employment_type"])
 
 	facility_affiliations = []
-
-	# return health_worker_id
 
 	for affiliation in professional_affiliations:
 		facility = frappe.get_doc("Facility Record", affiliation.get("health_facility", None))
@@ -192,7 +190,6 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 						)
 
 					else:
-
 
 						item_records.append(
 							HealthProfessionalDetail(

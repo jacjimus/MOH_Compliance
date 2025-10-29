@@ -25,8 +25,6 @@
   "license_type",
   "column_break_ausm",
   "professional_record_id",
-  "section_break_dxwh",
-  "facility_affiliations",
   "tab_break_07yw",
   "facility_record_id"
  ],
@@ -131,16 +129,6 @@
    "label": "is Archived"
   },
   {
-   "fieldname": "section_break_dxwh",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "facility_affiliations",
-   "fieldtype": "Table",
-   "label": "Facility Affiliations",
-   "options": "Professional Facility Affiliation"
-  },
-  {
    "fieldname": "license_start_date",
    "fieldtype": "Date",
    "label": "License Start Date"
@@ -159,7 +147,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-29 12:46:12.122451",
+ "modified": "2025-10-29 22:57:49.670122",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "License Records",
