@@ -3,7 +3,7 @@ from compliance_360.utils.common import parse_param
 from compliance_360.schemas.format_response import api_response_formatter
 from typing import Any, List
 
-from compliance_360.schemas.professional_license import (
+from compliance_360.schemas.health_professional import (
 	HealthProfessional,
 	HealthProfessionalDetail,
 )
@@ -49,7 +49,7 @@ def get_health_professionals(**kwargs):
 	health_professional_filters = {}
 
 	if license_no:
-		health_professional_filters["license_number"] = license_no
+		health_professional_filters["license_reference"] = license_no
 	if identification_no:
 		health_professional_filters["identification_number"] = identification_no
 	if first_name:
@@ -68,7 +68,7 @@ def get_health_professionals(**kwargs):
 	response = []
 	try:
 		professionals = get_data(filters=health_professional_filters, page_size=page_size, start=start, record_type=RecordLicenseType.PROFESSIONAL.value)
-		response, total_count = get_data_response(items=professionals, record_type=RecordLicenseType.PROFESSIONAL.value, minimize=minimize)
+		response, total_count = get_data_response(filters=health_professional_filters, items=professionals, record_type=RecordLicenseType.PROFESSIONAL.value, minimize=minimize)
 
 
 		if debug_mode:
