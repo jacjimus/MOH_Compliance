@@ -2,9 +2,30 @@ import frappe
 from typing import List, Union, Tuple, TypedDict, Dict
 from enum import Enum
 from compliance_360.schemas.facility_license import FacilityLicenseDetail, FacilityLicense
-from compliance_360.schemas.health_professional import HealthProfessionalDetail, HealthProfessional
+from compliance_360.schemas.health_professional import HealthProfessionalDetail, HealthProfessional, ProfessionalAffiliation
 from compliance_360.schemas.license_record import LicenseRecord
 from compliance_360.utils.common import parse_param
+
+
+def get_professional_affiliations(health_worker_registration_number):
+	professional_affiliations = frappe.get_list("Professional Affiliation", filters={"health_worker": health_worker_registration_number}, fields=["health_facility", "start_date", "employment_type"])
+
+	facility_affiliations = []
+
+	for affiliation in professional_affiliations:
+		facility = frappe.get_doc("Facility Record", affiliation.get("health_facility", None))
+
+		facility_affiliations.append(
+			ProfessionalAffiliation(
+				facility_name=facility.get("facility_name", None),
+				facility_type=facility.get("facility_type", None),
+				keph_level=facility.get("keph_level", None),
+				start_date=affiliation.get("start_date", None),
+				is_full_time=bool(1 if affiliation.get("employment_type", "").lower() == "full-time employee" else 0)
+			)
+		)
+
+	return facility_affiliations
 
 class ItemRecord(TypedDict):
 	name: str
@@ -13,11 +34,6 @@ class RecordLicenseType(Enum):
 	FACILITY = "facility"
 	PROFESSIONAL = "professional"
 
-class ProfessionalAffiliation(TypedDict):
-	facility_name: str
-	facility_type: str
-	keph_level: str
-	start_date: str
 
 def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail, HealthProfessionalDetail]], int]:
 
@@ -30,6 +46,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 	item_records = []
 	record_type = parse_param(record_type)
 	license_filters = {}
+	all_affiliations = []
 
 	if "license_reference" in filters:
 		license_filters["license_reference"] = filters.get("license_reference", None)
@@ -101,10 +118,12 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 		if record_type == RecordLicenseType.PROFESSIONAL.value:
 			i_record = frappe.get_doc("Professional Record", item)
 			i_licenses = i_record.get("licenses", [])
+			affiliations = get_professional_affiliations(i_record.get("name"))
+			for affiliation in affiliations:
+				all_affiliations.append(affiliation)
 
-			professional_affiliations = []
 			if i_licenses:
-				for license in i_licenses:
+				for i, license in enumerate(i_licenses):
 					# Extract from License Records
 					license_ref = license.get("license_reference")
 					license_doc = frappe.get_doc("License Records", license_ref)
@@ -112,27 +131,16 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 					license_status = license_doc.get("license_status", None)
 					license_type = license_doc.get("license_type", None)
 					is_archived = bool(license_doc.get("is_archived", False))
-					facility_affiliations = license_doc.get("facility_affiliations", [])
 					date_of_issuance = license_doc.get("license_start_date", None)
 					expiry_date = license_doc.get("license_end_date", None)
 					pay_status = license_doc.get("payment_status", None)
 					category_of_practice = license_doc.get("category_of_practice", None)
 					license_fee_paid = license_doc.get("license_fee", None)
 					comments = license_doc.get("comments", None)
+					# facility_affiliations = license_doc.get("facility_affiliations", [])
 					# created = license_doc.get("creation")
 					# modified = license_doc.get("modified")
 
-
-					for affiliation in facility_affiliations:
-						professional_affiliations.append(
-							ProfessionalAffiliation(
-								facility_name=affiliation.get("facility_name", None),
-								facility_type=affiliation.get("facility_type", None),
-								keph_level=affiliation.get("keph_level", None),
-								start_date=affiliation.get("start_date", None),
-								is_full_time=bool(affiliation.get("is_full_time", False))
-							)
-						)
 
 					if "license_reference" in license_filters:
 						if license_ref.lower() == license_filters.get("license_reference", None):
@@ -140,7 +148,6 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 								LicenseRecord(
 									license_no=license_ref,
 									license_status=license_status,
-									affiliations=professional_affiliations,
 									date_of_issuance=date_of_issuance,
 									expiry_date=expiry_date,
 									license_type=license_type,
@@ -157,7 +164,6 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 							LicenseRecord(
 								license_no=license_ref,
 								license_status=license_status,
-								affiliations=professional_affiliations,
 								date_of_issuance=date_of_issuance,
 								expiry_date=expiry_date,
 								license_type=license_type,
@@ -169,47 +175,46 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 							)
 						)
 
-			if minimize:
-				item_records.append(
-				HealthProfessional(
-							full_name=i_record.get("full_name", None),
-							license_number=i_record.get("license_number", None),
-							identification_number=i_record.get("identification_number", None),
-							license_type=licenses[idx-1].get("license_type", None),
-							affiliations=licenses[idx-1].get("affiliations", None),
-							status=licenses[idx-1].get("license_status", None),
-							is_archived=bool(licenses[idx-1].get("is_archived", False))
-						)
-				)
-			else:
-				# Remove affiliations in licenses
-				professional_affiliations = licenses[idx-1].get("affiliations", None)
-				category_of_practice = licenses[idx-1].get("category_of_practice", None)
-				for license in licenses:
-					license.pop("affiliations")
-					license.pop("category_of_practice")
+					if minimize:
 
-				item_records.append(
-				HealthProfessionalDetail(
-							full_name=i_record.get("full_name", None),
-							email=i_record.get("email_address", None),
-							phone=i_record.get("phone_number", None),
-							address=i_record.get("postal_address", None),
-							identification_type=i_record.get("identification_type", None),
-							identification_number=i_record.get("identification_number", None),
-							country=i_record.get("country", None),
-							nationality=i_record.get("nationality", None),
-							county=i_record.get("county", None),
-							status=licenses[idx-1].get("license_status", None),
-							registration_number=i_record.get("registration_number", None),
-							degree=i_record.get("degree", None),
-							institute_of_graduation=i_record.get("institute_of_graduation", None),
-							category_of_practice=category_of_practice,
-							place_of_practice=i_record.get("place_of_practice", None),
-							affiliations=professional_affiliations,
-							licenses=licenses
+						item_records.append(
+							HealthProfessional(
+								full_name=i_record.get("full_name", None),
+								license_number=i_record.get("license_number", None),
+								identification_number=i_record.get("identification_number", None),
+								affiliations=all_affiliations,
+								license_type=licenses[i-1].get("license_type", None),
+								status=licenses[i-1].get("license_status", None),
+								is_archived=bool(licenses[i-1].get("is_archived", False))
+							)
 						)
-				)
+
+					else:
+
+						item_records.append(
+							HealthProfessionalDetail(
+								full_name=i_record.get("full_name", None),
+								email=i_record.get("email_address", None),
+								phone=i_record.get("phone_number", None),
+								address=i_record.get("postal_address", None),
+								identification_type=i_record.get("identification_type", None),
+								identification_number=i_record.get("identification_number", None),
+								country=i_record.get("country", None),
+								nationality=i_record.get("nationality", None),
+								county=i_record.get("county", None),
+								status=licenses[i-1].get("license_status", None),
+								registration_number=i_record.get("registration_number", None),
+								degree=i_record.get("degree", None),
+								institute_of_graduation=i_record.get("institute_of_graduation", None),
+								category_of_practice= licenses[i-1].get("category_of_practice", None),
+								place_of_practice=i_record.get("place_of_practice", None),
+								affiliations=all_affiliations,
+								licenses=licenses
+							)
+						)
+
+
+
 
 	return (item_records, total_count)
 

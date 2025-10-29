@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class ProfessionalFacilityAffiliation(Document):
+class ProfessionalAffiliation(Document):
 	pass
