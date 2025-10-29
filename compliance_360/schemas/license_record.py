@@ -14,7 +14,7 @@ class LicenseRecord(TypedDict):
 	affiliations: Optional[List[Any]]
 	category_of_practice: Optional[str]
 	is_archived: bool
-	# comment: Optional[str]
+	comments: Optional[str]
 
 class LicenseOwner(str, Enum):
 	FACILITY = "Health Facility"

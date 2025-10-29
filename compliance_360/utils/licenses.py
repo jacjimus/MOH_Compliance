@@ -118,6 +118,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 					pay_status = license_doc.get("payment_status", None)
 					category_of_practice = license_doc.get("category_of_practice", None)
 					license_fee_paid = license_doc.get("license_fee", None)
+					comments = license_doc.get("comments", None)
 					# created = license_doc.get("creation")
 					# modified = license_doc.get("modified")
 
@@ -147,7 +148,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 									is_archived=is_archived,
 									category_of_practice=category_of_practice,
 									license_fee_paid=license_fee_paid,
-									# comment = comments,
+									comments=comments,
 								)
 							)
 
@@ -164,7 +165,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 								is_archived=is_archived,
 								category_of_practice=category_of_practice,
 								license_fee_paid=license_fee_paid,
-								# comment = comments,
+								comments=comments,
 							)
 						)
 
