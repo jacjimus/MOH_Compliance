@@ -7,12 +7,14 @@ class LicenseRecord(TypedDict):
 	license_no: str
 	license_status: str
 	date_of_issuance: Optional[date]
+	expiry_date: Optional[date]
 	payment_status: Optional[str]
+	license_fee_paid: Optional[str]
 	license_type: Optional[str]
 	affiliations: Optional[List[Any]]
 	category_of_practice: Optional[str]
 	is_archived: bool
-	# comment: Optional[str]
+	comments: Optional[str]
 
 class LicenseOwner(str, Enum):
 	FACILITY = "Health Facility"

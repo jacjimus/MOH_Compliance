@@ -23,10 +23,11 @@
   "specialty",
   "sub_specialty",
   "professional_cadre",
+  "institute_of_graduation",
   "column_break_cjgg",
   "type_of_practice",
   "discipline",
-  "level_of_education",
+  "degree",
   "place_of_practice",
   "professional_license_details_section",
   "licenses",
@@ -202,20 +203,25 @@
    "label": "County"
   },
   {
-   "fieldname": "level_of_education",
-   "fieldtype": "Data",
-   "label": "Level of Education"
-  },
-  {
    "fieldname": "place_of_practice",
    "fieldtype": "Data",
    "label": "Place of practice"
+  },
+  {
+   "fieldname": "institute_of_graduation",
+   "fieldtype": "Data",
+   "label": "Institute of graduation"
+  },
+  {
+   "fieldname": "degree",
+   "fieldtype": "Data",
+   "label": "Degree"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-28 18:10:51.420468",
+ "modified": "2025-10-29 13:49:12.901872",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Professional Record",
