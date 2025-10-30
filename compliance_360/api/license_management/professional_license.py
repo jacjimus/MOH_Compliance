@@ -20,20 +20,23 @@ def get_professional_licenses(**kwargs):
 
 	page = parse_param(kwargs.get("page"), 1)
 	page_size = parse_param(kwargs.get("page_size"), 5)
-	license_no = parse_param(kwargs.get("license_no"))
-	identification_no = parse_param(kwargs.get("identification_no"))
-	license_status = parse_param(kwargs.get("status"))
+	license_number = parse_param(kwargs.get("license_number"))
+	identification_number = parse_param(kwargs.get("identification_number"))
+	license_status = parse_param(kwargs.get("license_status"), preserve_case=False)
 	is_archived = parse_param(kwargs.get("is_archived"), False)
 	payment_status = parse_param(kwargs.get("payment_status"), False)
+	professional_record_id = parse_param(kwargs.get("registration_number"))
 	minimize = 0
 	start = (page - 1) * page_size
 	end = start + page_size
 	filters = {}
 
-	if license_no:
-		filters["license_number"] = license_no
-	if identification_no:
-		filters["identification_number"] = identification_no
+	if license_number:
+		filters["license_number"] = license_number
+	if professional_record_id:
+		filters["registration_number"] = professional_record_id
+	if identification_number:
+		filters["identification_number"] = identification_number
 	if payment_status:
 		filters["payment_status"] = payment_status
 	if license_status:
@@ -52,7 +55,8 @@ def get_professional_licenses(**kwargs):
 		if licenses and isinstance(licenses, List) and len(licenses) > 0:
 			for license in licenses:
 				response.append(ProfessionalLicense(
-					license_no=license.get("license_no", None),
+					license_number=license.get("license_number", None),
+					professional_record_id=license.get("professional_record_id", None),
 					identification_number=identification_number,
 					license_type=license.get("license_type", None),
 					payment_status=license.get("payment_status", None),
