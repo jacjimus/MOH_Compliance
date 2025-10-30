@@ -208,18 +208,18 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 						# 			)
 						# 		)
 						# else:
-							item_records.append(
-								HealthProfessional(
-									full_name=i_record.get("full_name", None),
-									license_number=i_record.get("license_number", None),
-									identification_number=i_record.get("identification_number", None),
-									registration_number=i_record.get("registration_number", None),
-									affiliations=get_professional_affiliations(i_record.get("name")),
-									license_type=licenses[i-1].get("license_type", None),
-									status=licenses[i-1].get("license_status", None),
-									is_archived=bool(licenses[i-1].get("is_archived", False))
-								)
+						item_records.append(
+							HealthProfessional(
+								full_name=i_record.get("full_name", None),
+								license_number=i_record.get("license_number", None),
+								identification_number=i_record.get("identification_number", None),
+								registration_number=i_record.get("registration_number", None),
+								affiliations=get_professional_affiliations(i_record.get("name")),
+								license_type=licenses[i-1].get("license_type", None),
+								status=licenses[i-1].get("license_status", None),
+								is_archived=bool(licenses[i-1].get("is_archived", False))
 							)
+						)
 
 					else:
 
