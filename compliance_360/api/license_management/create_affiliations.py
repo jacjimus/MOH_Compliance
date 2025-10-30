@@ -104,11 +104,11 @@ def save_affiliations(**kwargs):
 						frappe.local.response["error"] = f"Invalid value for field '{k}'"
 						raise ValueError(f"Invalid value for field '{k}'")
 					setattr(doc, k, v)
-				doc.save(ignore_permissions=True)
+				doc.save(i)
 				return {"doctype": "Professional Affiliation", "name": doc.name, "action": "updated"}
 			else:
 				doc = frappe.get_doc(doc_payload)
-				doc.insert(ignore_permissions=True)
+				doc.insert()
 				return {"doctype": "Professional Affiliation", "name": doc.name, "action": "created"}
 		except Exception as e:
 			frappe.log_error(f"Failed to upsert Professional Affiliation: {str(e)}", _("Create Affiliation API"))
