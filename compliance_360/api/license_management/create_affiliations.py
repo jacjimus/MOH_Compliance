@@ -2,7 +2,7 @@ from frappe import _
 import frappe
 import json
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist()
 def save_affiliations(**kwargs):
 	data = kwargs.get("affiliation") or frappe.local.form_dict.get("affiliation")
 	if not data:
