@@ -14,6 +14,7 @@ class HealthProfessional(TypedDict):
 	license_number: Optional[str]
 	identification_type: Optional[str]
 	identification_number: Optional[str]
+	registration_number: Optional[str]
 	license_type: Optional[str]
 	affiliations: Optional[Any]
 	status: Optional[str]

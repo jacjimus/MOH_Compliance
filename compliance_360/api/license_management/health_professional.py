@@ -23,14 +23,15 @@ def get_health_professionals(**kwargs):
 	if isinstance(payload, str):
 		payload = frappe.parse_json(payload)
 
-	license_no = parse_param(payload.get("license_no"))
-	identification_no = parse_param(payload.get("identification_no"))
-	identification_type = parse_param(payload.get("identification_type"))
-	first_name = parse_param(payload.get("first_name"))
-	middle_name = parse_param(payload.get("middle_name"))
-	last_name = parse_param(payload.get("last_name"))
+	license_number = parse_param(payload.get("license_number"), preserve_case=False)
+	identification_number = parse_param(payload.get("identification_number"), preserve_case=False)
+	registration_number = parse_param(payload.get("registration_number"), preserve_case=False)
+	identification_type = parse_param(payload.get("identification_type"), preserve_case=False)
+	first_name = parse_param(payload.get("first_name"), preserve_case=False)
+	middle_name = parse_param(payload.get("middle_name"), preserve_case=False)
+	last_name = parse_param(payload.get("last_name"), preserve_case=False)
 	debug_mode = parse_param(payload.get("debug_mode"), False)
-	license_status = parse_param(payload.get("status"))
+	license_status = parse_param(payload.get("license_status"))
 	is_archived = parse_param(payload.get("is_archived"), False)
 	minimize = parse_param(payload.get("minimize"), False)
 	page = parse_param(payload.get("page"), 1)
@@ -48,10 +49,12 @@ def get_health_professionals(**kwargs):
 
 	health_professional_filters = {}
 
-	if license_no:
-		health_professional_filters["license_reference"] = license_no
-	if identification_no:
-		health_professional_filters["identification_number"] = identification_no
+	if license_number:
+		health_professional_filters["license_reference"] = license_number
+	if identification_number:
+		health_professional_filters["identification_number"] = identification_number
+	if registration_number:
+		health_professional_filters["registration_number"] = registration_number
 	if first_name:
 		health_professional_filters["first_name"] = first_name
 	if middle_name:
