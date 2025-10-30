@@ -1,5 +1,5 @@
 import frappe
-from typing import List, Union, Tuple, TypedDict, Dict
+from typing import List, Union, Tuple, TypedDict, Dict, Optional
 from enum import Enum
 from compliance_360.schemas.facility_license import FacilityLicenseDetail, FacilityLicense
 from compliance_360.schemas.health_professional import HealthProfessionalDetail, HealthProfessional, ProfessionalAffiliation
@@ -34,6 +34,10 @@ class RecordLicenseType(Enum):
 	FACILITY = "facility"
 	PROFESSIONAL = "professional"
 
+class FacilityLicenseRecord(TypedDict):
+	facility_category: Optional[str]
+	facility_owner: Optional[str]
+	facility_type: Optional[str]
 
 def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail, HealthProfessionalDetail]], int]:
 
@@ -60,13 +64,14 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 
 	for idx, item in enumerate(items):
 		licenses = []
+		facility_license_records = []
 		item_license_details = {}
 
 		if record_type == RecordLicenseType.FACILITY.value:
 			i_record = frappe.get_doc("Facility Record", item)
 			i_licenses = i_record.get("facility_licenses", [])
 			if i_licenses:
-				for lic in i_licenses:
+				for i, lic in enumerate(i_licenses):
 					# Extract from License Records
 					lic_ref = lic.get("license_reference")
 					# license_filters["name"] = lic_ref
@@ -83,9 +88,17 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 					# modified = lic_doc.get("modified")
 
 					facility = frappe.get_doc("Facility Record", facility_record_id)
-					facility_category = facility.get("facility_category", None)
-					facility_owner = facility.get("facility_owner", None)
-					facility_type = facility.get("facility_type", None)
+
+
+					# return (facility, 0)
+
+					facility_license_records.append(
+						FacilityLicenseRecord(
+							facility_category = facility.get("facility_category", None),
+							facility_owner = facility.get("facility_owner", None),
+							facility_type = facility.get("facility_type", None)
+						)
+					)
 
 					licenses.append(
 						LicenseRecord(
@@ -96,30 +109,30 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 							category_of_practice = category,
 							is_archived = is_archived,
 							comment = comments
-						).model_dump()
+						)
 					)
 
 
-			if minimize:
-				item_records.append(
-					FacilityLicense(
-					facility_name=i_record.get("facility_name"),
-					category=facility_category,
-					owner=facility_owner,
-					facility_type=facility_type,
-					payment_status=licenses[idx-1].get("payment_status", None),
-					status=licenses[idx-1].get("license_status", None),
-					is_archived=licenses[idx-1].get("is_archived", False)
-					)
-				)
-			else:
-				item_records.append(
-					FacilityLicenseDetail(
-					facility_id=i_record.get("hie_facility_id"),
-					facility_name=i_record.get("fa	cility_name"),
-					facility_licenses=licenses
-					)
-				)
+					if minimize:
+						item_records.append(
+							FacilityLicense(
+								facility_name=i_record.get("facility_name"),
+								category=facility_license_records[i-1].get("category", None),
+								owner=facility_license_records[i-1].get("owner", None),
+								facility_type=facility_license_records[i-1].get("facility_type", None),
+								payment_status=licenses[idx-1].get("payment_status", None),
+								status=licenses[idx-1].get("license_status", None),
+								is_archived=licenses[idx-1].get("is_archived", False)
+							)
+						)
+					else:
+						item_records.append(
+							FacilityLicenseDetail(
+							facility_id=i_record.get("hie_facility_id"),
+							facility_name=i_record.get("fa	cility_name"),
+							facility_licenses=licenses
+							)
+						)
 
 		if record_type == RecordLicenseType.PROFESSIONAL.value:
 			i_record = frappe.get_doc("Professional Record", item)
