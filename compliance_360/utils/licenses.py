@@ -46,10 +46,16 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 	item_records = []
 	record_type = parse_param(record_type)
 	license_filters = {}
-	all_affiliations = []
+	professional_filters = {}
 
 	if "license_reference" in filters:
 		license_filters["license_reference"] = filters.get("license_reference", None)
+
+	if "registration_number" in filters:
+		professional_filters["registration_number"] = filters.get("registration_number", None)
+
+	if "license_status" in filters:
+		professional_filters["license_status"] = filters.get("license_status", None)
 
 
 	for idx, item in enumerate(items):
@@ -118,9 +124,6 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 		if record_type == RecordLicenseType.PROFESSIONAL.value:
 			i_record = frappe.get_doc("Professional Record", item)
 			i_licenses = i_record.get("licenses", [])
-			affiliations = get_professional_affiliations(i_record.get("name"))
-			for affiliation in affiliations:
-				all_affiliations.append(affiliation)
 
 			if i_licenses:
 				for i, license in enumerate(i_licenses):
@@ -176,13 +179,42 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 						)
 
 					if minimize:
-
+						# if "registration_number" in professional_filters:
+						# 	if i_record.get("registration_number", None).lower() == professional_filters.get("registration_number", None):
+						# 		item_records.append(
+						# 			HealthProfessional(
+						# 				full_name=i_record.get("full_name", None),
+						# 				license_number=i_record.get("license_number", None),
+						# 				identification_number=i_record.get("identification_number", None),
+						# 				registration_number=i_record.get("registration_number", None),
+						# 				affiliations=get_professional_affiliations(i_record.get("name")),
+						# 				license_type=licenses[i-1].get("license_type", None),
+						# 				status=licenses[i-1].get("license_status", None),
+						# 				is_archived=bool(licenses[i-1].get("is_archived", False))
+						# 			)
+						# 		)
+						# elif "license_status" in professional_filters:
+						# 	if i_record.get("license_status", None).lower() == professional_filters.get("license_status", None):
+						# 		item_records.append(
+						# 			HealthProfessional(
+						# 				full_name=i_record.get("full_name", None),
+						# 				license_number=i_record.get("license_number", None),
+						# 				identification_number=i_record.get("identification_number", None),
+						# 				registration_number=i_record.get("registration_number", None),
+						# 				affiliations=get_professional_affiliations(i_record.get("name")),
+						# 				license_type=licenses[i-1].get("license_type", None),
+						# 				status=licenses[i-1].get("license_status", None),
+						# 				is_archived=bool(licenses[i-1].get("is_archived", False))
+						# 			)
+						# 		)
+						# else:
 						item_records.append(
 							HealthProfessional(
 								full_name=i_record.get("full_name", None),
 								license_number=i_record.get("license_number", None),
 								identification_number=i_record.get("identification_number", None),
-								affiliations=all_affiliations,
+								registration_number=i_record.get("registration_number", None),
+								affiliations=get_professional_affiliations(i_record.get("name")),
 								license_type=licenses[i-1].get("license_type", None),
 								status=licenses[i-1].get("license_status", None),
 								is_archived=bool(licenses[i-1].get("is_archived", False))
@@ -208,7 +240,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 								institute_of_graduation=i_record.get("institute_of_graduation", None),
 								category_of_practice= licenses[i-1].get("category_of_practice", None),
 								place_of_practice=i_record.get("place_of_practice", None),
-								affiliations=all_affiliations,
+								affiliations=get_professional_affiliations(i_record.get("name")),
 								licenses=licenses
 							)
 						)
@@ -277,7 +309,7 @@ def get_data(**kwargs: dict) -> List[ItemRecord]:
 				limit_page_length=page_size,
 			)
 
-		elif filters and "license_no" in  filters:
+		elif filters and "license_number" in  filters:
 			facility_ids = frappe.get_list(
 				"License Records",
 				fields=["facility_record_id"],
@@ -345,7 +377,7 @@ def get_data(**kwargs: dict) -> List[ItemRecord]:
 				limit_start=start,
 				limit_page_length=page_size,
 			)
-		elif filters and "license_no" in  filters:
+		elif filters and "license_number" in  filters:
 			professional_ids = frappe.get_list(
 				"License Records",
 				fields=["professional_record_id"],
