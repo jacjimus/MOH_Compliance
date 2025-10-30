@@ -2,8 +2,9 @@ import frappe
 from typing import List, Union, Tuple, TypedDict, Dict, Optional, Any
 from enum import Enum
 from compliance_360.schemas.facility_license import FacilityLicenseDetail, FacilityLicense
+from compliance_360.schemas.health_facility import HealthFacility, HealthFacilityDetail
 from compliance_360.schemas.health_professional import HealthProfessionalDetail, HealthProfessional, ProfessionalAffiliation
-from compliance_360.schemas.license_record import LicenseRecord, ProfessionalRecord
+from compliance_360.schemas.license_record import LicenseRecord, ProfessionalRecord, HealthFacilityRecord
 from compliance_360.utils.common import parse_param
 
 
@@ -39,17 +40,23 @@ class FacilityLicenseRecord(TypedDict):
 	facility_owner: Optional[str]
 	facility_type: Optional[str]
 
-def get_license_helper(licenses: List[LicenseRecord], professional_registration_number: str) -> LicenseRecord:
+def get_license_helper(licenses: List[LicenseRecord], registration_number: str, license_record_type: RecordLicenseType) -> LicenseRecord:
 	if not licenses:
 		return None
 
-	for license in licenses:
-		if license.get("professional_record_id") == professional_registration_number:
-			return LicenseRecord(**license)
+	if license_record_type == RecordLicenseType.FACILITY.value:
+		for license in licenses:
+			if license.get("facility_record_id") == registration_number:
+				return LicenseRecord(**license)
+
+	elif license_record_type == RecordLicenseType.PROFESSIONAL.value:
+		for license in licenses:
+			if license.get("professional_record_id") == registration_number:
+				return LicenseRecord(**license)
 
 	return None
 
-def get_licenses_helper(license_filters: Dict[str, Any], i_licenses: List[Any], i_record: ProfessionalRecord) -> List[LicenseRecord]:
+def get_licenses_helper(license_filters: Dict[str, Any], i_licenses: List[Any], i_record: Union[ProfessionalRecord, HealthFacilityRecord], license_record_type: RecordLicenseType) -> List[LicenseRecord]:
 	licenses = []
 
 	if i_licenses and len(i_licenses) > 0:
@@ -64,18 +71,32 @@ def get_licenses_helper(license_filters: Dict[str, Any], i_licenses: List[Any], 
 			date_of_issuance = license_doc.get("license_start_date", None)
 			expiry_date = license_doc.get("license_end_date", None)
 			professional_record_id=license_doc.get("professional_record_id", None)
+			facility_record_id=license_doc.get("facility_record_id", None)
 			pay_status = license_doc.get("payment_status", None)
 			category_of_practice = license_doc.get("category_of_practice", None)
 			license_fee_paid = license_doc.get("license_fee", None)
 			comments = license_doc.get("comments", None)
 			professional_registration_number = i_record.get("registration_number", None)
-			# facility_affiliations = license_doc.get("facility_affiliations", [])
-			# created = license_doc.get("creation")
-			# modified = license_doc.get("modified")
 
-
-			if "license_reference" in license_filters:
-				if license_ref.lower() == license_filters.get("license_reference", None):
+			if license_record_type == RecordLicenseType.PROFESSIONAL.value:
+				if "license_reference" in license_filters:
+					if license_ref.lower() == license_filters.get("license_reference", None):
+						licenses.append(
+							LicenseRecord(
+								license_number=license_ref,
+								license_status=license_status,
+								date_of_issuance=date_of_issuance,
+								expiry_date=expiry_date,
+								license_type=license_type,
+								payment_status=pay_status,
+								is_archived=is_archived,
+								category_of_practice=category_of_practice,
+								license_fee_paid=license_fee_paid,
+								professional_record_id=professional_record_id,
+								comments=comments,
+							)
+						)
+				else:
 					licenses.append(
 						LicenseRecord(
 							license_number=license_ref,
@@ -91,23 +112,22 @@ def get_licenses_helper(license_filters: Dict[str, Any], i_licenses: List[Any], 
 							comments=comments,
 						)
 					)
-
-			else:
+			elif license_record_type == RecordLicenseType.FACILITY.value:
 				licenses.append(
-					LicenseRecord(
-						license_number=license_ref,
-						license_status=license_status,
-						date_of_issuance=date_of_issuance,
-						expiry_date=expiry_date,
-						license_type=license_type,
-						payment_status=pay_status,
-						is_archived=is_archived,
-						category_of_practice=category_of_practice,
-						license_fee_paid=license_fee_paid,
-						professional_record_id=professional_record_id,
-						comments=comments,
-					)
-				)
+							LicenseRecord(
+								license_number = license_ref,
+								license_status = license_status,
+								payment_status = pay_status,
+								license_type = license_type,
+								facility_record_id = facility_record_id,
+								category_of_practice = category_of_practice,
+								is_archived = is_archived,
+								comment = comments
+							)
+						)
+
+
+
 	return licenses
 
 
@@ -123,6 +143,8 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 	record_type = parse_param(record_type)
 	license_filters = {}
 	professional_filters = {}
+	facility_filters = {}
+
 
 	if "license_reference" in filters:
 		license_filters["license_reference"] = filters.get("license_reference", None)
@@ -135,82 +157,60 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 
 
 	for idx, item in enumerate(items):
-		facility_license_records = []
-		item_license_details = {}
-
 		if record_type == RecordLicenseType.FACILITY.value:
 			i_record = frappe.get_doc("Facility Record", item)
 			i_licenses = i_record.get("facility_licenses", [])
-			if i_licenses:
-				for i, lic in enumerate(i_licenses):
-					# Extract from License Records
-					lic_ref = lic.get("license_reference")
-					# license_filters["name"] = lic_ref
 
-					lic_doc = frappe.get_doc("License Records", lic_ref)
-					comments = lic_doc.get("comments", None)
-					lic_status = lic_doc.get("license_status", None)
-					category = lic_doc.get("category_of_practice", None)
-					lic_type = lic_doc.get("license_type", None)
-					pay_status = lic_doc.get("payment_status", None)
-					facility_record_id = lic_doc.get("facility_record_id", None)
-					is_archived = bool(lic_doc.get("is_archived", None))
-					# created = lic_doc.get("creation")
-					# modified = lic_doc.get("modified")
-
-					facility = frappe.get_doc("Facility Record", facility_record_id)
-
-
-					# return (facility, 0)
-
-					facility_license_records.append(
-						FacilityLicenseRecord(
-							facility_category = facility.get("facility_category", None),
-							facility_owner = facility.get("facility_owner", None),
-							facility_type = facility.get("facility_type", None)
-						)
+			licenses = get_licenses_helper(license_filters, i_licenses, i_record, RecordLicenseType.FACILITY.value)
+			license = get_license_helper(licenses, i_record.get("name", None), RecordLicenseType.FACILITY.value)
+			# return (dict(debug=i_record), 0)
+			if minimize:
+				item_records.append(
+					HealthFacility(
+						facility_id=i_record.get("hie_facility_id", None),
+						facility_name=i_record.get("facility_name", None),
+						facility_category=i_record.get("facility_category", None),
+						owner=i_record.get("owner", None),
+						facility_type=i_record.get("facility_type", None),
+						payment_status=license.get("payment_status") if license and "payment_status" in license else None,
+						license_status=license.get("license_status") if license and "license_status" in license else None,
+						is_archived=bool(license.get("is_archived")) if license and "is_archived" in license else False,
 					)
-
-					licenses.append(
-						LicenseRecord(
-							license_id = lic_ref,
-							license_status = lic_status,
-							payment_status = pay_status,
-							license_type = lic_type,
-							category_of_practice = category,
-							is_archived = is_archived,
-							comment = comments
-						)
+				)
+			else:
+				item_records.append(
+					HealthFacilityDetail(
+						facility_id=i_record.get("hie_facility_id", None),
+						facility_name=i_record.get("facility_name", None),
+						facility_category=i_record.get("facility_category", None),
+						owner=i_record.get("owner", None),
+						facility_type=i_record.get("facility_type", None),
+						payment_status=license.get("payment_status") if license and "payment_status" in license else None,
+						license_status=license.get("license_status") if license and "license_status" in license else None,
+						is_archived=bool(license.get("is_archived")) if license and "is_archived" in license else False,
+						department=i_record.get("department", None),
+						keph_level=i_record.get("keph_level", None),
+						facility_code=i_record.get("facility_code", None),
+						registration_fee=i_record.get("registration_fee", None),
+						expiration_date=i_record.get("expiration_date", None),
+						regulatory_body=i_record.get("regulatory_body", None),
+						facility_licenses=i_record.get("facility_licenses", []),
+						county=i_record.get("county", None),
+						sub_county=i_record.get("sub_county", None),
+						ward=i_record.get("ward", None),
+						constituency=i_record.get("constituency", None),
+						telephone_number=i_record.get("telephone_number", None),
+						official_email=i_record.get("official_email", None),
+						physical_address=i_record.get("physical_address", None),
 					)
-
-
-					if minimize:
-						item_records.append(
-							FacilityLicense(
-								facility_name=i_record.get("facility_name"),
-								category=facility_license_records[i-1].get("category", None),
-								owner=facility_license_records[i-1].get("owner", None),
-								facility_type=facility_license_records[i-1].get("facility_type", None),
-								payment_status=licenses[idx-1].get("payment_status", None),
-								status=licenses[idx-1].get("license_status", None),
-								is_archived=licenses[idx-1].get("is_archived", False)
-							)
-						)
-					else:
-						item_records.append(
-							FacilityLicenseDetail(
-							facility_id=i_record.get("hie_facility_id"),
-							facility_name=i_record.get("fa	cility_name"),
-							facility_licenses=licenses
-							)
-						)
+				)
 
 		if record_type == RecordLicenseType.PROFESSIONAL.value:
 			i_record = frappe.get_doc("Professional Record", item)
 			i_licenses = i_record.get("licenses", [])
 
-			licenses = get_licenses_helper(license_filters, i_licenses, i_record)
-			license = get_license_helper(licenses, i_record.get("name", None))
+			licenses = get_licenses_helper(license_filters, i_licenses, i_record, RecordLicenseType.PROFESSIONAL.value)
+			license = get_license_helper(licenses, i_record.get("name", None), RecordLicenseType.PROFESSIONAL.value)
 
 			if minimize:
 				item_records.append(
@@ -220,9 +220,9 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 						identification_number=i_record.get("identification_number", None),
 						registration_number=i_record.get("registration_number", None),
 						affiliations=get_professional_affiliations(i_record.get("name")),
-						license_type=license.get("license_type") if license else None,
-						status=license.get("license_status") if license else None,
-						is_archived=license.get("is_archived") if license else None
+						license_type=license.get("license_type") if license and "license_type" in license else None,
+						status=license.get("license_status") if license and "license_status" in license else None,
+						is_archived=bool(license.get("is_archived")) if license and "is_archived" in license else False
 					)
 				)
 
@@ -336,7 +336,8 @@ def get_data(**kwargs: dict) -> List[ItemRecord]:
 				limit_start=start,
 				limit_page_length=page_size,
 			)
-	else:
+
+	if record_type == RecordLicenseType.PROFESSIONAL.value:
 		# Filter Professional Record by license status
 		if filters and "license_status" in filters:
 			professional_ids = frappe.get_list(
