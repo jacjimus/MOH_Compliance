@@ -65,13 +65,13 @@ def save_affiliations(**kwargs):
 					frappe.local.response["error"] = f"Invalid value for field '{k}'"
 					raise ValueError(f"Invalid value for field '{k}'")
 				setattr(doc, k, v)
-			doc.save(ignore_permissions=True)
+			doc.save()
 			return {"doctype": doctype, "name": doc.name, "action": "updated"}
 		else:
 			payload_copy = payload.copy()
 			payload_copy["doctype"] = doctype
 			doc = frappe.get_doc(payload_copy)
-			doc.insert(ignore_permissions=True)
+			doc.insert()
 			return {"doctype": doctype, "name": doc.name, "action": "created"}
 
 	def upsert_affiliation(payload, health_worker_name, health_facility_name):
