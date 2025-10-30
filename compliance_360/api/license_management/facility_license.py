@@ -16,7 +16,7 @@ from compliance_360.utils.licenses import RecordLicenseType
 
 
 @frappe.whitelist()
-def fetch_health_facility_licenses(**kwargs):
+def get_health_facilities(**kwargs):
 	"""
 	Fetch health facility licenses
 	"""

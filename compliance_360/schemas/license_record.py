@@ -13,6 +13,7 @@ class LicenseRecord(TypedDict):
 	license_type: Optional[str]
 	category_of_practice: Optional[str]
 	professional_record_id: Optional[str]
+	facility_record_id: Optional[str]
 	is_archived: bool
 	comments: Optional[str]
 
