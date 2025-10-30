@@ -194,7 +194,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 						registration_fee=i_record.get("registration_fee", None),
 						expiration_date=i_record.get("expiration_date", None),
 						regulatory_body=i_record.get("regulatory_body", None),
-						facility_licenses=i_record.get("facility_licenses", []),
+						facility_licenses=licenses,
 						county=i_record.get("county", None),
 						sub_county=i_record.get("sub_county", None),
 						ward=i_record.get("ward", None),
