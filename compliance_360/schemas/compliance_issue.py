@@ -9,6 +9,12 @@ class TrailLog(BaseModel):
 	modified_by: Optional[str] = Field(default = None)
 	modified_on: Optional[Union[str, datetime]] = Field(default = None)
 
+	@field_validator("created_on", "modified_on", mode="before")
+	def convert_datetime(cls, v):
+		if isinstance(v, (datetime, date)):
+			return v.isoformat()
+		return str(v) if v is not None else None
+
 class ComplianceIssueMax(BaseModel):
 	id: str
 	reported_date: Optional[str] = Field(default = None)
