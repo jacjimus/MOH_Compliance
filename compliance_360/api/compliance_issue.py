@@ -112,7 +112,7 @@ def fetch_issues(**kwargs):
 				status_code=200,
 				pagination=pagination_data,
 			)
-
+		# return response_payload
 		encrypted_payload = PIIEncryptionDecryption(payload=response_payload, agent=agent).encrypt_payload()
 		return api_response_formatter(
 			success=True,
@@ -131,7 +131,6 @@ def fetch_issues(**kwargs):
 		frappe.log_error("Unexpected errors", str(e))
 		frappe.local.response["http_status_code"] = 500
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
-		frappe.local.response["error"] = str(e)
 		return
 
 @frappe.whitelist()
@@ -300,6 +299,11 @@ def update_issue(**kwargs):
 		current_channel = compliance_issue.get("reporting_channel")
 		current_penalty_fee = compliance_issue.get("penalty_fee")
 
+		if current_issue_status == "Resolved":
+			frappe.local.response["http_status_code"] = 403
+			frappe.local.response["error"] = "This compliance issue has already been resolved and cannot be updated."
+			return
+
 		if not channel:
 			channel = current_channel
 
@@ -310,8 +314,13 @@ def update_issue(**kwargs):
 			non_compliance_type = current_non_compliance_type
 
 		final_actions = ["Issue Warning", "Issue Penalty", "Resolve", "Suspend License"]
+		# if current_issue_status == "Pending Review" and issue_action.title() in final_actions:
+		# 	issue_status = "Resolved" or current_issue_status
+
 		if current_issue_status == "Pending Review" and issue_action.title() in final_actions:
-			issue_status = "Resolved" or current_issue_status
+			issue_status = "Resolved"
+		elif not issue_status:
+			issue_status = current_issue_status
 
 		compliance_issue.issue_status = issue_status
 		compliance_issue.issue_description = issue_description

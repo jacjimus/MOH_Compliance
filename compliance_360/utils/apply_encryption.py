@@ -18,11 +18,13 @@ class PIIEncryptionDecryption:
         except frappe.ValidationError:
             frappe.log_error("Failed to decrypt", "Affected agent: {} Obtained key: {}".format(self.agent, self.public_key))
             res = FailedResponse(error = "Unexpected error occurred. Please try again!")
-            return api_response(data = res.error, status = 417, success = False)
+            # return api_response(data = res.error, status = 417, success = False)
+            raise frappe.ValidationError("Encryption failed.")
         except Exception as e:
             frappe.log_error("Failed to encrypt", "Affected agent: {} Error: {}".format(self.agent, str(e)))
             res = FailedResponse(error = "Unexpected error occurred. Please try again!")
-            return api_response(data = res.error, status = 500, success = False)
+            # return api_response(data = res.error, status = 500, success = False)
+            raise frappe.ValidationError("Unexpected error occurred. Please try again!")
     
     def decrypt_payload(self):
         try:
