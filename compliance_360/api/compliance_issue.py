@@ -149,7 +149,8 @@ def create_issue(**kwargs):
 	resolution_note = (parse_param(data.get("resolution_note")) or "").capitalize()
 	non_compliance_type = (parse_param(data.get("non_compliance_type")) or "").title()
 	issue_type = data.get("issue_type", "Non Compliance")
-	debug_mode = int(data.get("debug_mode")) or 0
+	# debug_mode = int(data.get("debug_mode")) or 0
+	debug_mode = int(data.get("debug_mode", 0))
 
 	# Validate required fields
 	required_fields = ["facility_id", "issue_description"]
