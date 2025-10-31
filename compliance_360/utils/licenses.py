@@ -191,6 +191,8 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 						department=i_record.get("department", None),
 						keph_level=i_record.get("keph_level", None),
 						facility_code=i_record.get("facility_code", None),
+				  		numbers_of_beds=i_record.get("numbers_of_beds", None),
+						industry=i_record.get("industry", None),
 						registration_fee=i_record.get("registration_fee", None),
 						expiration_date=i_record.get("expiration_date", None),
 						regulatory_body=i_record.get("regulatory_body", None),
@@ -202,6 +204,10 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 						telephone_number=i_record.get("telephone_number", None),
 						official_email=i_record.get("official_email", None),
 						physical_address=i_record.get("physical_address", None),
+						open_late_night=bool(i_record.get("open_late_night", 0)),
+						open_whole_day=bool(i_record.get("open_whole_day", 0)),
+						open_weekends=bool(i_record.get("open_weekends", 0)),
+						open_public_holiday=bool(i_record.get("open_public_holiday", 0))
 					)
 				)
 

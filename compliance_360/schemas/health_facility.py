@@ -25,3 +25,9 @@ class HealthFacilityDetail(HealthFacility):
    telephone_number: Optional[str]
    official_email: Optional[str]
    physical_address: Optional[str]
+   open_late_night: bool
+   open_whole_day: bool
+   open_weekends: bool
+   open_public_holiday: bool
+   numbers_of_beds: Optional[str]
+   industry: Optional[str]
