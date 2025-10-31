@@ -143,13 +143,14 @@ def get_health_facility_licenses(**kwargs):
 	facilities, total_count = get_data_response(items=items, record_type=RecordLicenseType.FACILITY.value, minimize=minimize)
 	response = []
 
-
 	for facility in facilities:
 		licenses = facility.get("facility_licenses", [])
 		if licenses and isinstance(licenses, List) and len(licenses) > 0:
 			for license in licenses:
 				response.append(FacilityLicense(
 					facility_name=facility.get("facility_name", None),
+					facility_id=facility.get("facility_id", None),
+					license_number=license.get("license_number", None),
 					category=facility.get("facility_category", None),
 					owner=facility.get("owner", None),
 					facility_type=facility.get("facility_type", None),
