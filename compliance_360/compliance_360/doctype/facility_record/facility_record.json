@@ -20,9 +20,17 @@
   "registration_fee",
   "annual_license_fee",
   "expiry_date",
+  "number_of_beds",
+  "industry",
   "section_break_5czx",
   "facility_owner",
   "regulatory_body",
+  "opening_status_section",
+  "open_late_night",
+  "open_whole_day",
+  "column_break_uiqd",
+  "open_weekends",
+  "open_public_holiday",
   "section_break_tyty",
   "facility_licenses",
   "contacts_and_address_tab",
@@ -190,6 +198,49 @@
    "fieldname": "facility_category",
    "fieldtype": "Select",
    "label": "Facility Category"
+  },
+  {
+   "fieldname": "opening_status_section",
+   "fieldtype": "Section Break",
+   "label": "Opening Status"
+  },
+  {
+   "default": "0",
+   "fieldname": "open_late_night",
+   "fieldtype": "Check",
+   "label": "Open Late Night"
+  },
+  {
+   "default": "0",
+   "fieldname": "open_whole_day",
+   "fieldtype": "Check",
+   "label": "Open Whole Day"
+  },
+  {
+   "fieldname": "column_break_uiqd",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "open_weekends",
+   "fieldtype": "Check",
+   "label": "Open Weekends"
+  },
+  {
+   "default": "0",
+   "fieldname": "open_public_holiday",
+   "fieldtype": "Check",
+   "label": "Open Public Holiday"
+  },
+  {
+   "fieldname": "number_of_beds",
+   "fieldtype": "Data",
+   "label": "Number of beds"
+  },
+  {
+   "fieldname": "industry",
+   "fieldtype": "Data",
+   "label": "Industry"
   }
  ],
  "grid_page_length": 50,
@@ -200,7 +251,7 @@
    "link_fieldname": "facility_record_id"
   }
  ],
- "modified": "2025-10-29 22:48:55.657691",
+ "modified": "2025-10-31 11:14:13.641062",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Facility Record",
