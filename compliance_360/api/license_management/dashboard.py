@@ -1,111 +1,107 @@
 import frappe
-from compliance_360.utils.common import parse_param
-from compliance_360.utils.licenses import get_data_response as get_professional_data
-from compliance_360.utils.licenses import get_data_response as get_facility_data
-from compliance_360.utils.licenses import get_data
+from compliance_360.schemas.metrics import (
+    CardMetrics,
+    LicenseMetrics,
+    DashboardLicenseMetrics
+)
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
+from compliance_360.utils.metrics import compute_license_metrics
+from compliance_360.utils.common import parse_param
 from compliance_360.utils.licenses import RecordLicenseType
+
 
 @frappe.whitelist()
 def fetch_metrics(**kwargs):
-	payload = frappe._dict(kwargs)
+    """
+    Get dashboard metrics for health professionals and/or facility licenses.
 
-	"""Fetches and returns dashboard data for the Compliance 360 application."""
-	agent = frappe.request.headers.get("X-HIE-AGENT")
-	debug_mode = parse_param(payload.get("debug_mode"), 0)
-	license_type = parse_param(payload.get("license_type"))
-	name = parse_param(payload.get("name"), "")
-	license_status = parse_param(payload.get("license_status"), "")
-	page = parse_param(payload.get("page"), 1)
-	page_size = parse_param(payload.get("page_size"), 5)
-	start = (page - 1) * page_size
-	end = start + page_size
+    Parameters:
+        license_type: "professional", "facility", or "all" (default: "all")
+                     - "professional": Only health professionals metrics
+                     - "facility": Only health facilities metrics
+                     - "all": Both health professionals and facilities metrics
+        period: "weekly" (7 days) or "monthly" (30 days, default)
+        debug_mode: 0/1 for encryption toggle
 
+    Returns:
+        DashboardLicenseMetrics with requested metrics
+        - If license_type="professional": Only health_professionals field
+        - If license_type="facility": Only health_facilities field
+        - If license_type="all": Both fields
+    """
 
-	valid_license_types = [license_type.value for license_type in RecordLicenseType]
+    kwargs.pop("cmd", None)
 
-	if license_type and license_type not in valid_license_types:
-		frappe.local.response["http_status_code"] = 400
-		frappe.local.response["error"] = f"license_type should be either '{RecordLicenseType.FACILITY.value}' or '{RecordLicenseType.PROFESSIONAL.value}'."
-		return
+    license_type = parse_param(kwargs.get("license_type", "all"), preserve_case=False)
+    period = kwargs.get("period", "monthly")
+    debug_mode = int(kwargs.get("debug_mode", 0))
+    agent = frappe.request.headers.get("X-HIE-AGENT")
 
-	if not agent:
-		frappe.local.response["http_status_code"] = 401
-		frappe.local.response["error"] = "Failed to authorize the request."
-		return
+    # Validate license_type parameter
+    if license_type not in [RecordLicenseType.PROFESSIONAL.value, RecordLicenseType.FACILITY.value, "all"]:
+        frappe.local.response["http_status_code"] = 400
+        frappe.local.response["error"] = "Invalid license_type. Must be 'professional', 'facility', or 'all'."
+        return
 
-	card_metrics = {}
-	data_response = {}
+    # Determine period in days
+    if period and period.lower() == "weekly":
+        period_days = 7
+    else:
+        period_days = 30
 
-	# return license_type, (license_type == RecordLicenseType.PROFESSIONAL.value), RecordLicenseType.PROFESSIONAL.value
+    try:
+        response_data = {}
 
-	if license_type == RecordLicenseType.PROFESSIONAL.value:
+        # Get professional metrics if requested
+        if license_type in [RecordLicenseType.PROFESSIONAL.value, "all"]:
+            professional_metrics_dict = compute_license_metrics("professional", period_days)
+            professional_metrics = LicenseMetrics(
+                total_licenses=CardMetrics(**professional_metrics_dict["total_licenses"]),
+                approved_licenses=CardMetrics(**professional_metrics_dict["approved_licenses"]),
+                denied_licenses=CardMetrics(**professional_metrics_dict["denied_licenses"]),
+                expired_licenses=CardMetrics(**professional_metrics_dict["expired_licenses"])
+            )
+            response_data["health_professionals"] = professional_metrics.model_dump()
 
-		all_professional_licenses_count = get_professional_data(items=get_data(filters={}, record_type=RecordLicenseType.PROFESSIONAL), record_type=RecordLicenseType.PROFESSIONAL.value)[1]
-		expired_professional_licenses_count = get_professional_data(items=get_data(filters=dict(license_status="Expired"), record_type=RecordLicenseType.PROFESSIONAL.value), record_type=RecordLicenseType.PROFESSIONAL.value)[1]
-		approved_professional_licenses_count = get_professional_data(items=get_data(filters=dict(license_status="Approved"), record_type=RecordLicenseType.PROFESSIONAL.value), record_type=RecordLicenseType.PROFESSIONAL.value)[1]
-		denied_professional_licenses_count = get_professional_data(items=get_data(filters=dict(license_status="Denied"), record_type=RecordLicenseType.PROFESSIONAL.value), record_type=RecordLicenseType.PROFESSIONAL.value)[1]
+        # Get facility metrics if requested
+        if license_type in ["facility", "all"]:
+            facility_metrics_dict = compute_license_metrics("facility", period_days)
+            facility_metrics = LicenseMetrics(
+                total_licenses=CardMetrics(**facility_metrics_dict["total_licenses"]),
+                approved_licenses=CardMetrics(**facility_metrics_dict["approved_licenses"]),
+                denied_licenses=CardMetrics(**facility_metrics_dict["denied_licenses"]),
+                expired_licenses=CardMetrics(**facility_metrics_dict["expired_licenses"])
+            )
+            response_data["health_facilities"] = facility_metrics.model_dump()
 
-		card_metrics = dict(
-			total_professional_licenses_count=all_professional_licenses_count,
-			expired_professional_licenses_count=expired_professional_licenses_count,
-			denied_professional_licenses_count=denied_professional_licenses_count,
-			approved_professional_licenses_count=approved_professional_licenses_count
-		)
-		data_response = {
-			**card_metrics,
-			# "all_professional_licenses": all_professional_licenses,
-			# "expired_professional_licenses": expired_professional_licenses,
-			# "denied_professional_licenses": denied_professional_licenses,
-			# "approved_professional_licenses": approved_professional_licenses
-		}
-	else:
-		all_facility_licenses_count = get_facility_data(items=get_data(filters={}, record_type=RecordLicenseType.FACILITY.value), record_type=RecordLicenseType.FACILITY.value)[1]
-		expired_facility_licenses_count = get_facility_data(items=get_data(filters=dict(license_status="Expired"), record_type=RecordLicenseType.FACILITY.value), record_type=RecordLicenseType.FACILITY.value)[1]
-		denied_facility_licenses_count = get_facility_data(items=get_data(filters=dict(license_status="Denied"), record_type=RecordLicenseType.FACILITY.value), record_type=RecordLicenseType.FACILITY.value)[1]
-		approved_facility_licenses_count = get_facility_data(items=get_data(filters=dict(license_status="Approved"), record_type=RecordLicenseType.FACILITY.value), record_type=RecordLicenseType.FACILITY.value)[1]
+        # Return response with optional encryption
+        if debug_mode:
+            return api_response_formatter(
+                success=True,
+                data=response_data,
+                status_code=200
+            )
 
-		card_metrics = dict(
-			total_facility_licenses_count=all_facility_licenses_count,
-			expired_facility_licenses_count=expired_facility_licenses_count,
-			denied_facility_licenses_count=denied_facility_licenses_count,
-			approved_facility_licenses_count=approved_facility_licenses_count
-		)
+        # Require agent header for encryption
+        if not agent:
+            frappe.local.response["http_status_code"] = 401
+            frappe.local.response["error"] = "Failed to authorize the request."
+            return
 
-		data_response = {
-			**card_metrics,
-			# "all_facility_licenses": all_facility_licenses,
-		 	# "expired_facility_licenses": expired_facility_licenses,
-			# "denied_facility_licenses": denied_facility_licenses,
-			# "approved_facility_licenses": approved_facility_licenses,
-		}
+        encrypted_response = PIIEncryptionDecryption(
+            payload=response_data,
+            agent=agent
+        ).encrypt_payload()
 
+        return api_response_formatter(
+            success=True,
+            data=encrypted_response,
+            status_code=200
+        )
 
-	if debug_mode:
-		return api_response_formatter(
-			success=True,
-			data=data_response,
-			status_code=200,
-			pagination=dict(
-				current_page=page,
-				page_size=page_size,
-				start=start,
-				#end=min(end, len(professional_licenses)),
-				#count=len(professional_licenses),
-				),
-			)
-
-	response = PIIEncryptionDecryption(payload=data_response, agent=agent).encrypt_payload()
-	return api_response_formatter(
-		success=True,
-		data=response,
-		status_code=200,
-		pagination=dict(
-			current_page=page,
-			page_size=page_size,
-			start=start,
-			#end=min(end, len(professional_licenses)),
-			#count=len(professional_licenses),
-			),
-		)
+    except Exception as e:
+        frappe.log_error("Dashboard license metrics error", str(e))
+        frappe.local.response["http_status_code"] = 500
+        frappe.local.response["error"] = "Unexpected error occurred. Please try again."
+        return

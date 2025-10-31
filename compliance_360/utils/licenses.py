@@ -252,7 +252,8 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 						category_of_practice=license.get("category_of_practice") if license else None,
 						place_of_practice=license.get("place_of_practice") if license else None,
 						affiliations=get_professional_affiliations(i_record.get("name")),
-						licenses=licenses
+						licenses=licenses,
+						active=bool(i_record.get("active", None))
 					)
 				)
 

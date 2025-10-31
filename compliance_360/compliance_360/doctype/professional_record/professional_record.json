@@ -11,6 +11,7 @@
   "identification_type",
   "identification_number",
   "passport_number",
+  "active",
   "column_break_dhhl",
   "first_name",
   "middle_name",
@@ -216,12 +217,18 @@
    "fieldname": "degree",
    "fieldtype": "Data",
    "label": "Degree"
+  },
+  {
+   "default": "0",
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "label": "Active"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-30 01:05:25.344415",
+ "modified": "2025-10-31 13:26:20.185466",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Professional Record",
