@@ -5,6 +5,8 @@ from typing import List, TypedDict, Optional
 
 class FacilityLicense(TypedDict):
 	facility_name: Optional[str]
+	facility_id: Optional[str]
+	license_number: Optional[str]
 	category: Optional[str]
 	owner: Optional[str]
 	facility_type: Optional[str]
