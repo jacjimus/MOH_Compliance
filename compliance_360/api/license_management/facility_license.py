@@ -16,7 +16,7 @@ from compliance_360.utils.licenses import RecordLicenseType
 
 
 @frappe.whitelist()
-def fetch_health_facility_licenses(**kwargs):
+def get_health_facilities(**kwargs):
 	"""
 	Fetch health facility licenses
 	"""
@@ -104,3 +104,71 @@ def fetch_health_facility_licenses(**kwargs):
 		frappe.local.response["http_status_code"] = 500
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
 		return
+
+
+
+@frappe.whitelist()
+def get_health_facility_licenses(**kwargs):
+
+	if isinstance(kwargs, str):
+		kwargs = frappe.parse_json(kwargs)
+
+	page = parse_param(kwargs.get("page"), 1)
+	page_size = parse_param(kwargs.get("page_size"), 5)
+	license_number = parse_param(kwargs.get("license_number"))
+	hie_facility_id = parse_param(kwargs.get("facility_id"))
+	license_status = parse_param(kwargs.get("license_status"), preserve_case=False)
+	is_archived = parse_param(kwargs.get("is_archived"), False)
+	payment_status = parse_param(kwargs.get("payment_status"), False)
+	facility_code = parse_param(kwargs.get("facility_code"))
+	minimize = 0
+	start = (page - 1) * page_size
+	end = start + page_size
+	filters = {}
+
+	if license_number:
+		filters["license_number"] = license_number
+	if hie_facility_id:
+		filters["hie_facility_id"] = hie_facility_id
+	if facility_code:
+		filters["facility_code"] = facility_code
+	if payment_status:
+		filters["payment_status"] = payment_status
+	if license_status:
+		filters["license_status"] = license_status
+	if is_archived:
+		filters["is_archived"] = is_archived
+
+	items = get_data(filters=filters, page_size=page_size, start=start, record_type=RecordLicenseType.FACILITY.value)
+	facilities, total_count = get_data_response(items=items, record_type=RecordLicenseType.FACILITY.value, minimize=minimize)
+	response = []
+
+	for facility in facilities:
+		licenses = facility.get("facility_licenses", [])
+		if licenses and isinstance(licenses, List) and len(licenses) > 0:
+			for license in licenses:
+				response.append(FacilityLicense(
+					facility_name=facility.get("facility_name", None),
+					facility_id=facility.get("facility_id", None),
+					license_number=license.get("license_number", None),
+					category=facility.get("facility_category", None),
+					owner=facility.get("owner", None),
+					facility_type=facility.get("facility_type", None),
+					payment_status=license.get("payment_status", None),
+					license_status=license.get("license_status", None),
+					is_archived=bool(license.get("is_archived", False))
+				))
+
+
+	return api_response_formatter(
+		success=True,
+		data=response,
+		status_code=200,
+		pagination=dict(
+			current_page=page,
+			page_size=page_size,
+			start=start,
+			end=min(end, total_count),
+			count=total_count,
+		),
+	)

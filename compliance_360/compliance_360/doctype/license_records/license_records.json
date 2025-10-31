@@ -13,11 +13,11 @@
   "license_grouping",
   "license_details_section",
   "licensing_body",
-  "license_start",
-  "license_end",
+  "license_start_date",
+  "license_end_date",
   "is_active",
   "is_archived",
-  "license_cost",
+  "license_fee",
   "column_break_cbhc",
   "comments",
   "tab_break_b1xw",
@@ -25,8 +25,6 @@
   "license_type",
   "column_break_ausm",
   "professional_record_id",
-  "section_break_dxwh",
-  "facility_affiliations",
   "tab_break_07yw",
   "facility_record_id"
  ],
@@ -93,25 +91,10 @@
    "options": "Company"
   },
   {
-   "fieldname": "license_start",
-   "fieldtype": "Date",
-   "label": "License Start"
-  },
-  {
-   "fieldname": "license_end",
-   "fieldtype": "Date",
-   "label": "License End"
-  },
-  {
    "default": "0",
    "fieldname": "is_active",
    "fieldtype": "Check",
    "label": "Is Active"
-  },
-  {
-   "fieldname": "license_cost",
-   "fieldtype": "Float",
-   "label": "License Cost"
   },
   {
    "fieldname": "professional_record_id",
@@ -146,20 +129,25 @@
    "label": "is Archived"
   },
   {
-   "fieldname": "section_break_dxwh",
-   "fieldtype": "Section Break"
+   "fieldname": "license_start_date",
+   "fieldtype": "Date",
+   "label": "License Start Date"
   },
   {
-   "fieldname": "facility_affiliations",
-   "fieldtype": "Table",
-   "label": "Facility Affiliations",
-   "options": "Professional Facility Affiliation"
+   "fieldname": "license_end_date",
+   "fieldtype": "Date",
+   "label": "License End Date"
+  },
+  {
+   "fieldname": "license_fee",
+   "fieldtype": "Float",
+   "label": "License Fee"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-27 01:40:49.347032",
+ "modified": "2025-10-29 22:57:49.670122",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "License Records",

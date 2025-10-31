@@ -4,15 +4,18 @@ from enum import Enum
 from datetime import datetime, date
 
 class LicenseRecord(TypedDict):
-	license_no: str
+	license_number: str
 	license_status: str
 	date_of_issuance: Optional[date]
+	expiry_date: Optional[date]
 	payment_status: Optional[str]
+	license_fee_paid: Optional[str]
 	license_type: Optional[str]
-	affiliations: Optional[List[Any]]
 	category_of_practice: Optional[str]
-	# is_archived: bool
-	# comment: Optional[str]
+	professional_record_id: Optional[str]
+	facility_record_id: Optional[str]
+	is_archived: bool
+	comments: Optional[str]
 
 class LicenseOwner(str, Enum):
 	FACILITY = "Health Facility"

@@ -1,7 +1,6 @@
 {
  "actions": [],
- "allow_rename": 1,
- "autoname": "format:PID-{##}-{#####} ",
+ "autoname": "field:registration_number",
  "creation": "2025-10-02 12:49:56.030897",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -23,10 +22,11 @@
   "specialty",
   "sub_specialty",
   "professional_cadre",
+  "institute_of_graduation",
   "column_break_cjgg",
   "type_of_practice",
   "discipline",
-  "level_of_education",
+  "degree",
   "place_of_practice",
   "professional_license_details_section",
   "licenses",
@@ -117,6 +117,7 @@
   {
    "fieldname": "registration_number",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Registration Number",
    "reqd": 1,
@@ -202,24 +203,29 @@
    "label": "County"
   },
   {
-   "fieldname": "level_of_education",
-   "fieldtype": "Data",
-   "label": "Level of Education"
-  },
-  {
    "fieldname": "place_of_practice",
    "fieldtype": "Data",
    "label": "Place of practice"
+  },
+  {
+   "fieldname": "institute_of_graduation",
+   "fieldtype": "Data",
+   "label": "Institute of graduation"
+  },
+  {
+   "fieldname": "degree",
+   "fieldtype": "Data",
+   "label": "Degree"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-28 18:10:51.420468",
+ "modified": "2025-10-30 01:05:25.344415",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Professional Record",
- "naming_rule": "Expression",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -238,5 +244,6 @@
  "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "registration_number"
 }

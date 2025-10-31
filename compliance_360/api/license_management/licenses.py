@@ -9,67 +9,6 @@ from compliance_360.api.license_management.professional_license import fetch_hea
 
 
 @frappe.whitelist()
-def fetch_licenses(**kwargs):
-	if kwargs and isinstance(kwargs, str):
-		kwargs = json.loads(kwargs)
-
-	license_type = parse_param(kwargs.get("type"), RecordLicenseType.FACILITY.value) # default to type is facility
-
-	if license_type == RecordLicenseType.FACILITY.value:
-		hie_facility_id = parse_param(kwargs.get("facility_id"))
-		facility_name = parse_param(kwargs.get("facility_name"))
-		license_id = parse_param(kwargs.get("id"))
-		license_status = parse_param(kwargs.get("status"))
-		minimize = parse_param(kwargs.get("minimize"), False)
-
-		debug_mode = parse_param(kwargs.get("debug_mode"), False)
-		page = parse_param(kwargs.get("page"), 1)
-		page_size = parse_param(kwargs.get("page_size"), 5)
-
-		return fetch_health_facility_licenses(
-			facility_id=hie_facility_id,
-			facility_name=facility_name,
-			id=license_id,
-			page=page,
-			page_size=page_size,
-			debug_mode=debug_mode,
-			license_id=license_id,
-			status=license_status,
-			minimize=minimize
-		)
-	elif license_type == RecordLicenseType.PROFESSIONAL.value:
-		license_no = parse_param(kwargs.get("license_no"))
-		identification_no = parse_param(kwargs.get("identification_no"))
-		identification_type = parse_param(kwargs.get("identification_type"))
-		first_name = parse_param(kwargs.get("first_name"))
-		middle_name = parse_param(kwargs.get("middle_name"))
-		last_name = parse_param(kwargs.get("last_name"))
-		license_status = parse_param(kwargs.get("status"))
-
-		minimize = parse_param(kwargs.get("minimize"), False)
-		debug_mode = parse_param(kwargs.get("debug_mode"), False)
-		page = parse_param(kwargs.get("page"), 1)
-		page_size = parse_param(kwargs.get("page_size"), 5)
-
-		return fetch_health_professional_licenses(
-			license_no=license_no,
-			identification_no=identification_no,
-			identification_type=identification_type,
-			first_name=first_name,
-			middle_name=middle_name,
-			last_name=last_name,
-			status=license_status,
-			minimize=minimize,
-			debug_mode=debug_mode,
-			page=page,
-			page_size=page_size
-		)
-	else:
-		frappe.local.response["http_status_code"] = 400
-		frappe.local.response["error"] = f"Invalid 'license_type' parameter. Allowed: '{RecordLicenseType.FACILITY.value}', '{RecordLicenseType.PROFESSIONAL.value}'"
-		return
-
-@frappe.whitelist()
 def create_license(**kwargs):
     payload = kwargs
 
