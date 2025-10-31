@@ -35,6 +35,7 @@ class HealthProfessionalDetail(HealthProfessional):
 	degree: Optional[str]
 	place_of_practice: Optional[str]
 	licenses: List[LicenseRecord]
+	active: bool
 	# date_of_birth: str
 
 	# @field_validator("date_of_birth", mode="before")
