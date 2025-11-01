@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, TypedDict
 
 class ConfigSettings(BaseModel):
     id: str
@@ -13,7 +13,11 @@ class ComplianceIssueStatus(BaseModel):
 class LicenseStatus(BaseModel):
     id:str
     status: Optional[str] = Field(default = None)
-    
+
 class CategoryOfPractise(BaseModel):
     id:str
     category: Optional[str] = Field(default = None)
+
+class LicenseAction(TypedDict):
+    id:str
+    action: Optional[str]

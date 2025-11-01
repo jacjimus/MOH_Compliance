@@ -16,10 +16,27 @@ class LicenseRecord(TypedDict):
 	facility_record_id: Optional[str]
 	is_archived: bool
 	comments: Optional[str]
+	license_actioned: Optional[str]
 
 class LicenseOwner(str, Enum):
 	FACILITY = "Health Facility"
 	PROFESSIONAL = "Health Professional"
+
+class LicenseActionEnum(Enum):
+	IN_REVIEW = "In Review"
+	APPROVE = "Approve"
+	DENIED = "Denied"
+	RENEWAL_REVIEW = "Renewal Review"
+	EXPIRED = "Expired"
+	SUSPENDED = "Suspended"
+	REQUEST_INFO = "Request Info"
+
+class LicenseStatusEnum(Enum):
+	PENDING_REVIEW = "Pending Review"
+	EXPIRED = "Expired"
+	SUSPENDED = "Suspended"
+	REVOKED = "Revoked"
+	VALID = "Valid"
 
 class ProfessionalRecord(BaseModel):
 	license_grouping: LicenseOwner

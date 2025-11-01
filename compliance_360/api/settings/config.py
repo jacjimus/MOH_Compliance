@@ -1,7 +1,7 @@
 import frappe
 
 from compliance_360.schemas.format_response import api_response_formatter
-from compliance_360.schemas.configs import ConfigSettings, ComplianceIssueStatus, CategoryOfPractise, LicenseStatus
+from compliance_360.schemas.configs import ConfigSettings, ComplianceIssueStatus, CategoryOfPractise, LicenseStatus, LicenseAction
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 
 
@@ -68,6 +68,43 @@ def fetch_compliance_issue_status(**kwargs):
             status_code=500
         )
 
+
+@frappe.whitelist()
+def fetch_license_actions(**kwargs):
+    try:
+        debug_mode = int(kwargs.get("debug_mode", 0))
+        config = frappe.get_doc("Regulator Configuration Settings")
+        agent = frappe.request.headers.get("X-HIE-AGENT")
+        return_to_function = int(kwargs.get("return_to_function", 0))
+
+        options = []
+        for row in config.license_actions:
+            item = LicenseAction(
+                id = row.get("name"),
+                status = row.get("action", ""))
+            options.append(item)
+
+        if return_to_function:
+        	return options
+
+        if debug_mode:
+            return api_response_formatter(
+                success=True,
+                data=options,
+                status_code=200
+            )
+        if not agent:
+            frappe.local.response["http_status_code"] = 401
+            frappe.local.response["error"] = "Failed to authorize the request."
+            return
+        return PIIEncryptionDecryption(payload=options, agent=agent).encrypt_payload()
+    except Exception:
+        return api_response_formatter(
+            success=False,
+            message = "Unexpected error occurred. Please try again!",
+            status_code=500
+        )
+
 @frappe.whitelist()
 def fetch_practice_categories(**kwargs):
     try:
@@ -98,7 +135,7 @@ def fetch_practice_categories(**kwargs):
             message = "Unexpected error occurred. Please try again!",
             status_code=500
         )
-    
+
 @frappe.whitelist()
 def fetch_license_status(**kwargs):
     try:
