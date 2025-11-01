@@ -18,6 +18,7 @@
   "is_active",
   "is_archived",
   "license_fee",
+  "license_actioned",
   "column_break_cbhc",
   "comments",
   "tab_break_b1xw",
@@ -142,12 +143,17 @@
    "fieldname": "license_fee",
    "fieldtype": "Float",
    "label": "License Fee"
+  },
+  {
+   "fieldname": "license_actioned",
+   "fieldtype": "Data",
+   "label": "License Actioned"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-29 22:57:49.670122",
+ "modified": "2025-11-01 18:22:38.729716",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "License Records",

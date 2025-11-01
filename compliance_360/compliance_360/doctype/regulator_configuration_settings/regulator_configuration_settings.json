@@ -8,6 +8,7 @@
   "license_settings_tab",
   "license_types",
   "license_status",
+  "license_actions",
   "tab_break_of02",
   "facility_types",
   "facility_classifications",
@@ -99,13 +100,19 @@
    "fieldname": "license_settings_tab",
    "fieldtype": "Tab Break",
    "label": "License Settings"
+  },
+  {
+   "fieldname": "license_actions",
+   "fieldtype": "Table",
+   "label": "License Actions",
+   "options": "License Action"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-10-24 14:58:37.287240",
+ "modified": "2025-11-01 15:13:39.616691",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Regulator Configuration Settings",
