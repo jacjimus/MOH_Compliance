@@ -15,8 +15,6 @@ def save_affiliations(**kwargs):
 	if isinstance(data, str):
 		try:
 			affiliation = json.loads(data)
-			if isinstance(affiliation, dict):
-				affiliation.setdefault("affiliation_status", "Active")
 		except Exception:
 			frappe.log_error("Invalid JSON for 'affiliation'", _("Create Affiliation API"))
 			frappe.local.response["http_status_code"] = 400
@@ -24,6 +22,10 @@ def save_affiliations(**kwargs):
 			return
 	else:
 		affiliation = data
+
+	# ensure affiliation_status defaults to Active for dict payloads
+	if isinstance(affiliation, dict):
+		affiliation.setdefault("affiliation_status", "Active")
 
 	# Only one affiliation per request is allowed
 	if isinstance(affiliation, (list, tuple)):
@@ -104,7 +106,7 @@ def save_affiliations(**kwargs):
 						frappe.local.response["error"] = f"Invalid value for field '{k}'"
 						raise ValueError(f"Invalid value for field '{k}'")
 					setattr(doc, k, v)
-				doc.save(i)
+				doc.save()
 				return {"doctype": "Professional Affiliation", "name": doc.name, "action": "updated"}
 			else:
 				doc = frappe.get_doc(doc_payload)
