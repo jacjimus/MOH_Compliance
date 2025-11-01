@@ -102,11 +102,6 @@ def update_professional_license(**kwargs):
 	license_actions = get_license_action_dict(license_actions=fetch_license_actions(debug_mode=1, return_to_function=1))
 
 
-	if license_action_id not in license_actions.keys():
-		frappe.local.response["http_status_code"] = 400
-		frappe.local.response["error"] = "Invalid License Action"
-		return
-
 	if not license_number:
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "License Number is required"
@@ -117,7 +112,12 @@ def update_professional_license(**kwargs):
 		frappe.local.response["error"] = "License Action is required"
 		return
 
-	# license_actions
+
+	if license_action_id not in license_actions.keys():
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Invalid license_number"
+		return
+
 	try:
 		if not frappe.db.exists("License Records", license_number):
 			frappe.local.response["error"] = "License does not exist."
