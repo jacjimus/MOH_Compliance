@@ -7,12 +7,13 @@ from compliance_360.schemas.facility_license import (
 	FacilityLicense,
 	FacilityLicenseDetail,
 )
-from compliance_360.schemas.license_record import LicenseRecord
+from compliance_360.schemas.license_record import LicenseRecord, LicenseActionEnum, LicenseStatusEnum
 
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
-from compliance_360.utils.common import extract_license_record_fields
-from compliance_360.utils.licenses import get_data_response, get_data
-from compliance_360.utils.licenses import RecordLicenseType
+from compliance_360.utils.common import extract_license_record_fields, get_license_action_dict
+from compliance_360.api.settings.config import fetch_facility_license_actions
+from compliance_360.utils.licenses import get_data_response, get_data, RecordLicenseType
+
 
 
 @frappe.whitelist()
@@ -103,6 +104,113 @@ def get_health_facilities(**kwargs):
 		frappe.log_error("Unexpected errors", str(e))
 		frappe.local.response["http_status_code"] = 500
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
+		return
+
+
+
+@frappe.whitelist()
+def update_facility_license(**kwargs):
+	kwargs.pop("cmd", None)
+
+	if isinstance(kwargs, str):
+		kwargs = frappe.parse_json(kwargs)
+
+	license_number = kwargs.get("license_number", None)
+
+	license_action_id = parse_param(kwargs.get("action"), preserve_case=True)
+	agent = frappe.request.headers.get("X-HIE-AGENT")
+	debug_mode = int(kwargs.get("debug_mode", 0))
+	license_actions = get_license_action_dict(license_actions=fetch_facility_license_actions(debug_mode=1, return_to_function=1))
+
+
+	if not license_number:
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "License Number is required"
+		return
+
+	if not license_action_id:
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "License Action is required"
+		return
+
+
+	if license_action_id not in license_actions.keys():
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Invalid license_number"
+		return
+
+	try:
+		if not frappe.db.exists("License Records", license_number):
+			frappe.local.response["error"] = "License does not exist."
+			frappe.local.response["http_status_code"] = 400
+			return
+
+		license_action = license_actions.get(license_action_id, None)
+		license_status = frappe.get_doc("License Records", license_number).get("license_status", None)
+
+
+		license = frappe.get_doc("License Records", license_number)
+
+		if license_action == LicenseActionEnum.SET_EXPIRED.value:
+				license.license_actioned = license_action
+				license.license_status = LicenseStatusEnum.EXPIRED.value
+
+		if license_action == LicenseActionEnum.SUSPEND.value:
+				license.license_actioned = license_action
+				license.license_status = LicenseStatusEnum.SUSPENDED.value
+
+		if license_action == LicenseActionEnum.DENY.value:
+				license.license_actioned = license_action
+				license.license_status = LicenseStatusEnum.DENIED.value
+
+		if license_action == LicenseActionEnum.REVIEW.value:
+				license.license_actioned = license_action
+				license.license_status = LicenseStatusEnum.REVIEWED.value
+
+		if license_action == LicenseActionEnum.RENEWAL_REVIEW.value:
+				license.license_actioned = license_action
+				license.license_status = LicenseStatusEnum.RENEWAL_REVIEWED.value
+
+		if license_action == LicenseActionEnum.APPROVE.value:
+				license.license_actioned = license_action
+				license.license_status = LicenseStatusEnum.APPROVED.value
+
+		if license_action == LicenseActionEnum.REQUEST_INFO.value:
+				license.license_actioned = license_action
+				license.license_status = LicenseStatusEnum.INFO_REQUESTED.value
+
+		license.save()
+
+		response = LicenseRecord(
+			license_number=license.get("name", None),
+			license_reference=license.get("license_reference", None),
+			license_status=license.get("license_status", None),
+			payment_status=license.get("payment_status", None),
+			license_grouping=license.get("license_grouping", None),
+			licensing_body=license.get("licensing_body", None),
+			license_start_date=license.get("license_start_date", None),
+			license_end_date=license.get("license_end_date", None),
+			is_active=license.get("is_active", None),
+			is_archived=license.get("is_archived", None),
+			license_fee=license.get("license_fee", None),
+			license_actioned=license.get("license_actioned", None),
+			comments=license.get("comments", None),
+			category_of_practice=license.get("category_of_practice", None),
+			professional_record_id=license.get("professional_record_id", None),
+			license_type=license.get("license_type", None),
+			facility_record_id=license.get("facility_record_id", None)
+		)
+
+		if debug_mode:
+			return api_response_formatter(success=True, data=response, status_code=200)
+
+		response = PIIEncryptionDecryption(payload=response, agent=agent).encrypt_payload()
+		return api_response_formatter(success=True, data=response, status_code=200)
+
+	except Exception as e:
+		frappe.log_error("Failed to update issue", str(e))
+		frappe.local.response["http_status_code"] = 500
+		frappe.local.response["error"] = "Unexpected error occurred. Please try again."
 		return
 
 

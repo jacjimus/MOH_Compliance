@@ -6,7 +6,9 @@ from compliance_360.utils.licenses import RecordLicenseType
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.utils.common import parse_param
 from compliance_360.schemas.license_record import LicenseRecord, LicenseActionEnum, LicenseStatusEnum
-from compliance_360.api.settings.config import fetch_license_actions
+from compliance_360.api.settings.config import fetch_professional_license_actions
+from compliance_360.utils.common import get_license_action_dict
+
 from enum import Enum
 
 
@@ -83,8 +85,6 @@ def get_professional_licenses(**kwargs):
 	)
 
 
-def get_license_action_dict(license_actions: List[Any]):
-	return {action["id"]: action["status"] for action in license_actions}
 
 
 @frappe.whitelist()
@@ -99,7 +99,8 @@ def update_professional_license(**kwargs):
 	license_action_id = parse_param(kwargs.get("action"), preserve_case=True)
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 	debug_mode = int(kwargs.get("debug_mode", 0))
-	license_actions = get_license_action_dict(license_actions=fetch_license_actions(debug_mode=1, return_to_function=1))
+	license_actions = get_license_action_dict(license_actions=fetch_professional_license_actions(debug_mode=1, return_to_function=1))
+
 
 
 	if not license_number:
@@ -112,12 +113,7 @@ def update_professional_license(**kwargs):
 		frappe.local.response["error"] = "License Action is required"
 		return
 
-
-	if license_action_id not in license_actions.keys():
-		frappe.local.response["http_status_code"] = 400
-		frappe.local.response["error"] = "Invalid license_number"
-		return
-
+	# license_actions
 	try:
 		if not frappe.db.exists("License Records", license_number):
 			frappe.local.response["error"] = "License does not exist."
@@ -130,34 +126,39 @@ def update_professional_license(**kwargs):
 
 		license = frappe.get_doc("License Records", license_number)
 
-		if license_action == LicenseActionEnum.EXPIRED.value:
+		if license_action == LicenseActionEnum.SET_EXPIRED.value:
 				license.license_actioned = license_action
 				license.license_status = LicenseStatusEnum.EXPIRED.value
 
-		if license_action == LicenseActionEnum.SUSPENDED.value:
+		if license_action == LicenseActionEnum.SUSPEND.value:
 				license.license_actioned = license_action
 				license.license_status = LicenseStatusEnum.SUSPENDED.value
 
-		if license_action == LicenseActionEnum.DENIED.value:
+		if license_action == LicenseActionEnum.DENY.value:
 				license.license_actioned = license_action
-				license.license_status = LicenseStatusEnum.REVOKED.value
+				license.license_status = LicenseStatusEnum.DENIED.value
 
-		if license_action == LicenseActionEnum.IN_REVIEW.value:
+		if license_action == LicenseActionEnum.REVIEW.value:
 				license.license_actioned = license_action
-				license.license_status = LicenseStatusEnum.PENDING_REVIEW.value
+				license.license_status = LicenseStatusEnum.REVIEWED.value
 
 		if license_action == LicenseActionEnum.RENEWAL_REVIEW.value:
 				license.license_actioned = license_action
-				license.license_status = LicenseStatusEnum.PENDING_REVIEW.value
+				license.license_status = LicenseStatusEnum.RENEWAL_REVIEWED.value
 
 		if license_action == LicenseActionEnum.APPROVE.value:
 				license.license_actioned = license_action
-				license.license_status = LicenseStatusEnum.VALID.value
+				license.license_status = LicenseStatusEnum.APPROVED.value
+
+		if license_action == LicenseActionEnum.REQUEST_INFO.value:
+				license.license_actioned = license_action
+				license.license_status = LicenseStatusEnum.INFO_REQUESTED.value
 
 		license.save()
 
 		response = LicenseRecord(
 			license_number=license.get("name", None),
+			license_reference=license.get("license_reference", None),
 			license_status=license.get("license_status", None),
 			payment_status=license.get("payment_status", None),
 			license_grouping=license.get("license_grouping", None),
@@ -170,8 +171,8 @@ def update_professional_license(**kwargs):
 			license_actioned=license.get("license_actioned", None),
 			comments=license.get("comments", None),
 			category_of_practice=license.get("category_of_practice", None),
+			license_type=license.get("license_type", None),
 			professional_record_id=license.get("professional_record_id", None),
-			license_type=license.get("license_type", None)
 		)
 
 		if debug_mode:

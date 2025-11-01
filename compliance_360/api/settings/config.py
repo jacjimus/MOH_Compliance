@@ -70,7 +70,7 @@ def fetch_compliance_issue_status(**kwargs):
 
 
 @frappe.whitelist()
-def fetch_license_actions(**kwargs):
+def fetch_professional_license_actions(**kwargs):
     try:
         debug_mode = int(kwargs.get("debug_mode", 0))
         config = frappe.get_doc("Regulator Configuration Settings")
@@ -78,10 +78,46 @@ def fetch_license_actions(**kwargs):
         return_to_function = int(kwargs.get("return_to_function", 0))
 
         options = []
-        for row in config.license_actions:
+        for row in config.professional_license_actions:
             item = LicenseAction(
                 id = row.get("name"),
-                status = row.get("action", ""))
+                action = row.get("action", ""))
+            options.append(item)
+
+        if return_to_function:
+        	return options
+
+        if debug_mode:
+            return api_response_formatter(
+                success=True,
+                data=options,
+                status_code=200
+            )
+        if not agent:
+            frappe.local.response["http_status_code"] = 401
+            frappe.local.response["error"] = "Failed to authorize the request."
+            return
+        return PIIEncryptionDecryption(payload=options, agent=agent).encrypt_payload()
+    except Exception:
+        return api_response_formatter(
+            success=False,
+            message = "Unexpected error occurred. Please try again!",
+            status_code=500
+        )
+
+@frappe.whitelist()
+def fetch_facility_license_actions(**kwargs):
+    try:
+        debug_mode = int(kwargs.get("debug_mode", 0))
+        config = frappe.get_doc("Regulator Configuration Settings")
+        agent = frappe.request.headers.get("X-HIE-AGENT")
+        return_to_function = int(kwargs.get("return_to_function", 0))
+
+        options = []
+        for row in config.facility_license_actions:
+            item = LicenseAction(
+                id = row.get("name"),
+                action = row.get("action", ""))
             options.append(item)
 
         if return_to_function:

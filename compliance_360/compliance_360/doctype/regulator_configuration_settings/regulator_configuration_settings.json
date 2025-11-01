@@ -8,7 +8,8 @@
   "license_settings_tab",
   "license_types",
   "license_status",
-  "license_actions",
+  "professional_license_actions",
+  "facility_license_actions",
   "tab_break_of02",
   "facility_types",
   "facility_classifications",
@@ -102,17 +103,23 @@
    "label": "License Settings"
   },
   {
-   "fieldname": "license_actions",
+   "fieldname": "professional_license_actions",
    "fieldtype": "Table",
-   "label": "License Actions",
-   "options": "License Action"
+   "label": "Professional License Actions",
+   "options": "Professional License Action"
+  },
+  {
+   "fieldname": "facility_license_actions",
+   "fieldtype": "Table",
+   "label": "Facility License Actions",
+   "options": "Facility License Action"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-11-01 15:13:39.616691",
+ "modified": "2025-11-01 19:57:32.476192",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Regulator Configuration Settings",

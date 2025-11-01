@@ -23,20 +23,22 @@ class LicenseOwner(str, Enum):
 	PROFESSIONAL = "Health Professional"
 
 class LicenseActionEnum(Enum):
-	IN_REVIEW = "In Review"
+	REVIEW = "Review"
 	APPROVE = "Approve"
-	DENIED = "Denied"
+	DENY = "Deny"
 	RENEWAL_REVIEW = "Renewal Review"
-	EXPIRED = "Expired"
-	SUSPENDED = "Suspended"
 	REQUEST_INFO = "Request Info"
+	SET_EXPIRED = "Set Expired"
+	SUSPEND = "Suspend"
 
 class LicenseStatusEnum(Enum):
-	PENDING_REVIEW = "Pending Review"
+	REVIEWED = "Reviewed"
+	APPROVED = "Approved"
+	DENIED = "Denied"
+	RENEWAL_REVIEWED = "Renewal Reviewed"
+	INFO_REQUESTED = "Info Requested"
 	EXPIRED = "Expired"
 	SUSPENDED = "Suspended"
-	REVOKED = "Revoked"
-	VALID = "Valid"
 
 class ProfessionalRecord(BaseModel):
 	license_grouping: LicenseOwner
