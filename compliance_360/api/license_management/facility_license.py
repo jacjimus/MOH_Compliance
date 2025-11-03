@@ -272,13 +272,14 @@ def get_health_facility_licenses(**kwargs):
 					is_archived=bool(license.get("is_archived", False))
 				))
 
-	total_count = len(response)
+	data = response[:page_size] 
+	total_count = len(data)
 	
 
 
 	return api_response_formatter(
 		success=True,
-		data=response[:page_size] if page_size else response,
+		data=data,
 		status_code=200,
 		pagination=dict(
 			current_page=page,
