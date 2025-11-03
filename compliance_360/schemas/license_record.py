@@ -32,7 +32,7 @@ class LicenseActionEnum(Enum):
 	SUSPEND = "Suspend"
 
 class LicenseStatusEnum(Enum):
-	REVIEWED = "Reviewed"
+	IN_REVIEW = "In Review"
 	APPROVED = "Approved"
 	DENIED = "Denied"
 	RENEWAL_REVIEWED = "Renewal Reviewed"

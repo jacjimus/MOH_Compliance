@@ -4,33 +4,17 @@ from compliance_360.schemas.metrics import (
     LicenseMetrics,
     DashboardLicenseMetrics
 )
+from compliance_360.schemas.license_record import LicenseStatusEnum
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.metrics import compute_license_metrics
 from compliance_360.utils.common import parse_param
-from compliance_360.utils.licenses import RecordLicenseType
+from compliance_360.utils.licenses import RecordLicenseType, get_data
+from compliance_360.utils.licenses import get_data_response as get_data_response
 
 
 @frappe.whitelist()
 def fetch_metrics(**kwargs):
-    """
-    Get dashboard metrics for health professionals and/or facility licenses.
-
-    Parameters:
-        license_type: "professional", "facility", or "all" (default: "all")
-                     - "professional": Only health professionals metrics
-                     - "facility": Only health facilities metrics
-                     - "all": Both health professionals and facilities metrics
-        period: "weekly" (7 days) or "monthly" (30 days, default)
-        debug_mode: 0/1 for encryption toggle
-
-    Returns:
-        DashboardLicenseMetrics with requested metrics
-        - If license_type="professional": Only health_professionals field
-        - If license_type="facility": Only health_facilities field
-        - If license_type="all": Both fields
-    """
-
     kwargs.pop("cmd", None)
 
     license_type = parse_param(kwargs.get("license_type", "all"), preserve_case=False)
@@ -52,26 +36,110 @@ def fetch_metrics(**kwargs):
 
     try:
         response_data = {}
+        
 
-        # Get professional metrics if requested
         if license_type in [RecordLicenseType.PROFESSIONAL.value, "all"]:
-            professional_metrics_dict = compute_license_metrics("professional", period_days)
+
+            approved_professional_licenses_count = get_data_response(
+                items=get_data(
+                    filters=dict(license_status=LicenseStatusEnum.APPROVED.value),
+                    record_type=RecordLicenseType.PROFESSIONAL.value
+                ),
+                record_type=RecordLicenseType.PROFESSIONAL.value
+            )[1]
+            denied_professional_licenses_count = get_data_response(
+                items=get_data(
+                    filters=dict(license_status=LicenseStatusEnum.DENIED.value),
+                    record_type=RecordLicenseType.PROFESSIONAL.value
+                ),
+                record_type=RecordLicenseType.PROFESSIONAL.value
+            )[1]
+            expired_professional_licenses_count = get_data_response(
+                items=get_data(filters=dict(license_status=LicenseStatusEnum.EXPIRED.value), record_type=RecordLicenseType.PROFESSIONAL.value),
+                record_type=RecordLicenseType.PROFESSIONAL.value
+            )[1]
+            suspended_professional_licenses_count = get_data_response(
+                items=get_data(filters=dict(license_status=LicenseStatusEnum.SUSPENDED.value), record_type=RecordLicenseType.PROFESSIONAL.value),
+                record_type=RecordLicenseType.PROFESSIONAL.value
+            )[1]
+            all_professional_licenses_count = get_data_response(
+                items=get_data(filters={}, record_type=RecordLicenseType.PROFESSIONAL.value),
+                record_type=RecordLicenseType.PROFESSIONAL.value
+            )[1]
+            in_review_professional_licenses_count = get_data_response(
+                items=get_data(filters=dict(license_status=LicenseStatusEnum.IN_REVIEW.value), record_type=RecordLicenseType.PROFESSIONAL.value),
+                record_type=RecordLicenseType.PROFESSIONAL.value
+            )[1]
+            professional_metrics_dict = compute_license_metrics("professional", period_days, totals=dict(
+                total_all=all_professional_licenses_count,
+                total_approved=approved_professional_licenses_count,
+                total_denied=denied_professional_licenses_count,
+                total_in_review=in_review_professional_licenses_count,
+                total_suspended=suspended_professional_licenses_count,
+                total_expired=expired_professional_licenses_count
+            ))
+            # return professional_metrics_dict
+
             professional_metrics = LicenseMetrics(
                 total_licenses=CardMetrics(**professional_metrics_dict["total_licenses"]),
                 approved_licenses=CardMetrics(**professional_metrics_dict["approved_licenses"]),
                 denied_licenses=CardMetrics(**professional_metrics_dict["denied_licenses"]),
-                expired_licenses=CardMetrics(**professional_metrics_dict["expired_licenses"])
+                expired_licenses=CardMetrics(**professional_metrics_dict["expired_licenses"]),
+                in_review_licenses=CardMetrics(**professional_metrics_dict["in_review_licenses"]),
+                suspended_licenses=CardMetrics(**professional_metrics_dict["suspended_licenses"]),
             )
             response_data["health_professionals"] = professional_metrics.model_dump()
 
         # Get facility metrics if requested
-        if license_type in ["facility", "all"]:
-            facility_metrics_dict = compute_license_metrics("facility", period_days)
+        if license_type in [RecordLicenseType.FACILITY.value, "all"]:
+            approved_facility_licenses_count = get_data_response(
+                items=get_data(
+                    filters=dict(license_status=LicenseStatusEnum.APPROVED.value),
+                    record_type=RecordLicenseType.FACILITY.value
+                ),
+                record_type=RecordLicenseType.FACILITY.value
+            )[1]
+            denied_facility_licenses_count = get_data_response(
+                items=get_data(
+                    filters=dict(license_status=LicenseStatusEnum.DENIED.value),
+                    record_type=RecordLicenseType.FACILITY.value
+                ),
+                record_type=RecordLicenseType.FACILITY.value
+            )[1]
+            expired_facility_licenses_count = get_data_response(
+                items=get_data(filters=dict(license_status=LicenseStatusEnum.EXPIRED.value), record_type=RecordLicenseType.FACILITY.value),
+                record_type=RecordLicenseType.FACILITY.value
+            )[1]
+            suspended_facility_licenses_count = get_data_response(
+                items=get_data(filters=dict(license_status=LicenseStatusEnum.SUSPENDED.value), record_type=RecordLicenseType.FACILITY.value),
+                record_type=RecordLicenseType.FACILITY.value
+            )[1]
+            in_review_facility_licenses_count = get_data_response(
+                items=get_data(filters=dict(license_status=LicenseStatusEnum.IN_REVIEW.value), record_type=RecordLicenseType.FACILITY.value),
+                record_type=RecordLicenseType.FACILITY.value
+            )[1]
+            all_facility_licenses_count = get_data_response(
+                items=get_data(filters={}, record_type=RecordLicenseType.FACILITY.value),
+                record_type=RecordLicenseType.FACILITY.value
+            )[1]
+
+            facility_metrics_dict = compute_license_metrics("facility", period_days, totals=dict(
+                total_all=all_facility_licenses_count,
+                total_approved=approved_facility_licenses_count,
+                total_denied=denied_facility_licenses_count,
+                total_expired=expired_facility_licenses_count,
+                total_in_review=in_review_facility_licenses_count,
+                total_suspended=suspended_facility_licenses_count
+            ))
+            
             facility_metrics = LicenseMetrics(
                 total_licenses=CardMetrics(**facility_metrics_dict["total_licenses"]),
                 approved_licenses=CardMetrics(**facility_metrics_dict["approved_licenses"]),
                 denied_licenses=CardMetrics(**facility_metrics_dict["denied_licenses"]),
-                expired_licenses=CardMetrics(**facility_metrics_dict["expired_licenses"])
+                expired_licenses=CardMetrics(**facility_metrics_dict["expired_licenses"]),
+                in_review_licenses=CardMetrics(**facility_metrics_dict["in_review_licenses"]),
+                suspended_licenses=CardMetrics(**facility_metrics_dict["suspended_licenses"])
+
             )
             response_data["health_facilities"] = facility_metrics.model_dump()
 
