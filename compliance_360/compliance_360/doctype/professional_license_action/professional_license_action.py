@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class LicenseAction(Document):
+class ProfessionalLicenseAction(Document):
 	pass

@@ -190,7 +190,7 @@ def create_issue(**kwargs):
 		# Create a new compliance issue
 		if not issue_status:
 			issue_status = "Pending Review"
-		
+
 		compliance_issue = frappe.get_doc(
 			{
 				"doctype": "Compliance Issue",
@@ -255,12 +255,12 @@ def update_issue(**kwargs):
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Compliance Issue ID is required"
 		return
-	
+
 	if not issue_action or not issue_description:
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Missing required fields."
 		return
-	
+
 	penalty_fee = 0.0
 	if issue_action.title() == "Issue Penalty":
 
@@ -273,8 +273,8 @@ def update_issue(**kwargs):
 		issue_types = config.non_compliance_issue_types
 		nct, fee = get_non_compliance_fines(non_compliance_type, issue_types)
 
-		non_compliance_type = nct	
-		penalty_fee = float(fee)	
+		non_compliance_type = nct
+		penalty_fee = float(fee)
 
 	issue_statuses = combine_configurations_status().get("compliance_issue_status", [])
 
@@ -310,7 +310,7 @@ def update_issue(**kwargs):
 
 		if not penalty_fee:
 			penalty_fee = current_penalty_fee
-		
+
 		if not non_compliance_type and current_non_compliance_type:
 			non_compliance_type = current_non_compliance_type
 
@@ -353,7 +353,7 @@ def update_issue(**kwargs):
 
 def get_non_compliance_fines(nct, issue_types):
     for issue in issue_types:
-        non_compliance_type = issue.get("non_compliance_type", "").title()
+        non_compliance_type = issue.get("non_compliance_type", ""). mc  ()
         associated_fee = issue.get("associated_fee", 0)
 
         if nct == non_compliance_type:

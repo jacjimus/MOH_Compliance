@@ -39,3 +39,6 @@ def extract_license_record_fields(licenses: List[Any]) -> List[LicenseRecord]:
 			).model_dump()
 		for field in licenses
 	]
+
+def get_license_action_dict(license_actions: List[Any]):
+	return {action["id"]: action["action"] for action in license_actions}
