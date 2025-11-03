@@ -73,6 +73,9 @@ def get_health_professionals(**kwargs):
 		professionals = get_data(filters=health_professional_filters, page_size=page_size, start=start, record_type=RecordLicenseType.PROFESSIONAL.value)
 		response, total_count = get_data_response(filters=health_professional_filters, items=professionals, record_type=RecordLicenseType.PROFESSIONAL.value, minimize=minimize)
 
+		if health_professional_filters and total_count != len(professionals):
+			total_count = len(professionals)
+
 
 		if debug_mode:
 			return api_response_formatter(

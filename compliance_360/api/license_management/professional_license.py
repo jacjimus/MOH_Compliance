@@ -53,8 +53,6 @@ def get_professional_licenses(**kwargs):
 	items = get_data(filters=filters, page_size=page_size, start=start, record_type=RecordLicenseType.PROFESSIONAL.value)
 	professionals, total_count = get_data_response(items=items, record_type=RecordLicenseType.PROFESSIONAL.value, minimize=minimize)
 	response = []
-
-
 	for profession in professionals:
 		licenses = profession.get("licenses", [])
 		identification_number =  profession.get("identification_number", None)
@@ -71,9 +69,11 @@ def get_professional_licenses(**kwargs):
 				))
 
 
+	total_count = len(response)
+
 	return api_response_formatter(
 		success=True,
-		data=response,
+		data=response[:page_size] if page_size else response,
 		status_code=200,
 		pagination=dict(
 			current_page=page,

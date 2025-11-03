@@ -30,6 +30,7 @@ def get_health_facilities(**kwargs):
 	facility_name = parse_param(payload.get("facility_name"))
 	license_id = parse_param(payload.get("id"))
 	license_status = parse_param(payload.get("status"))
+	registration_number = parse_param(payload.get("registration_number"))
 	minimize = parse_param(payload.get("minimize"), False)
 	is_archived = parse_param(payload.get("is_archived"), False)
 
@@ -52,6 +53,8 @@ def get_health_facilities(**kwargs):
 
 	if hie_facility_id:
 		health_facility_filters["hie_facility_id"] = hie_facility_id
+	if registration_number:
+		health_facility_filters["registration_number"] = hie_facility_id
 	if facility_name:
 		health_facility_filters["facility_name"] = facility_name
 	if license_id:
@@ -66,6 +69,9 @@ def get_health_facilities(**kwargs):
 	try:
 		facilities = get_data(filters=health_facility_filters, page_size=page_size, start=start, record_type=RecordLicenseType.FACILITY.value)
 		response, total_count = get_data_response(items=facilities, record_type=RecordLicenseType.FACILITY.value, minimize=minimize)
+
+		if health_facility_filters and total_count != len(facilities):
+			total_count = len(facilities)
 
 		if debug_mode:
 			return api_response_formatter(
@@ -250,7 +256,6 @@ def get_health_facility_licenses(**kwargs):
 	items = get_data(filters=filters, page_size=page_size, start=start, record_type=RecordLicenseType.FACILITY.value)
 	facilities, total_count = get_data_response(items=items, record_type=RecordLicenseType.FACILITY.value, minimize=minimize)
 	response = []
-
 	for facility in facilities:
 		licenses = facility.get("facility_licenses", [])
 		if licenses and isinstance(licenses, List) and len(licenses) > 0:
@@ -267,10 +272,13 @@ def get_health_facility_licenses(**kwargs):
 					is_archived=bool(license.get("is_archived", False))
 				))
 
+	total_count = len(response)
+	
+
 
 	return api_response_formatter(
 		success=True,
-		data=response,
+		data=response[:page_size] if page_size else response,
 		status_code=200,
 		pagination=dict(
 			current_page=page,
