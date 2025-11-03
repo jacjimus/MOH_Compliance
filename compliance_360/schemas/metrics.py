@@ -29,6 +29,8 @@ class LicenseMetrics(BaseModel):
     approved_licenses: CardMetrics
     denied_licenses: CardMetrics
     expired_licenses: CardMetrics
+    in_review_licenses: Optional[CardMetrics]
+    suspended_licenses: Optional[CardMetrics]
 
 class DashboardLicenseMetrics(BaseModel):
     health_professionals: LicenseMetrics

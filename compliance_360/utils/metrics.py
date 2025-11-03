@@ -3,6 +3,7 @@ from frappe.utils import now_datetime, add_days
 from datetime import datetime
 from typing import Tuple, Dict, Any
 from .licenses import RecordLicenseType
+from compliance_360.schemas.license_record import LicenseStatusEnum
 
 
 def compute_trend(current: int, previous: int) -> Tuple[str, float]:
@@ -71,17 +72,9 @@ def get_license_count(
         return 0
 
 
-def compute_license_metrics(record_type: str, period_days: int = 30) -> Dict[str, Any]:
-    """
-    Compute all license metrics for a given record type.
-
-    Args:
-        record_type: "professional" or "facility"
-        period_days: Number of days for current period (default 30)
-
-    Returns:
-        Dictionary with metrics for total, approved, denied, and expired licenses
-    """
+def compute_license_metrics(record_type: str, period_days: int = 30, totals: Dict[str, Any] = {}) -> Dict[str, Any]:
+  
+    
     now = now_datetime()
     current_start = add_days(now, -period_days)
     previous_start = add_days(current_start, -period_days)
@@ -91,11 +84,11 @@ def compute_license_metrics(record_type: str, period_days: int = 30) -> Dict[str
     # Total Licenses
     total_current = get_license_count(record_type, start_date=current_start, end_date=now)
     total_previous = get_license_count(record_type, start_date=previous_start, end_date=current_start)
-    total_all = get_license_count(record_type)
+    # total_all = get_license_count(record_type)
 
     total_direction, total_change = compute_trend(total_current, total_previous)
     metrics["total_licenses"] = {
-        "total": total_all,
+        "total": totals.get("total_all", 0), # total_all
         "trend_direction": total_direction,
         "trend_value": total_change
     }
@@ -103,21 +96,21 @@ def compute_license_metrics(record_type: str, period_days: int = 30) -> Dict[str
     # Approved Licenses
     approved_current = get_license_count(
         record_type,
-        license_status="Approved",
+        license_status=LicenseStatusEnum.APPROVED.value,
         start_date=current_start,
         end_date=now
     )
     approved_previous = get_license_count(
         record_type,
-        license_status="Approved",
+        license_status=LicenseStatusEnum.APPROVED.value,
         start_date=previous_start,
         end_date=current_start
     )
-    approved_all = get_license_count(record_type, license_status="Approved")
+    # approved_all = get_license_count(record_type, license_status="Approved")
 
     approved_direction, approved_change = compute_trend(approved_current, approved_previous)
     metrics["approved_licenses"] = {
-        "total": approved_all,
+        "total": totals.get("total_approved", 0), # approved_all
         "trend_direction": approved_direction,
         "trend_value": approved_change
     }
@@ -125,21 +118,21 @@ def compute_license_metrics(record_type: str, period_days: int = 30) -> Dict[str
     # Denied Licenses
     denied_current = get_license_count(
         record_type,
-        license_status="Denied",
+        license_status=LicenseStatusEnum.DENIED.value,
         start_date=current_start,
         end_date=now
     )
     denied_previous = get_license_count(
         record_type,
-        license_status="Denied",
+        license_status=LicenseStatusEnum.DENIED.value,
         start_date=previous_start,
         end_date=current_start
     )
-    denied_all = get_license_count(record_type, license_status="Denied")
+    # denied_all = get_license_count(record_type, license_status="Denied")
 
     denied_direction, denied_change = compute_trend(denied_current, denied_previous)
     metrics["denied_licenses"] = {
-        "total": denied_all,
+        "total": totals.get("total_denied", 0), # denied_all
         "trend_direction": denied_direction,
         "trend_value": denied_change
     }
@@ -147,23 +140,68 @@ def compute_license_metrics(record_type: str, period_days: int = 30) -> Dict[str
     # Expired Licenses
     expired_current = get_license_count(
         record_type,
-        is_expired=True,
+        license_status=LicenseStatusEnum.EXPIRED.value, # is_expired=True
         start_date=current_start,
         end_date=now
     )
     expired_previous = get_license_count(
         record_type,
-        is_expired=True,
+        license_status=LicenseStatusEnum.EXPIRED.value, # is_expired=True
         start_date=previous_start,
         end_date=current_start
     )
-    expired_all = get_license_count(record_type, is_expired=True)
+    # expired_all = get_license_count(record_type, is_expired=True)
 
     expired_direction, expired_change = compute_trend(expired_current, expired_previous)
     metrics["expired_licenses"] = {
-        "total": expired_all,
+        "total": totals.get("total_expired", 0), # expired_all,
         "trend_direction": expired_direction,
         "trend_value": expired_change
     }
+
+     # In Review Licenses
+    in_review_current = get_license_count(
+        record_type,
+        license_status=LicenseStatusEnum.IN_REVIEW.value,
+        start_date=current_start,
+        end_date=now
+    )
+    in_review_previous = get_license_count(
+        record_type,
+        license_status=LicenseStatusEnum.IN_REVIEW.value,
+        start_date=previous_start,
+        end_date=current_start
+    )
+
+    in_review_direction, in_review_change = compute_trend(in_review_current, in_review_previous)
+    metrics["in_review_licenses"] = {
+        "total": totals.get("total_in_review", 0),
+        "trend_direction": in_review_direction,
+        "trend_value": in_review_change
+    }
+
+
+    # Suspended Licenses
+
+    suspended_current = get_license_count(
+        record_type,
+        license_status=LicenseStatusEnum.SUSPENDED.value,
+        start_date=current_start,
+        end_date=now
+    )
+    suspended_previous = get_license_count(
+        record_type,
+        license_status=LicenseStatusEnum.SUSPENDED.value,
+        start_date=previous_start,
+        end_date=current_start
+    )
+
+    suspended_direction, suspended_change = compute_trend(suspended_current, suspended_previous)
+    metrics["suspended_licenses"] = {
+        "total": totals.get("total_in_review", 0),
+        "trend_direction": suspended_direction,
+        "trend_value": suspended_change
+    }
+
 
     return metrics
