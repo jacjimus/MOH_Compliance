@@ -64,30 +64,47 @@ def get_health_facilities(**kwargs):
 	if is_archived:
 		health_facility_filters["is_archived"] = is_archived
 
-	response = []
-
 	try:
-		facilities = get_data(filters=health_facility_filters, page_size=page_size, start=start, record_type=RecordLicenseType.FACILITY.value)
-		response, total_count = get_data_response(items=facilities, record_type=RecordLicenseType.FACILITY.value, minimize=minimize)
+		licenses = frappe.get_list(
+			'License Records',
+			fields=["name", "license_reference", "facility_record_id", "license_type", "license_status", "payment_status", "is_archived"],
+			filters={
+			**filters,
+			"facility_record_id": ["is", "set"],
+			"license_grouping": "Health Facility"
+			},
+			limit_start=start,
+			limit_page_length=end
+		)
 
-		if health_facility_filters and total_count != len(facilities):
-			total_count = len(facilities)
-
-		if debug_mode:
-			return api_response_formatter(
-				success=True,
-				data=response,
-				status_code=200,
-				pagination=dict(
-					current_page=page,
-					page_size=page_size,
-					start=start,
-					end=min(end, total_count),
-					count=total_count,
-				),
+		for license in licenses:
+			facility_record_id = license.get("facility_record_id", None)
+			facility = frappe.get_doc('Facility Record', facility_record_id)
+			response.append(
+				FacilityLicense(
+					facility_name=facility.get("facility_name", None),
+					facility_id=facility.get("facility_record_id", None) if facility else None,
+					license_number=license.get("name", None) if facility else None,
+					category=facility.get("facility-category", None) if facility else None,
+					owner=facility.get("owner", None) if facility else None,
+					facility_type=facility_type.get("facility_type", None) if facility else None,
+					payment_status=license.get("payment_status", None),
+					status=license.get("license_status", None),
+					is_archived=bool(license.get("is_archived", False))
+						)
 			)
 
-		response = PIIEncryptionDecryption(payload=response, agent=agent).encrypt_payload()
+		if facility_record_id:
+			filters["registration_number"] = facility_record_id
+
+		# return response
+
+		if "registration_number" in filters:
+			response = [license for license in response if license.get("registration_number", None) == filters["registration_number"]]
+
+
+		total_count = len(response)
+
 		return api_response_formatter(
 			success=True,
 			data=response,
@@ -272,9 +289,9 @@ def get_health_facility_licenses(**kwargs):
 					is_archived=bool(license.get("is_archived", False))
 				))
 
-	data = response[:page_size] 
+	data = response[:page_size]
 	total_count = len(data)
-	
+
 
 
 	return api_response_formatter(
