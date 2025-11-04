@@ -6,6 +6,8 @@ from compliance_360.schemas.health_facility import HealthFacility, HealthFacilit
 from compliance_360.schemas.health_professional import HealthProfessionalDetail, HealthProfessional, ProfessionalAffiliation
 from compliance_360.schemas.license_record import LicenseRecord, ProfessionalRecord, HealthFacilityRecord
 from compliance_360.utils.common import parse_param
+from compliance_360.schemas.license_record import LicenseStatusEnum
+from datetime import datetime, timedelta, timezone
 
 
 def get_professional_affiliations(health_worker_registration_number):
@@ -22,7 +24,7 @@ def get_professional_affiliations(health_worker_registration_number):
 				facility_type=facility.get("facility_type", None),
 				keph_level=facility.get("keph_level", None),
 				start_date=affiliation.get("start_date", None),
-				is_full_time=bool(1 if affiliation.get("employment_type", "").lower() == "full-time employee" else 0)
+				is_full_time=bool(1 if affiliation.get("employment_type", "") == "full-time employee" else 0)
 			)
 		)
 
@@ -33,7 +35,9 @@ class ItemRecord(TypedDict):
 
 class RecordLicenseType(Enum):
 	FACILITY = "facility"
+	FACILITY_CATEGORY = "Health Facility"
 	PROFESSIONAL = "professional"
+	PROFESSIONAL_CATEGORY = "Health Professional"
 
 class FacilityLicenseRecord(TypedDict):
 	facility_category: Optional[str]
@@ -80,7 +84,7 @@ def get_licenses_helper(license_filters: Dict[str, Any], i_licenses: List[Any], 
 
 			if license_record_type == RecordLicenseType.PROFESSIONAL.value:
 				if "license_reference" in license_filters:
-					if license_ref.lower() == license_filters.get("license_reference", None):
+					if license_ref == license_filters.get("license_reference", None):
 						licenses.append(
 							LicenseRecord(
 								license_number=license_ref,
@@ -138,7 +142,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 	minimize = kwargs.get("minimize", False)
 	filters = kwargs.get("filters", {})
 
-	total_count = len(items)
+	total_total = len(items)
 	item_records = []
 	record_type = parse_param(record_type)
 	license_filters = {}
@@ -197,8 +201,8 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 						expiration_date=i_record.get("expiration_date", None),
 						regulatory_body=i_record.get("regulatory_body", None),
 						facility_licenses=licenses,
-						county=i_record.get("county", None),
-						sub_county=i_record.get("sub_county", None),
+						totaly=i_record.get("totaly", None),
+						sub_totaly=i_record.get("sub_totaly", None),
 						ward=i_record.get("ward", None),
 						constituency=i_record.get("constituency", None),
 						telephone_number=i_record.get("telephone_number", None),
@@ -242,9 +246,9 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 						address=i_record.get("postal_address", None),
 						identification_type=i_record.get("identification_type", None),
 						identification_number=i_record.get("identification_number", None),
-						country=i_record.get("country", None),
+						totalry=i_record.get("totalry", None),
 						nationality=i_record.get("nationality", None),
-						county=i_record.get("county", None),
+						totaly=i_record.get("totaly", None),
 						status=license.get("license_status") if license else None,
 						registration_number=i_record.get("registration_number", None),
 						degree=i_record.get("degree", None),
@@ -260,7 +264,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 
 
 
-	return (item_records, total_count)
+	return (item_records, total_total)
 
 
 def get_data(**kwargs: dict) -> List[ItemRecord]:
@@ -420,3 +424,117 @@ def get_data(**kwargs: dict) -> List[ItemRecord]:
 					limit_page_length=page_size,
 				)
 	return items
+
+def get_metrics_data(filters: Dict[str, Any]) -> Tuple[Dict[str, int], Dict[str, int]]:
+	total_licenses = {
+		"total": 0
+	}
+	approved_licenses = {
+		"total": 0
+	}
+	denied_licenses = {
+		"total": 0
+	}
+	expired_licenses = {
+		"total": 0
+	}
+	in_review_licenses = {
+		"total": 0
+	}
+	suspended_licenses = {
+		"total": 0
+	}
+
+	license_records = frappe.get_list(
+		"License Records",
+		filters=filters,
+		fields=["license_status"]
+	)
+
+	total_licenses["total"] = len(license_records)
+	for record in license_records:
+		if record.get("license_status", "") == LicenseStatusEnum.APPROVED.value:
+			approved_licenses["total"] += 1
+
+		elif record.get("license_status", "") == LicenseStatusEnum.DENIED.value:
+			denied_licenses["total"] += 1
+
+		elif record.get("license_status", "") == LicenseStatusEnum.EXPIRED.value:
+			expired_licenses["total"] += 1
+
+		elif record.get("license_status", "") == LicenseStatusEnum.IN_REVIEW.value:
+			in_review_licenses["total"] += 1
+
+		elif record.get("license_status", "") == LicenseStatusEnum.SUSPENDED.value:
+			suspended_licenses["total"] += 1
+	# stats for total licenses
+	total_licenses["trend_value"], total_licenses["trend_direction"] = get_trend_value("total", filters)
+
+	# stats for approved licenses (use correct variable name)
+	approved_licenses["trend_value"], approved_licenses["trend_direction"] = get_trend_value(LicenseStatusEnum.APPROVED.value, filters)
+	# stats for denied licenses
+	denied_licenses["trend_value"], denied_licenses["trend_direction"] = get_trend_value(LicenseStatusEnum.DENIED.value, filters)
+	# stats for expired licenses
+	expired_licenses["trend_value"], expired_licenses["trend_direction"] = get_trend_value(LicenseStatusEnum.EXPIRED.value, filters)
+	# stats for in review licenses
+	in_review_licenses["trend_value"], in_review_licenses["trend_direction"] = get_trend_value(LicenseStatusEnum.IN_REVIEW.value, filters)
+	# stats for suspended licenses
+	suspended_licenses["trend_value"], suspended_licenses["trend_direction"] = get_trend_value(LicenseStatusEnum.SUSPENDED.value, filters)
+
+	return total_licenses, approved_licenses, denied_licenses, expired_licenses, in_review_licenses, suspended_licenses
+
+def get_trend_value(license_status: str, _filters: Dict) -> Tuple[float, str]:
+	try:
+
+		# Prepare base filters copy
+		filters = dict(_filters) if _filters else {}
+
+		# If a specific license status is requested, set it
+		if license_status != "total":
+			filters["license_status"] = license_status
+
+		# Define latest 30-day window and the preceding 30-day window
+		today = datetime.now(timezone.utc)
+		latest_end = today
+		latest_start = latest_end - timedelta(days=29)   # inclusive 30-day window
+		prev_end = latest_start - timedelta(days=1)
+		prev_start = prev_end - timedelta(days=29)
+
+		fmt = "%Y-%m-%d"
+		latest_range = [latest_start.strftime(fmt), latest_end.strftime(fmt)]
+		prev_range = [prev_start.strftime(fmt), prev_end.strftime(fmt)]
+
+		# Count records in each window
+		latest_filters = dict(filters)
+		latest_filters["creation"] = ("between", latest_range)
+		latest_count = len(frappe.get_list("License Records", filters=latest_filters, fields=["name"]))
+
+		prev_filters = dict(filters)
+		prev_filters["creation"] = ("between", prev_range)
+		prev_count = len(frappe.get_list("License Records", filters=prev_filters, fields=["name"]))
+
+		# Compute absolute difference and direction
+		diff = latest_count - prev_count
+		abs_value = float(abs(diff))
+
+		if diff > 0:
+			direction = "positive"
+		elif diff < 0:
+			direction = "negative"
+		else:
+			direction = "neutral"
+		return abs_value, direction
+	except Exception as e:
+		# Log and return a safe default tuple to avoid unpacking None
+		frappe.log_error("Dashboard license metrics error", str(e))
+		try:
+			frappe.local.response["http_status_code"] = 500
+			frappe.local.response["error"] = "Unexpected error occurred while calculating trend data. Please try again!"
+		except Exception:
+			# ignore if response context not available
+			pass
+		return 0.0, "neutral"
+
+
+
+
