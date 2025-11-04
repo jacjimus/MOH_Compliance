@@ -26,7 +26,7 @@ def check_user(**kwargs):
         if not user_record:
             frappe.local.response["http_status_code"] = 404
             frappe.local.response["error"] = (
-                "The provided user details do not exist. Kindly contact support for further assistance."
+                "We could not process your request. Please try again later."
             )
             return
         company = fetch_company(user= email or user_id) or ""
