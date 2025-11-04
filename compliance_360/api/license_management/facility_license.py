@@ -254,6 +254,8 @@ def get_health_facility_licenses(**kwargs):
 	start = (page - 1) * page_size
 	end = start + page_size
 
+	response = []
+
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 
 	if not agent:
@@ -276,48 +278,49 @@ def get_health_facility_licenses(**kwargs):
 	if is_archived:
 		health_facility_filters["is_archived"] = is_archived
 
-	try:
-		licenses = frappe.get_list(
-			'License Records',
-			fields=["name", "license_reference", "facility_record_id", "license_type", "license_status", "payment_status", "is_archived"],
-			filters={
-			**filters,
-			"facility_record_id": ["is", "set"],
-			"license_grouping": "Health Facility"
-			},
-			limit_start=start,
-			limit_page_length=end
+
+	licenses = frappe.get_list(
+		'License Records',
+		fields=["name", "license_reference", "facility_record_id", "license_type", "license_status", "payment_status", "is_archived"],
+		filters={
+		**health_facility_filters,
+		"facility_record_id": ["is", "set"],
+		"license_grouping": "Health Facility"
+		},
+		limit_start=start,
+		limit_page_length=end
+	)
+
+	for license in licenses:
+		facility_record_id = license.get("facility_record_id", None)
+		facility = frappe.get_doc('Facility Record', facility_record_id)
+
+		return facility
+		response.append(
+			FacilityLicense(
+				facility_name=facility.get("facility_name", None),
+				facility_id=facility.get("facility_record_id", None) if facility else None,
+				license_number=license.get("name", None),
+				category=facility.get("facility-category", None) if facility else None,
+				owner=facility.get("owner", None) if facility else None,
+				facility_type=facility.get("facility_type", None) if facility else None,
+				payment_status=license.get("payment_status", None),
+				status=license.get("license_status", None),
+				is_archived=bool(license.get("is_archived", False))
+				)
 		)
 
-		for license in licenses:
-			facility_record_id = license.get("facility_record_id", None)
-			facility = frappe.get_doc('Facility Record', facility_record_id)
-			response.append(
-				FacilityLicense(
-					facility_name=facility.get("facility_name", None),
-					facility_id=facility.get("facility_record_id", None) if facility else None,
-					license_number=license.get("name", None) if facility else None,
-					category=facility.get("facility-category", None) if facility else None,
-					owner=facility.get("owner", None) if facility else None,
-					facility_type=facility_type.get("facility_type", None) if facility else None,
-					payment_status=license.get("payment_status", None),
-					status=license.get("license_status", None),
-					is_archived=bool(license.get("is_archived", False))
-					)
-			)
-
-		if facility_record_id:
-			filters["registration_number"] = facility_record_id
-
-		# return response
-
-		if "registration_number" in filters:
-			response = [license for license in response if license.get("registration_number", None) == filters["registration_number"]]
+	if facility_record_id:
+		health_facility_filters["registration_number"] = facility_record_id
 
 
-		total_count = len(response)
+	if "registration_number" in health_facility_filters:
+		response = [license for license in response if license.get("registration_number", None) == health_facility_filters["registration_number"]]
 
-		return api_response_formatter(
+
+	total_count = len(response)
+
+	return api_response_formatter(
 			success=True,
 			data=response,
 			status_code=200,
@@ -328,4 +331,4 @@ def get_health_facility_licenses(**kwargs):
 				end=min(end, total_count),
 				count=total_count,
 			),
-		)
+	)
