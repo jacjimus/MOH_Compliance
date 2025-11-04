@@ -48,8 +48,6 @@ def fetch_metrics(**kwargs):
 		# Get professional metrics if requested
 		total_licenses,approved_licenses,denied_licenses,expired_licenses,in_review_licenses,suspended_licenses = get_metrics_data(_build_filters)
 
-			# return professional_metrics_dict
-
 		metrics = LicenseMetrics(
 			total_licenses=CardMetrics(**total_licenses),
 			approved_licenses=CardMetrics(**approved_licenses),
@@ -59,8 +57,6 @@ def fetch_metrics(**kwargs):
 			suspended_licenses=CardMetrics(**suspended_licenses),
 		)
 		response_data["license_metrics"] = metrics.model_dump()
-
-		# Get facility metrics if requested
 
 
 		# Return response with optional encryption
