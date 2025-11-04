@@ -518,9 +518,9 @@ def get_trend_value(license_status: str, _filters: Dict) -> Tuple[float, str]:
 		abs_value = float(abs(diff))
 
 		if diff > 0:
-			direction = "up"
+			direction = "positive"
 		elif diff < 0:
-			direction = "down"
+			direction = "negative"
 		else:
 			direction = "neutral"
 		return abs_value, direction
