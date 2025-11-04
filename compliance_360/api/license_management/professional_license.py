@@ -36,11 +36,11 @@ def get_professional_licenses(**kwargs):
 	start = (page - 1) * page_size
 	end = start + page_size
 	filters = {}
+	licenses = []
+	response = []
 
 	if license_number:
-		filters["license_number"] = license_number
-	if professional_record_id:
-		filters["registration_number"] = professional_record_id
+		filters["name"] = license_number
 	if identification_number:
 		filters["identification_number"] = identification_number
 	if payment_status:
@@ -50,39 +50,69 @@ def get_professional_licenses(**kwargs):
 	if is_archived:
 		filters["is_archived"] = is_archived
 
-	items = get_data(filters=filters, page_size=page_size, start=start, record_type=RecordLicenseType.PROFESSIONAL.value)
-	professionals, total_count = get_data_response(items=items, record_type=RecordLicenseType.PROFESSIONAL.value, minimize=minimize)
-	response = []
-	for profession in professionals:
-		licenses = profession.get("licenses", [])
-		identification_number =  profession.get("identification_number", None)
-		if licenses and isinstance(licenses, List) and len(licenses) > 0:
-			for license in licenses:
-				response.append(ProfessionalLicense(
-					license_number=license.get("license_number", None),
-					professional_record_id=license.get("professional_record_id", None),
-					identification_number=identification_number,
-					license_type=license.get("license_type", None),
-					payment_status=license.get("payment_status", None),
-					license_status=license.get("license_status", None),
-					is_archived=bool(license.get("is_archived", False))
-				))
+	try:
+		licenses = frappe.get_list(
+			'License Records',
+			fields=["name", "license_reference", "professional_record_id", "license_type", "license_status", "payment_status", "is_archived"],
+			filters={
+			**filters,
+			"professional_record_id": ["is", "set"],
+			"license_grouping": "Health Professional"
+			},
+			limit_start=start,
+			limit_page_length=end
+		)
 
-	data = response[:page_size] 
-	total_count = len(data)
+		for license in licenses:
+			profession = license.get("professional_record_id", None)
+			professional = frappe.get_doc('Professional Record', profession)
+			response.append(
+				ProfessionalLicense(
+							license_number=license.get("name", None),
+							registration_number=professional.get("registration_number", None) if professional else None,
+							passport_number=professional.get("passport_number", None) if professional else None,
+							identification_type=professional.get("identification_type", None) if professional else None,
+							identification_number=professional.get("identification_number", None) if professional else None,
+							license_type=license.get("license_type", None),
+							payment_status=license.get("payment_status", None),
+							license_status=license.get("license_status", None),
+							is_archived=bool(license.get("is_archived", False))
+						)
+			)
 
-	return api_response_formatter(
-		success=True,
-		data=data,
-		status_code=200,
-		pagination=dict(
-			current_page=page,
-			page_size=page_size,
-			start=start,
-			end=min(end, total_count),
-			count=total_count,
-		),
-	)
+		if professional_record_id:
+			filters["registration_number"] = professional_record_id
+
+
+		if "registration_number" in filters:
+			response = [license for license in response if license.get("registration_number", None) == filters["registration_number"]]
+
+
+		total_count = len(response)
+
+		return api_response_formatter(
+			success=True,
+			data=response,
+			status_code=200,
+			pagination=dict(
+				current_page=page,
+				page_size=page_size,
+				start=start,
+				end=min(end, total_count),
+				count=total_count,
+			),
+		)
+
+	except frappe.ValidationError as ve:
+		frappe.log_error("Validation errors", str(ve))
+		frappe.local.response["http_status_code"] = 417
+		frappe.local.response["error"] = "Failed to Fetch Professional License."
+		return
+	except Exception as e:
+		frappe.log_error("Unexpected errors", str(e))
+		frappe.local.response["http_status_code"] = 500
+		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
+		return
 
 
 
