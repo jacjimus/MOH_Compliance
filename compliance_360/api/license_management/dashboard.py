@@ -87,5 +87,5 @@ def fetch_metrics(**kwargs):
 	except Exception as e:
 		frappe.log_error("Dashboard license metrics error", str(e))
 		frappe.local.response["http_status_code"] = 500
-		frappe.local.response["error"] = e
+		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
 		return

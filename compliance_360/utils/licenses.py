@@ -529,7 +529,7 @@ def get_trend_value(license_status: str, _filters: Dict) -> Tuple[float, str]:
 		frappe.log_error("Dashboard license metrics error", str(e))
 		try:
 			frappe.local.response["http_status_code"] = 500
-			frappe.local.response["error"] = e
+			frappe.local.response["error"] = "Unexpected error occurred while calculating trend data. Please try again!"
 		except Exception:
 			# ignore if response context not available
 			pass
