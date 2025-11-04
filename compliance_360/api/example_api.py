@@ -21,6 +21,7 @@ import frappe
 from compliance_360.schemas.example_schema import ExampleSucessResponse, api_response as ar
 from compliance_360.schemas.format_response import SuccessResponse, FailedResponse, api_response
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
+from consent_management.consent_management.api.auth import auth_required
 
 @frappe.whitelist()
 def test_compliance():
@@ -141,3 +142,7 @@ def prof_records():
     result = [frappe.get_doc("Professional License", d).as_dict() for d in docs]
     return result
 
+# @frappe.whitelist()
+def fetch_companies(user):
+    default_company = frappe.db.get_value("User Permission", dict(allow = "Company", user = user), "for_value")
+    return default_company
