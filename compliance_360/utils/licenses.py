@@ -544,7 +544,7 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict, Dict, Dict, Dict, Dict, Dic
 	professional_licenses = {}
 
 	(new_registration_trend_value,
-		  new_registration_trend_direction) = get_main_dashboard_trend_value("License Records")
+		  new_registration_trend_direction) = get_main_dashboard_trend_value("License Records", _filters={"license_status":  LicenseStatusEnum.IN_REVIEW.value})
 	new_registrations = {
 		"total": frappe.db.count("License Records", {"license_status":  LicenseStatusEnum.IN_REVIEW.value}),
 		"trend_value": new_registration_trend_value,
@@ -552,7 +552,7 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict, Dict, Dict, Dict, Dict, Dic
 	}
 	# Licensed Applicants
 	(license_applicant_trend_value,
-		  license_applicant_trend_direction) = get_main_dashboard_trend_value("License Records")
+		  license_applicant_trend_direction) = get_main_dashboard_trend_value("License Records", _filters={"license_status":  LicenseStatusEnum.APPROVED.value})
 	licensed_applicants = {
 		"total": frappe.db.count("License Records" ,{"license_status":  LicenseStatusEnum.APPROVED.value}),
 		"trend_value": license_applicant_trend_value,
