@@ -7,7 +7,9 @@ from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.schemas.compliance_issue import SortingIssuesCriteria, ComplianceIssueSort
 from compliance_360.api.helpers import generate_issue_hash, ComplianceIssuesHelper
 from compliance_360.utils.common import parse_param
+from consent_management.consent_management.api.auth import auth_required
 
+@auth_required()
 @frappe.whitelist()
 def fetch_issues(**kwargs):
 	payload = kwargs
