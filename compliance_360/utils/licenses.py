@@ -9,6 +9,7 @@ from compliance_360.utils.common import parse_param
 from compliance_360.schemas.license_record import LicenseStatusEnum
 from datetime import datetime, timedelta, timezone
 from frappe.desk.reportview import execute
+import json
 
 
 def get_professional_affiliations(health_worker_registration_number):
@@ -540,6 +541,24 @@ def get_trend_value(license_status: str, _filters: Dict) -> Tuple[float, str]:
 		return 0.0, "neutral"
 
 def get_main_dashboard_metrics_data() -> Tuple[Dict, Dict, Dict, Dict, Dict, Dict, Dict]:
+	# Use site-aware cache key
+	try:
+		site = frappe.local.site
+	except Exception:
+		site = "default"
+	cache_key = f"main_dashboard_metrics:{site}"
+	cache_ttl = 300  # seconds (5 minutes)
+
+	# Try to read from cache (frappe.cache wrapper backed by Redis)
+	try:
+		cached = frappe.cache().get_value(cache_key)
+		if cached:
+			# stored as JSON list of return items
+			return tuple(json.loads(cached))
+	except Exception:
+		# proceed to compute if cache access fails
+		pass
+
 	# New Registrations
 	facilities_licenses = {}
 	professional_licenses = {}
@@ -647,9 +666,26 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict, Dict, Dict, Dict, Dict, Dic
 
 	compliance_trend_chart = get_compliance_trend_chart()
 
-	return new_registrations, health_professionals, licensed_applicants, health_facilities, facilities_licenses, professional_licenses, compliance_trend_chart
+	result = (
+		new_registrations,
+		health_professionals,
+		licensed_applicants,
+		health_facilities,
+		facilities_licenses,
+		professional_licenses,
+		compliance_trend_chart,
+	)
 
-def get_main_dashboard_trend_value(doc_type: str, duration=30, fields=["name"], _filters={}) -> Tuple[float, str]:
+	# Cache the serialized result for TTL seconds
+	try:
+		frappe.cache().set_value(cache_key, json.dumps(list(result)), expires=cache_ttl)
+	except Exception:
+		# ignore cache write failures
+		pass
+
+	return result
+
+def get_main_dashboard_trend_value(doc_type: str, duration=30, _filters={}) -> Tuple[float, str]:
 	try:
 
 		filters = dict(_filters) if _filters else {}
@@ -667,11 +703,11 @@ def get_main_dashboard_trend_value(doc_type: str, duration=30, fields=["name"], 
 
 		latest_filters = dict(filters)
 		latest_filters["creation"] = ("between", latest_range)
-		latest_count = len(frappe.get_list(doc_type, filters=latest_filters, fields=fields))
+		latest_count = get_count_rbaced(doc_type, filters=latest_filters)
 
 		prev_filters = dict(filters)
 		prev_filters["creation"] = ("between", prev_range)
-		prev_count = len(frappe.get_list(doc_type, filters=prev_filters, fields=fields))
+		prev_count = get_count_rbaced(doc_type, filters=prev_filters)
 
 		# Compute absolute difference and direction
 		diff = latest_count - prev_count
@@ -696,12 +732,25 @@ def get_main_dashboard_trend_value(doc_type: str, duration=30, fields=["name"], 
 		return 0.0, "neutral"
 
 def get_count_rbaced(doctype: str, filters=None) -> int:
+	'''
+    ✅ The Desk frappe.desk.reportview.execute
+	 - Uses SQL COUNT(name)
+	 - Does not load rows like frappe.get_list
+	 - Applies full RBAC
+	 - Scales to millions of records
+    '''
 	filters = filters or {}
-	data = execute(
-		doctype,
-		fields=["count(name) as total"],
-		filters=filters,
-		user=frappe.session.user,   # <-- RBAC enforced here
-		ignore_permissions=False
-	)
-	return data[0]["total"] if data else 0
+	try:
+		data = execute(
+			doctype,
+			fields=["count(name) as total"],
+			filters=filters,
+			user=frappe.session.user,
+			ignore_permissions=False
+		)
+		return data[0]["total"] if data else 0
+	except Exception as e:
+		# Log the error server-side but do not expose detailed error messages to the client
+		frappe.log_error(f"RBAC count error: {str(e)}", "get_count_rbaced")
+		# Return a safe default silently to avoid leaking permission details in responses
+		return 0
