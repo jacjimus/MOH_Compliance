@@ -8,6 +8,7 @@ from compliance_360.schemas.license_record import LicenseRecord, ProfessionalRec
 from compliance_360.utils.common import parse_param
 from compliance_360.schemas.license_record import LicenseStatusEnum
 from datetime import datetime, timedelta, timezone
+from frappe.desk.reportview import execute
 
 
 def get_professional_affiliations(health_worker_registration_number):
@@ -456,21 +457,21 @@ def get_metrics_data(filters: Dict[str, Any]) -> Tuple[Dict[str, int], Dict[str,
 	base_filters = dict(filters) if filters else {}
 
 	# total (override previous list-based total with a DB count for efficiency)
-	total_licenses["total"] = frappe.db.count("License Records", base_filters)
+	total_licenses["total"] = get_count_rbaced("License Records", base_filters)
 
-	approved_licenses["total"] = frappe.db.count(
+	approved_licenses["total"] = get_count_rbaced(
 		"License Records", {**base_filters, "license_status": LicenseStatusEnum.APPROVED.value}
 	)
-	denied_licenses["total"] = frappe.db.count(
+	denied_licenses["total"] = get_count_rbaced(
 		"License Records", {**base_filters, "license_status": LicenseStatusEnum.DENIED.value}
 	)
-	expired_licenses["total"] = frappe.db.count(
+	expired_licenses["total"] = get_count_rbaced(
 		"License Records", {**base_filters, "license_status": LicenseStatusEnum.EXPIRED.value}
 	)
-	in_review_licenses["total"] = frappe.db.count(
+	in_review_licenses["total"] = get_count_rbaced(
 		"License Records", {**base_filters, "license_status": LicenseStatusEnum.IN_REVIEW.value}
 	)
-	suspended_licenses["total"] = frappe.db.count(
+	suspended_licenses["total"] = get_count_rbaced(
 		"License Records", {**base_filters, "license_status": LicenseStatusEnum.SUSPENDED.value}
 	)
 	# stats for total licenses
@@ -530,7 +531,7 @@ def get_trend_value(license_status: str, _filters: Dict) -> Tuple[float, str]:
 		# Log and return a safe default tuple to avoid unpacking None
 		frappe.log_error("Dashboard license metrics error", str(e))
 		try:
-			frappe.local.response["http_status_code"] = 500
+			frappe.local.response["http_status_code"] = 400
 			# frappe.local.response["error"] = "Unexpected error occurred while calculating trend data. Please try again!"
 			frappe.local.response["error"] = e
 		except Exception:
@@ -546,7 +547,7 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict, Dict, Dict, Dict, Dict, Dic
 	(new_registration_trend_value,
 		  new_registration_trend_direction) = get_main_dashboard_trend_value("License Records", _filters={"license_status":  LicenseStatusEnum.IN_REVIEW.value})
 	new_registrations = {
-		"total": frappe.db.count("License Records", {"license_status":  LicenseStatusEnum.IN_REVIEW.value}),
+		"total": get_count_rbaced("License Records", {"license_status":  LicenseStatusEnum.IN_REVIEW.value}),
 		"trend_value": new_registration_trend_value,
 		"trend_direction": new_registration_trend_direction
 	}
@@ -554,7 +555,7 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict, Dict, Dict, Dict, Dict, Dic
 	(license_applicant_trend_value,
 		  license_applicant_trend_direction) = get_main_dashboard_trend_value("License Records", _filters={"license_status":  LicenseStatusEnum.APPROVED.value})
 	licensed_applicants = {
-		"total": frappe.db.count("License Records" ,{"license_status":  LicenseStatusEnum.APPROVED.value}),
+		"total": get_count_rbaced("License Records" ,{"license_status":  LicenseStatusEnum.APPROVED.value}),
 		"trend_value": license_applicant_trend_value,
 		"trend_direction": license_applicant_trend_direction
 	}
@@ -562,7 +563,7 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict, Dict, Dict, Dict, Dict, Dic
 	(health_professionals_trend_value,
 		  health_professionals_trend_direction) = get_main_dashboard_trend_value("Professional Record")
 	health_professionals = {
-		"total": frappe.db.count("Professional Record"),
+		"total": get_count_rbaced("Professional Record", {}),
 		"trend_value": health_professionals_trend_value,
 		"trend_direction": health_professionals_trend_direction
 	}
@@ -571,7 +572,7 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict, Dict, Dict, Dict, Dict, Dic
 	(health_facility_trend_value,
 		   health_facility_trend_direction) = get_main_dashboard_trend_value("Facility Record")
 	health_facilities = {
-		"total": frappe.db.count("Facility Record"),
+		"total": get_count_rbaced("Facility Record", {}),
 		"trend_value": health_facility_trend_value,
 		"trend_direction": health_facility_trend_direction
 	}
@@ -630,12 +631,12 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict, Dict, Dict, Dict, Dict, Dic
 
 			month_label = month_start.strftime("%b,%y")  # e.g. "Jan,24"
 
-			facility_count = frappe.db.count(
+			facility_count = get_count_rbaced(
 				"Compliance Issue",
 				{**base_filters, "creation": ("between", [month_start_str, month_end_str]), "facility_record_id": ("!=", None)}
 			)
 
-			professional_count = frappe.db.count(
+			professional_count = get_count_rbaced(
 				"Compliance Issue",
 				{**base_filters, "creation": ("between", [month_start_str, month_end_str]),"facility_record_id": None}
 			)
@@ -693,3 +694,14 @@ def get_main_dashboard_trend_value(doc_type: str, duration=30, fields=["name"], 
 			# ignore if response context not available
 			pass
 		return 0.0, "neutral"
+
+def get_count_rbaced(doctype: str, filters=None) -> int:
+	filters = filters or {}
+	data = execute(
+		doctype,
+		fields=["count(name) as total"],
+		filters=filters,
+		user=frappe.session.user,   # <-- RBAC enforced here
+		ignore_permissions=False
+	)
+	return data[0]["total"] if data else 0
