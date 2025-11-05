@@ -15,6 +15,4 @@ class FacilityLicense(TypedDict):
 	is_archived: bool
 
 class FacilityLicenseDetail(TypedDict): # Should inherit from FacilityLicense
-	facility_id: str
-	facility_name: str
 	facility_licenses: str
