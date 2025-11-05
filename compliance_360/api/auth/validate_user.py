@@ -2,7 +2,6 @@ import frappe
 
 from consent_management.consent_management.api.auth_manager import WebAppAuthTokenManager
 from compliance_360.schemas.format_response import api_response_formatter
-from consent_management.consent_management.api.auth import auth_required
 
 @frappe.whitelist()
 def check_user(**kwargs):
@@ -33,15 +32,50 @@ def check_user(**kwargs):
         access_token = WebAppAuthTokenManager().generate_access_token(
             user_data={"user_id": user_id or email}
         )
+        refresh_token = WebAppAuthTokenManager().generate_refresh_token(user_data={"user_id": user_id or email})
 
         frappe.local.response["http_status_code"] = 200
-        return api_response_formatter(success=True, data = dict(user_exists = True, token = access_token, regulatory_body = company), status_code=200)
+        return api_response_formatter(success=True, data = dict(user_exists = True, access_token = access_token, refresh_token = refresh_token, regulatory_body = company), status_code=200)
 
     except Exception:
         frappe.log_error(frappe.get_traceback(), "Validate Function Error")
         frappe.local.response["http_status_code"] = 500
         frappe.local.response["error"] = "Unexpected server error occurred."
         return
+    
+# Generate Refresh token from access token
+@frappe.whitelist()
+def access_token_from_refresh(**kwargs):
+    try:
+        res = WebAppAuthTokenManager()
+        token = frappe.request.headers.get("X-Refresh-Token")
+
+        if not token:
+            frappe.local.response["http_status_code"] = 400
+            frappe.local.response["error"] = "Missing required fields."
+            return
+    
+        response = res.validate_refresh_token(token = token)
+        is_success = response.get("success")
+
+        if not is_success:
+            frappe.local.response["http_status_code"] = 401
+            frappe.local.response["error"] = "Unathorized request. Please try again."
+            return
+        
+        user_id = response.get("data").get("user_id")
+
+        access_token = WebAppAuthTokenManager().generate_access_token(
+            user_data={"user_id": user_id}
+        )
+        refresh_token = WebAppAuthTokenManager().generate_access_token(
+            user_data={"user_id": user_id}
+        )
+        return api_response_formatter(success=True, data=dict(access_token = access_token, refresh_token = refresh_token), status_code=200)
+
+    except Exception:
+        frappe.local.response["http_status_code"] = 500
+        return api_response_formatter(success=False, status_code=500, message="Unexpected error occurred. Please try again.")
     
 def fetch_company(user):
     default_company = frappe.db.get_value("User Permission", dict(allow = "Company", user = user), "for_value")
