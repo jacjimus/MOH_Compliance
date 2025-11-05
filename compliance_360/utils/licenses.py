@@ -631,13 +631,13 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict, Dict, Dict, Dict, Dict, Dic
 			month_label = month_start.strftime("%b %Y")  # e.g. "Jan 2024"
 
 			facility_count = frappe.db.count(
-				"Facility Record",
-				{**base_filters, "creation": ("between", [month_start_str, month_end_str])}
+				"Compliance Issue",
+				{**base_filters, "creation": ("between", [month_start_str, month_end_str]), "facility_record_id": ("!=", None)}
 			)
 
 			professional_count = frappe.db.count(
-				"Professional Record",
-				{**base_filters, "creation": ("between", [month_start_str, month_end_str])}
+				"Compliance Issue",
+				{**base_filters, "creation": ("between", [month_start_str, month_end_str]),"facility_record_id": None}
 			)
 
 			months_data[month_label] = {"facilities": facility_count, "professionals": professional_count}
