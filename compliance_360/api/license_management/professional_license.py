@@ -9,9 +9,6 @@ from compliance_360.schemas.license_record import LicenseRecord, LicenseActionEn
 from compliance_360.api.settings.config import fetch_professional_license_actions
 from compliance_360.utils.common import get_license_action_dict
 
-from enum import Enum
-
-
 class ProfessionalLicense(LicenseRecord):
 	identification_number: Optional[str]
 
