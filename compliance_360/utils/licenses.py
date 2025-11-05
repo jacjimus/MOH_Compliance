@@ -447,13 +447,8 @@ def get_metrics_data(filters: Dict[str, Any]) -> Tuple[Dict[str, int], Dict[str,
 		"total": 0
 	}
 
-	license_records = frappe.get_list(
-		"License Records",
-		filters=filters,
-		fields=["license_status"]
-	)
 
-	total_licenses["total"] = len(license_records)
+	total_licenses["total"] = get_count_rbaced("License Records",filters=filters)
 	# Use DB-side counts per status instead of iterating all records
 	base_filters = dict(filters) if filters else {}
 
@@ -511,11 +506,11 @@ def get_trend_value(license_status: str, _filters: Dict) -> Tuple[float, str]:
 
 		latest_filters = dict(filters)
 		latest_filters["creation"] = ("between", latest_range)
-		latest_count = len(frappe.get_list("License Records", filters=latest_filters, fields=["name"]))
+		latest_count = get_count_rbaced("License Records", filters=latest_filters)
 
 		prev_filters = dict(filters)
 		prev_filters["creation"] = ("between", prev_range)
-		prev_count = len(frappe.get_list("License Records", filters=prev_filters, fields=["name"]))
+		prev_count = get_count_rbaced("License Records", filters=prev_filters)
 
 		# Compute absolute difference and direction
 		diff = latest_count - prev_count
@@ -540,12 +535,13 @@ def get_trend_value(license_status: str, _filters: Dict) -> Tuple[float, str]:
 			pass
 		return 0.0, "neutral"
 
-def get_main_dashboard_metrics_data() -> Tuple[Dict, Dict, Dict, Dict, Dict, Dict, Dict]:
+def get_main_dashboard_metrics_data() -> Tuple[Dict,Dict, Dict, Dict, Dict, Dict, Dict, Dict]:
 	# Use site-aware cache key
 	try:
-		site = frappe.local.site
+		site = f"{frappe.local.site}_{frappe.session.user}"
 	except Exception:
 		site = "default"
+
 	cache_key = f"main_dashboard_metrics:{site}"
 	cache_ttl = 300  # seconds (5 minutes)
 
@@ -577,6 +573,67 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict, Dict, Dict, Dict, Dict, Dic
 		"total": get_count_rbaced("License Records" ,{"license_status":  LicenseStatusEnum.APPROVED.value}),
 		"trend_value": license_applicant_trend_value,
 		"trend_direction": license_applicant_trend_direction
+	}
+	# Unlicensed Applicants (optimized count using RBAC-safe execute + LEFT JOIN)
+	try:
+		# Join Professional Record to License Records but only match non-suspended professional licenses.
+		# Professionals with no matching lr (lr.name IS NULL) are considered "unlicensed" (or only have suspended licenses).
+		join_clause = (
+			"LEFT JOIN `tabLicense Records` lr "
+			"ON lr.professional_record_id = `tabProfessional Record`.name "
+			f"AND lr.license_grouping = {frappe.db.escape(RecordLicenseType.PROFESSIONAL_CATEGORY.value)} "
+			f"AND lr.license_status != {frappe.db.escape(LicenseStatusEnum.SUSPENDED.value)}"
+		)
+
+
+		data = get_count_rbaced("Professional Record",
+			filters={"name": None},
+			fields=["count(`tabProfessional Record`.name) as total"],
+			join=join_clause
+		)
+
+		unlicensed_total = data[0]["total"] if data else 0
+	except Exception:
+		# Fallback to the original (safer) approach if the optimized query fails
+		approved_professional_links = frappe.get_list(
+			"License Records",
+			filters={
+				"license_status": ("!=", LicenseStatusEnum.SUSPENDED.value),
+				"license_grouping": RecordLicenseType.PROFESSIONAL_CATEGORY.value
+			},
+			fields=["professional_record_id"]
+		)
+		approved_professional_ids = [r.get("professional_record_id") for r in approved_professional_links if r.get("professional_record_id")]
+
+		if approved_professional_ids:
+			unlicensed_total = get_count_rbaced("Professional Record", {"name": ("not in", approved_professional_ids)})
+		else:
+			unlicensed_total = get_count_rbaced("Professional Record", {})
+	(unlicense_applicant_trend_value,
+		  unlicense_applicant_trend_direction) = get_main_dashboard_trend_value("Professional Record",
+            _filters={"name": None},
+			fields=["count(`tabProfessional Record`.name) as total"],join=join_clause)
+	# Unlicensed Applicants: Professionals without a "Health Professional" license or With a Suspended license
+	approved_professional_links = frappe.get_list(
+		"License Records",
+		filters={
+			"license_status": ("!=", LicenseStatusEnum.SUSPENDED.value),
+			"license_grouping": RecordLicenseType.PROFESSIONAL_CATEGORY.value
+		},
+		fields=["professional_record_id"]
+	)
+	approved_professional_ids = [r.get("professional_record_id") for r in approved_professional_links if r.get("professional_record_id")]
+
+	if approved_professional_ids:
+		unlicensed_total = get_count_rbaced("Professional Record", {"name": ("not in", approved_professional_ids)})
+	else:
+		# no approved professional licenses -> all professionals are unlicensed
+		unlicensed_total = get_count_rbaced("Professional Record", {})
+
+	unlicensed_applicants = {
+		"total": unlicensed_total,
+		"trend_value": unlicense_applicant_trend_value,
+		"trend_direction": unlicense_applicant_trend_direction
 	}
 	# Health Professionals
 	(health_professionals_trend_value,
@@ -670,6 +727,7 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict, Dict, Dict, Dict, Dict, Dic
 		new_registrations,
 		health_professionals,
 		licensed_applicants,
+		unlicensed_applicants,
 		health_facilities,
 		facilities_licenses,
 		professional_licenses,
@@ -685,11 +743,10 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict, Dict, Dict, Dict, Dict, Dic
 
 	return result
 
-def get_main_dashboard_trend_value(doc_type: str, duration=30, _filters={}) -> Tuple[float, str]:
+def get_main_dashboard_trend_value(doc_type: str, duration=30, _filters=None,fields=None, join=None) -> Tuple[float, str]:
 	try:
 
 		filters = dict(_filters) if _filters else {}
-
 
 		today = datetime.now(timezone.utc)
 		latest_end = today
@@ -703,11 +760,11 @@ def get_main_dashboard_trend_value(doc_type: str, duration=30, _filters={}) -> T
 
 		latest_filters = dict(filters)
 		latest_filters["creation"] = ("between", latest_range)
-		latest_count = get_count_rbaced(doc_type, filters=latest_filters)
+		latest_count = get_count_rbaced(doc_type, filters=latest_filters,fields=fields,join=join)
 
 		prev_filters = dict(filters)
 		prev_filters["creation"] = ("between", prev_range)
-		prev_count = get_count_rbaced(doc_type, filters=prev_filters)
+		prev_count = get_count_rbaced(doc_type, filters=prev_filters,fields=fields,join=join)
 
 		# Compute absolute difference and direction
 		diff = latest_count - prev_count
@@ -731,9 +788,9 @@ def get_main_dashboard_trend_value(doc_type: str, duration=30, _filters={}) -> T
 			pass
 		return 0.0, "neutral"
 
-def get_count_rbaced(doctype: str, filters=None) -> int:
+def get_count_rbaced(doctype: str, filters=None, fields=["count(name) as total"],join=None) -> int:
 	'''
-    ✅ The Desk frappe.desk.reportview.execute
+    ✅ This method uses the Desk frappe.desk.reportview.execute
 	 - Uses SQL COUNT(name)
 	 - Does not load rows like frappe.get_list
 	 - Applies full RBAC
@@ -743,8 +800,9 @@ def get_count_rbaced(doctype: str, filters=None) -> int:
 	try:
 		data = execute(
 			doctype,
-			fields=["count(name) as total"],
+			fields=fields,
 			filters=filters,
+			join=join,
 			user=frappe.session.user,
 			ignore_permissions=False
 		)

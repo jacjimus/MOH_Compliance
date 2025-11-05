@@ -41,6 +41,7 @@ class DashboardLicenseMetrics(BaseModel):
 class MainDashboardMetrics(BaseModel):
     new_registrations: CardMetrics
     licensed_applicants: CardMetrics
+    unlicensed_applicants: CardMetrics
     health_professionals: CardMetrics
     health_facilities: CardMetrics
     facility_licenses: LicenseMetrics
