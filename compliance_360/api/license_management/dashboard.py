@@ -89,3 +89,4 @@ def fetch_metrics(**kwargs):
 		frappe.local.response["http_status_code"] = 500
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
 		return
+

@@ -8,6 +8,8 @@ from compliance_360.schemas.license_record import LicenseRecord, ProfessionalRec
 from compliance_360.utils.common import parse_param
 from compliance_360.schemas.license_record import LicenseStatusEnum
 from datetime import datetime, timedelta, timezone
+from frappe.desk.reportview import execute
+import json
 
 
 def get_professional_affiliations(health_worker_registration_number):
@@ -195,7 +197,7 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 						department=i_record.get("department", None),
 						keph_level=i_record.get("keph_level", None),
 						facility_code=i_record.get("facility_code", None),
-				  		numbers_of_beds=i_record.get("numbers_of_beds", None),
+						  numbers_of_beds=i_record.get("numbers_of_beds", None),
 						industry=i_record.get("industry", None),
 						registration_fee=i_record.get("registration_fee", None),
 						expiration_date=i_record.get("expiration_date", None),
@@ -445,28 +447,29 @@ def get_metrics_data(filters: Dict[str, Any]) -> Tuple[Dict[str, int], Dict[str,
 		"total": 0
 	}
 
-	license_records = frappe.get_list(
-		"License Records",
-		filters=filters,
-		fields=["license_status"]
+
+	total_licenses["total"] = get_count_rbaced("License Records",filters=filters)
+	# Use DB-side counts per status instead of iterating all records
+	base_filters = dict(filters) if filters else {}
+
+	# total (override previous list-based total with a DB count for efficiency)
+	total_licenses["total"] = get_count_rbaced("License Records", base_filters)
+
+	approved_licenses["total"] = get_count_rbaced(
+		"License Records", {**base_filters, "license_status": LicenseStatusEnum.APPROVED.value}
 	)
-
-	total_licenses["total"] = len(license_records)
-	for record in license_records:
-		if record.get("license_status", "") == LicenseStatusEnum.APPROVED.value:
-			approved_licenses["total"] += 1
-
-		elif record.get("license_status", "") == LicenseStatusEnum.DENIED.value:
-			denied_licenses["total"] += 1
-
-		elif record.get("license_status", "") == LicenseStatusEnum.EXPIRED.value:
-			expired_licenses["total"] += 1
-
-		elif record.get("license_status", "") == LicenseStatusEnum.IN_REVIEW.value:
-			in_review_licenses["total"] += 1
-
-		elif record.get("license_status", "") == LicenseStatusEnum.SUSPENDED.value:
-			suspended_licenses["total"] += 1
+	denied_licenses["total"] = get_count_rbaced(
+		"License Records", {**base_filters, "license_status": LicenseStatusEnum.DENIED.value}
+	)
+	expired_licenses["total"] = get_count_rbaced(
+		"License Records", {**base_filters, "license_status": LicenseStatusEnum.EXPIRED.value}
+	)
+	in_review_licenses["total"] = get_count_rbaced(
+		"License Records", {**base_filters, "license_status": LicenseStatusEnum.IN_REVIEW.value}
+	)
+	suspended_licenses["total"] = get_count_rbaced(
+		"License Records", {**base_filters, "license_status": LicenseStatusEnum.SUSPENDED.value}
+	)
 	# stats for total licenses
 	total_licenses["trend_value"], total_licenses["trend_direction"] = get_trend_value("total", filters)
 
@@ -486,14 +489,11 @@ def get_metrics_data(filters: Dict[str, Any]) -> Tuple[Dict[str, int], Dict[str,
 def get_trend_value(license_status: str, _filters: Dict) -> Tuple[float, str]:
 	try:
 
-		# Prepare base filters copy
 		filters = dict(_filters) if _filters else {}
 
-		# If a specific license status is requested, set it
 		if license_status != "total":
 			filters["license_status"] = license_status
 
-		# Define latest 30-day window and the preceding 30-day window
 		today = datetime.now(timezone.utc)
 		latest_end = today
 		latest_start = latest_end - timedelta(days=29)   # inclusive 30-day window
@@ -504,14 +504,13 @@ def get_trend_value(license_status: str, _filters: Dict) -> Tuple[float, str]:
 		latest_range = [latest_start.strftime(fmt), latest_end.strftime(fmt)]
 		prev_range = [prev_start.strftime(fmt), prev_end.strftime(fmt)]
 
-		# Count records in each window
 		latest_filters = dict(filters)
 		latest_filters["creation"] = ("between", latest_range)
-		latest_count = len(frappe.get_list("License Records", filters=latest_filters, fields=["name"]))
+		latest_count = get_count_rbaced("License Records", filters=latest_filters)
 
 		prev_filters = dict(filters)
 		prev_filters["creation"] = ("between", prev_range)
-		prev_count = len(frappe.get_list("License Records", filters=prev_filters, fields=["name"]))
+		prev_count = get_count_rbaced("License Records", filters=prev_filters)
 
 		# Compute absolute difference and direction
 		diff = latest_count - prev_count
@@ -528,13 +527,288 @@ def get_trend_value(license_status: str, _filters: Dict) -> Tuple[float, str]:
 		# Log and return a safe default tuple to avoid unpacking None
 		frappe.log_error("Dashboard license metrics error", str(e))
 		try:
-			frappe.local.response["http_status_code"] = 500
-			frappe.local.response["error"] = "Unexpected error occurred while calculating trend data. Please try again!"
+			frappe.local.response["http_status_code"] = 400
+			# frappe.local.response["error"] = "Unexpected error occurred while calculating trend data. Please try again!"
+			frappe.local.response["error"] = e
 		except Exception:
 			# ignore if response context not available
 			pass
 		return 0.0, "neutral"
 
+def get_main_dashboard_metrics_data() -> Tuple[Dict,Dict, Dict, Dict, Dict, Dict, Dict, Dict]:
+	# Use site-aware cache key
+	try:
+		site = f"{frappe.local.site}_{frappe.session.user}"
+	except Exception:
+		site = "default"
+
+	cache_key = f"main_dashboard_metrics:{site}"
+	cache_ttl = 300  # seconds (5 minutes)
+
+	# Try to read from cache (frappe.cache wrapper backed by Redis)
+	try:
+		cached = frappe.cache().get_value(cache_key)
+		if cached:
+			# stored as JSON list of return items
+			return tuple(json.loads(cached))
+	except Exception:
+		# proceed to compute if cache access fails
+		pass
+
+	# New Registrations
+	facilities_licenses = {}
+	professional_licenses = {}
+
+	(new_registration_trend_value,
+		  new_registration_trend_direction) = get_main_dashboard_trend_value("License Records", _filters={"license_status":  LicenseStatusEnum.IN_REVIEW.value})
+	new_registrations = {
+		"total": get_count_rbaced("License Records", {"license_status":  LicenseStatusEnum.IN_REVIEW.value}),
+		"trend_value": new_registration_trend_value,
+		"trend_direction": new_registration_trend_direction
+	}
+	# Licensed Applicants
+	(license_applicant_trend_value,
+		  license_applicant_trend_direction) = get_main_dashboard_trend_value("License Records", _filters={"license_status":  LicenseStatusEnum.APPROVED.value})
+	licensed_applicants = {
+		"total": get_count_rbaced("License Records" ,{"license_status":  LicenseStatusEnum.APPROVED.value}),
+		"trend_value": license_applicant_trend_value,
+		"trend_direction": license_applicant_trend_direction
+	}
+	# Unlicensed Applicants (optimized count using RBAC-safe execute + LEFT JOIN)
+	try:
+		# Join Professional Record to License Records but only match non-suspended professional licenses.
+		# Professionals with no matching lr (lr.name IS NULL) are considered "unlicensed" (or only have suspended licenses).
+		join_clause = (
+			"LEFT JOIN `tabLicense Records` lr "
+			"ON lr.professional_record_id = `tabProfessional Record`.name "
+			f"AND lr.license_grouping = {frappe.db.escape(RecordLicenseType.PROFESSIONAL_CATEGORY.value)} "
+			f"AND lr.license_status != {frappe.db.escape(LicenseStatusEnum.SUSPENDED.value)}"
+		)
 
 
+		data = get_count_rbaced("Professional Record",
+			filters={"name": None},
+			fields=["count(`tabProfessional Record`.name) as total"],
+			join=join_clause
+		)
 
+		unlicensed_total = data[0]["total"] if data else 0
+	except Exception:
+		# Fallback to the original (safer) approach if the optimized query fails
+		approved_professional_links = frappe.get_list(
+			"License Records",
+			filters={
+				"license_status": ("!=", LicenseStatusEnum.SUSPENDED.value),
+				"license_grouping": RecordLicenseType.PROFESSIONAL_CATEGORY.value
+			},
+			fields=["professional_record_id"]
+		)
+		approved_professional_ids = [r.get("professional_record_id") for r in approved_professional_links if r.get("professional_record_id")]
+
+		if approved_professional_ids:
+			unlicensed_total = get_count_rbaced("Professional Record", {"name": ("not in", approved_professional_ids)})
+		else:
+			unlicensed_total = get_count_rbaced("Professional Record", {})
+	(unlicense_applicant_trend_value,
+		  unlicense_applicant_trend_direction) = get_main_dashboard_trend_value("Professional Record",
+            _filters={"name": None},
+			fields=["count(`tabProfessional Record`.name) as total"],join=join_clause)
+	# Unlicensed Applicants: Professionals without a "Health Professional" license or With a Suspended license
+	approved_professional_links = frappe.get_list(
+		"License Records",
+		filters={
+			"license_status": ("!=", LicenseStatusEnum.SUSPENDED.value),
+			"license_grouping": RecordLicenseType.PROFESSIONAL_CATEGORY.value
+		},
+		fields=["professional_record_id"]
+	)
+	approved_professional_ids = [r.get("professional_record_id") for r in approved_professional_links if r.get("professional_record_id")]
+
+	if approved_professional_ids:
+		unlicensed_total = get_count_rbaced("Professional Record", {"name": ("not in", approved_professional_ids)})
+	else:
+		# no approved professional licenses -> all professionals are unlicensed
+		unlicensed_total = get_count_rbaced("Professional Record", {})
+
+	unlicensed_applicants = {
+		"total": unlicensed_total,
+		"trend_value": unlicense_applicant_trend_value,
+		"trend_direction": unlicense_applicant_trend_direction
+	}
+	# Health Professionals
+	(health_professionals_trend_value,
+		  health_professionals_trend_direction) = get_main_dashboard_trend_value("Professional Record")
+	health_professionals = {
+		"total": get_count_rbaced("Professional Record", {}),
+		"trend_value": health_professionals_trend_value,
+		"trend_direction": health_professionals_trend_direction
+	}
+
+	# Health Facilities
+	(health_facility_trend_value,
+		   health_facility_trend_direction) = get_main_dashboard_trend_value("Facility Record")
+	health_facilities = {
+		"total": get_count_rbaced("Facility Record", {}),
+		"trend_value": health_facility_trend_value,
+		"trend_direction": health_facility_trend_direction
+	}
+	# clearer unpacking: capture the tuple first, then assign to explicit keys
+	facilities_metrics = get_metrics_data({
+		'license_grouping': RecordLicenseType.FACILITY_CATEGORY.value
+	})
+	(
+		facilities_licenses['total_licenses'],
+		facilities_licenses['approved_licenses'],
+		facilities_licenses['denied_licenses'],
+		facilities_licenses['expired_licenses'],
+		facilities_licenses['in_review_licenses'],
+		facilities_licenses['suspended_licenses'],
+	) = facilities_metrics
+
+	professional_metrics = get_metrics_data({
+		'license_grouping': RecordLicenseType.PROFESSIONAL_CATEGORY.value
+	})
+
+	(
+		professional_licenses['total_licenses'],
+		professional_licenses['approved_licenses'],
+		professional_licenses['denied_licenses'],
+		professional_licenses['expired_licenses'],
+		professional_licenses['in_review_licenses'],
+		professional_licenses['suspended_licenses'],
+	) = professional_metrics
+
+
+	def _shift_month(dt: datetime, offset: int) -> datetime:
+		# return the first day of the month offset months from dt (offset can be negative)
+		month_index = dt.month - 1 + offset
+		year = dt.year + month_index // 12
+		month = month_index % 12 + 1
+		return datetime(year, month, 1, tzinfo=timezone.utc)
+
+	def get_compliance_trend_chart(filters: Optional[Dict[str, Any]] = None, months: int = 12) -> Dict[str, Dict[str, int]]:
+		"""
+		Calculate counts for the last `months` months (default 12) for:
+		  - Facility Record creations per month
+		  - Professional Record creations per month
+
+		Returns a dict in the shape:
+		{"data": {"Jan": {"facilities": N, "professionals": M}, ... }}
+		"""
+		base_filters = dict(filters) if filters else {}
+
+		today = datetime.now(timezone.utc)
+		months_data: Dict[str, Dict[str, int]] = {}
+		for offset in range(-months + 1, 1):  # e.g. -11..0 for 12 months
+			month_start = _shift_month(today, offset)
+			next_month_start = _shift_month(today, offset + 1)
+			month_start_str = month_start.strftime("%Y-%m-%d")
+			month_end_str = (next_month_start - timedelta(days=1)).strftime("%Y-%m-%d")
+
+			month_label = month_start.strftime("%b,%y")  # e.g. "Jan,24"
+
+			facility_count = get_count_rbaced(
+				"Compliance Issue",
+				{**base_filters, "creation": ("between", [month_start_str, month_end_str]), "facility_record_id": ("!=", None)}
+			)
+
+			professional_count = get_count_rbaced(
+				"Compliance Issue",
+				{**base_filters, "creation": ("between", [month_start_str, month_end_str]),"facility_record_id": None}
+			)
+
+			months_data[month_label] = {"facilities": facility_count, "professionals": professional_count}
+
+		return {"data": months_data}
+
+	compliance_trend_chart = get_compliance_trend_chart()
+
+	result = (
+		new_registrations,
+		health_professionals,
+		licensed_applicants,
+		unlicensed_applicants,
+		health_facilities,
+		facilities_licenses,
+		professional_licenses,
+		compliance_trend_chart,
+	)
+
+	# Cache the serialized result for TTL seconds
+	try:
+		frappe.cache().set_value(cache_key, json.dumps(list(result)), expires=cache_ttl)
+	except Exception:
+		# ignore cache write failures
+		pass
+
+	return result
+
+def get_main_dashboard_trend_value(doc_type: str, duration=30, _filters=None,fields=None, join=None) -> Tuple[float, str]:
+	try:
+
+		filters = dict(_filters) if _filters else {}
+
+		today = datetime.now(timezone.utc)
+		latest_end = today
+		latest_start = latest_end - timedelta(days=duration-1)   # inclusive 30-day window
+		prev_end = latest_start - timedelta(days=1)
+		prev_start = prev_end - timedelta(days=duration-1)
+
+		fmt = "%Y-%m-%d"
+		latest_range = [latest_start.strftime(fmt), latest_end.strftime(fmt)]
+		prev_range = [prev_start.strftime(fmt), prev_end.strftime(fmt)]
+
+		latest_filters = dict(filters)
+		latest_filters["creation"] = ("between", latest_range)
+		latest_count = get_count_rbaced(doc_type, filters=latest_filters,fields=fields,join=join)
+
+		prev_filters = dict(filters)
+		prev_filters["creation"] = ("between", prev_range)
+		prev_count = get_count_rbaced(doc_type, filters=prev_filters,fields=fields,join=join)
+
+		# Compute absolute difference and direction
+		diff = latest_count - prev_count
+		abs_value = float(abs(diff))
+
+		if diff > 0:
+			direction = "positive"
+		elif diff < 0:
+			direction = "negative"
+		else:
+			direction = "neutral"
+		return abs_value, direction
+	except Exception as e:
+		# Log and return a safe default tuple to avoid unpacking None
+		frappe.log_error("Main dashboard license metrics error", str(e))
+		try:
+			frappe.local.response["http_status_code"] = 500
+			frappe.local.response["error"] = "Unexpected error occurred while calculating metrics trend data. Please try again!"
+		except Exception:
+			# ignore if response context not available
+			pass
+		return 0.0, "neutral"
+
+def get_count_rbaced(doctype: str, filters=None, fields=["count(name) as total"],join=None) -> int:
+	'''
+    ✅ This method uses the Desk frappe.desk.reportview.execute
+	 - Uses SQL COUNT(name)
+	 - Does not load rows like frappe.get_list
+	 - Applies full RBAC
+	 - Scales to millions of records
+    '''
+	filters = filters or {}
+	try:
+		data = execute(
+			doctype,
+			fields=fields,
+			filters=filters,
+			join=join,
+			user=frappe.session.user,
+			ignore_permissions=False
+		)
+		return data[0]["total"] if data else 0
+	except Exception as e:
+		# Log the error server-side but do not expose detailed error messages to the client
+		frappe.log_error(f"RBAC count error: {str(e)}", "get_count_rbaced")
+		# Return a safe default silently to avoid leaking permission details in responses
+		return 0
