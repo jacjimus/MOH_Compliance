@@ -628,7 +628,7 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict, Dict, Dict, Dict, Dict, Dic
 			month_start_str = month_start.strftime("%Y-%m-%d")
 			month_end_str = (next_month_start - timedelta(days=1)).strftime("%Y-%m-%d")
 
-			month_label = month_start.strftime("%b %Y")  # e.g. "Jan 2024"
+			month_label = month_start.strftime("%b,%y")  # e.g. "Jan,24"
 
 			facility_count = frappe.db.count(
 				"Compliance Issue",
