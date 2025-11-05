@@ -9,9 +9,6 @@ from compliance_360.schemas.license_record import LicenseRecord, LicenseActionEn
 from compliance_360.api.settings.config import fetch_professional_license_actions
 from compliance_360.utils.common import get_license_action_dict
 
-from enum import Enum
-
-
 class ProfessionalLicense(LicenseRecord):
 	identification_number: Optional[str]
 
@@ -31,7 +28,7 @@ def get_professional_licenses(**kwargs):
 	license_status = parse_param(kwargs.get("license_status"), preserve_case=False)
 	is_archived = parse_param(kwargs.get("is_archived"), False)
 	payment_status = parse_param(kwargs.get("payment_status"), False)
-	professional_record_id = parse_param(kwargs.get("registration_number"))
+	registration_number = parse_param(kwargs.get("registration_number"))
 	minimize = 0
 	start = (page - 1) * page_size
 	end = start + page_size
@@ -49,15 +46,18 @@ def get_professional_licenses(**kwargs):
 		filters["license_status"] = license_status
 	if is_archived:
 		filters["is_archived"] = is_archived
+	if registration_number:
+		filters["professional_record_id"] = registration_number
+	else:
+		filters["professional_record_id"] = ["is", "set"]
 
 	try:
 		licenses = frappe.get_list(
 			'License Records',
 			fields=["name", "license_reference", "professional_record_id", "license_type", "license_status", "payment_status", "is_archived"],
 			filters={
-			**filters,
-			"professional_record_id": ["is", "set"],
-			"license_grouping": "Health Professional"
+				**filters,
+				"license_grouping": "Health Professional"
 			},
 			limit_start=start,
 			limit_page_length=end
@@ -79,13 +79,6 @@ def get_professional_licenses(**kwargs):
 							is_archived=bool(license.get("is_archived", False))
 						)
 			)
-
-		if professional_record_id:
-			filters["registration_number"] = professional_record_id
-
-
-		if "registration_number" in filters:
-			response = [license for license in response if license.get("registration_number", None) == filters["registration_number"]]
 
 
 		total_count = len(response)
@@ -113,8 +106,6 @@ def get_professional_licenses(**kwargs):
 		frappe.local.response["http_status_code"] = 500
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
 		return
-
-
 
 
 @frappe.whitelist()
