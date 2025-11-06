@@ -15,7 +15,7 @@
   "description",
   "column_break_xjcj",
   "facility_code",
-  "fac_owner",
+  "facility_org_owner",
   "registration_number",
   "registration_fee",
   "annual_license_fee",
@@ -60,7 +60,8 @@
    "in_standard_filter": 1,
    "label": "Facility Name",
    "options": "Health Facility",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
   },
   {
    "fieldname": "section_break_tyty",
@@ -159,7 +160,8 @@
   {
    "fieldname": "facility_code",
    "fieldtype": "Data",
-   "label": "Facility Code"
+   "label": "Facility Code",
+   "search_index": 1
   },
   {
    "fieldname": "registration_number",
@@ -188,11 +190,6 @@
    "fieldtype": "Link",
    "label": "Regulatory Body",
    "options": "Company"
-  },
-  {
-   "fieldname": "fac_owner",
-   "fieldtype": "Data",
-   "label": "Owner"
   },
   {
    "fieldname": "facility_category",
@@ -241,6 +238,11 @@
    "fieldname": "industry",
    "fieldtype": "Data",
    "label": "Industry"
+  },
+  {
+   "fieldname": "facility_org_owner",
+   "fieldtype": "Data",
+   "label": "Owner"
   }
  ],
  "grid_page_length": 50,
@@ -251,7 +253,7 @@
    "link_fieldname": "facility_record_id"
   }
  ],
- "modified": "2025-10-31 11:14:13.641062",
+ "modified": "2025-11-05 16:54:03.915457",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Facility Record",
