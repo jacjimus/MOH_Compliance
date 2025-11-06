@@ -43,7 +43,7 @@ def get_health_professionals(**kwargs):
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 
 	if not agent:
-		frappe.response["http_status_code"] = 400
+		frappe.response["http_status_code"] = 401
 		frappe.response["error"] = "Missing X-HIE-AGENT header"
 		return
 
@@ -73,10 +73,6 @@ def get_health_professionals(**kwargs):
 		professionals = get_data(filters=health_professional_filters, page_size=page_size, start=start, record_type=RecordLicenseType.PROFESSIONAL.value)
 		response, total_count = get_data_response(filters=health_professional_filters, items=professionals, record_type=RecordLicenseType.PROFESSIONAL.value, minimize=minimize)
 
-		if health_professional_filters and total_count != len(professionals):
-			total_count = len(professionals)
-
-
 		if debug_mode:
 			return api_response_formatter(
 				success=True,
@@ -91,19 +87,24 @@ def get_health_professionals(**kwargs):
 				),
 			)
 
-		response = PIIEncryptionDecryption(payload=response, agent=agent).encrypt_payload()
-		return api_response_formatter(
-			success=True,
-			data=response,
-			status_code=200,
-			pagination=dict(
-				current_page=page,
-				page_size=page_size,
-				start=start,
-				end=min(end, total_count),
-				count=total_count,
-			),
-		)
+		try:
+			response = PIIEncryptionDecryption(payload=response, agent=agent).encrypt_payload()
+			return api_response_formatter(
+				success=True,
+				data=response,
+				status_code=200,
+				pagination=dict(
+					current_page=page,
+					page_size=page_size,
+					start=start,
+					end=min(end, total_count),
+					count=total_count,
+				),
+			)
+		except Exception as e:
+			frappe.local.response["http_status_code"] = 500
+			frappe.local.response["error"] = f"Unexpected error occurred. Please try again!. {str(e)}"
+			return
 
 	except frappe.ValidationError as ve:
 		frappe.log_error("Validation errors", str(ve))

@@ -8,7 +8,7 @@ from compliance_360.api.metrics.compliance_issue import compute_trend
 from compliance_360.schemas.license_record import LicenseRecord, ProfessionalRecord, HealthFacilityRecord
 from compliance_360.utils.common import parse_param
 from compliance_360.schemas.license_record import LicenseStatusEnum
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, date
 from frappe.desk.reportview import execute
 import json
 
@@ -26,7 +26,7 @@ def get_professional_affiliations(health_worker_registration_number):
 				facility_name=facility.get("facility_name", None),
 				facility_type=facility.get("facility_type", None),
 				keph_level=facility.get("keph_level", None),
-				start_date=affiliation.get("start_date", None),
+				start_date=affiliation.get("start_date", None).isoformat() if isinstance(affiliation.get("start_date", None), (date, datetime)) else None,
 				is_full_time=bool(1 if affiliation.get("employment_type", "") == "full-time employee" else 0)
 			)
 		)
@@ -75,8 +75,8 @@ def get_licenses_helper(license_filters: Dict[str, Any], i_licenses: List[Any], 
 			license_status = license_doc.get("license_status", None)
 			license_type = license_doc.get("license_type", None)
 			is_archived = bool(license_doc.get("is_archived", False))
-			date_of_issuance = license_doc.get("license_start_date", None)
-			expiry_date = license_doc.get("license_end_date", None)
+			date_of_issuance = license_doc.get("license_start_date", None).isoformat() if isinstance(license_doc.get("license_start_date", None), (date, datetime)) else None
+			expiry_date = license_doc.get("license_end_date", None).isoformat() if isinstance(license_doc.get("license_end_date", None), (date, datetime)) else None
 			professional_record_id=license_doc.get("professional_record_id", None)
 			facility_record_id=license_doc.get("facility_record_id", None)
 			pay_status = license_doc.get("payment_status", None)
@@ -198,10 +198,10 @@ def  get_data_response(**kwargs: dict) -> Tuple[List[Union[FacilityLicenseDetail
 						department=i_record.get("department", None),
 						keph_level=i_record.get("keph_level", None),
 						facility_code=i_record.get("facility_code", None),
-						  numbers_of_beds=i_record.get("numbers_of_beds", None),
+						numbers_of_beds=i_record.get("numbers_of_beds", None),
 						industry=i_record.get("industry", None),
 						registration_fee=i_record.get("registration_fee", None),
-						expiration_date=i_record.get("expiration_date", None),
+						expiration_date=i_record.get("expiration_date", None).isoformat() if isinstance(i_record.get("expiration_date", None), (datetime, date)) else None,
 						regulatory_body=i_record.get("regulatory_body", None),
 						facility_licenses=licenses,
 						totaly=i_record.get("totaly", None),

@@ -13,6 +13,7 @@ from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import extract_license_record_fields, get_license_action_dict
 from compliance_360.api.settings.config import fetch_facility_license_actions
 from compliance_360.utils.licenses import get_data_response, get_data, RecordLicenseType
+import json
 
 
 
@@ -69,74 +70,98 @@ def get_health_facility_licenses(**kwargs):
 	else:
 		filters["facility_record_id"] = ["is", "set"]
 
-	# return filters
 
 
-	licenses = frappe.get_list(
-		'License Records',
-		fields=["name", "license_reference", "facility_record_id", "license_type", "license_status", "payment_status", "is_archived"],
-		filters={
-		**filters,
-		"license_grouping": "Health Facility"
-		},
-		limit_start=start,
-		limit_page_length=end
-	)
+	try:
+		licenses = frappe.get_list(
+			'License Records',
+			fields=["name", "license_reference", "facility_record_id", "license_type", "license_status", "payment_status", "is_archived"],
+			filters={
+			**filters,
+			"license_grouping": "Health Facility"
+			},
+			limit_start=start,
+			limit_page_length=end
+		)
 
-	for license in licenses:
-		facility_record_id = license.get("facility_record_id", None)
-		facility = frappe.get_doc('Facility Record', facility_record_id)
+		for license in licenses:
+			facility_record_id = license.get("facility_record_id", None)
+			facility = frappe.get_doc('Facility Record', facility_record_id)
 
-		# return license
+			if minimize:
+				response.append(
+					FacilityLicense(
+						facility_name=facility.get("facility_name", None),
+						facility_id=facility.get("facility_record_id", None) if facility else None,
+						license_number=license.get("name", None),
+						category=facility.get("facility_category", None) if facility else None,
+						owner=facility.get("facility_owner", None) if facility else None,
+						facility_type=facility.get("facility_type", None) if facility else None,
+						payment_status=license.get("payment_status", None),
+						status=license.get("license_status", None),
+						is_archived=bool(license.get("is_archived", False))
+						)
+				)
+			else:
+				response.append(
+					FacilityLicenseDetail(
+						facility_name=facility.get("facility_name", None),
+						facility_id=facility.get("name", None) if facility else None,
+						license_number=license.get("name", None),
+						category=facility.get("facility_category", None) if facility else None,
+						owner=facility.get("facility_owner", None) if facility else None,
+						facility_type=facility.get("facility_type", None) if facility else None,
+						payment_status=license.get("payment_status", None),
+						status=license.get("license_status", None),
+						is_archived=bool(license.get("is_archived", False)),
+						facility_licenses=facility.get("facility_licenses", []) if debug_mode else frappe.as_json(facility.get("facility_licenses", []))
+						)
+				)
 
-		#
-		if minimize:
-			response.append(
-				FacilityLicense(
-					facility_name=facility.get("facility_name", None),
-					facility_id=facility.get("facility_record_id", None) if facility else None,
-					license_number=license.get("name", None),
-					category=facility.get("facility_category", None) if facility else None,
-					owner=facility.get("facility_owner", None) if facility else None,
-					facility_type=facility.get("facility_type", None) if facility else None,
-					payment_status=license.get("payment_status", None),
-					status=license.get("license_status", None),
-					is_archived=bool(license.get("is_archived", False))
-					)
+		total_count = len(response)
+
+		if debug_mode:
+			return api_response_formatter(
+				success=True,
+				data=response,
+				status_code=200,
+				pagination=dict(
+					current_page=page,
+					page_size=page_size,
+					start=start,
+					end=min(end, total_count),
+					count=total_count,
+				),
 			)
-		else:
-			response.append(
-				FacilityLicenseDetail(
-					facility_name=facility.get("facility_name", None),
-					facility_id=facility.get("name", None) if facility else None,
-					license_number=license.get("name", None),
-					category=facility.get("facility_category", None) if facility else None,
-					owner=facility.get("facility_owner", None) if facility else None,
-					facility_type=facility.get("facility_type", None) if facility else None,
-					payment_status=license.get("payment_status", None),
-					status=license.get("license_status", None),
-					is_archived=bool(license.get("is_archived", False)),
-					facility_licenses=facility.get("facility_licenses", None) if facility else []
-					)
+		try:
+			response = PIIEncryptionDecryption(payload=response, agent=agent).encrypt_payload()
+			return api_response_formatter(
+				success=True,
+				data=response,
+				status_code=200,
+				pagination=dict(
+					current_page=page,
+					page_size=page_size,
+					start=start,
+					end=min(end, total_count),
+					count=total_count,
+				),
 			)
+		except Exception as e:
+			frappe.local.response["http_status_code"] = 500
+			frappe.local.response["error"] = f"Unexpected error occurred. Please try again!. {str(e)}"
+			return
 
-
-
-
-	total_count = len(response)
-
-	return api_response_formatter(
-			success=True,
-			data=response,
-			status_code=200,
-			pagination=dict(
-				current_page=page,
-				page_size=page_size,
-				start=0,
-				end=min(end, total_count),
-				count=total_count,
-			),
-	)
+	except frappe.ValidationError as ve:
+		frappe.log_error("Validation errors", str(ve))
+		frappe.local.response["http_status_code"] = 417
+		frappe.local.response["error"] = "Failed to Fetch Professional License."
+		return
+	except Exception as e:
+		frappe.log_error("Unexpected errors", str(e))
+		frappe.local.response["http_status_code"] = 500
+		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
+		return
 
 
 @frappe.whitelist()

@@ -44,8 +44,8 @@ def get_health_facilities(**kwargs):
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 
 	if not agent:
-		frappe.local.response["http_status_code"] = 401
-		frappe.local.response["error"] = "Failed to authorize the request."
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Missing X-HIE-AGENT header"
 		return
 
 	health_facility_filters = {}
@@ -80,31 +80,24 @@ def get_health_facilities(**kwargs):
 					count=total_count,
 				),
 			)
-
-		response = PIIEncryptionDecryption(payload=response, agent=agent).encrypt_payload()
-		return api_response_formatter(
-			success=True,
-			data=response,
-			status_code=200,
-			pagination=dict(
-				current_page=page,
-				page_size=page_size,
-				start=start,
-				end=min(end, total_count),
-				count=total_count,
-			),
-		)
-
-	except frappe.ValidationError as ve:
-		frappe.log_error("Validation errors", str(ve))
-		frappe.local.response["http_status_code"] = 417
-		frappe.local.response["error"] = "Failed to Fetch Health Facility License."
-		return
-	except Exception as e:
-		frappe.log_error("Unexpected errors", str(e))
-		frappe.local.response["http_status_code"] = 500
-		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
-		return
+		try:
+			response = PIIEncryptionDecryption(payload=response, agent=agent).encrypt_payload()
+			return api_response_formatter(
+				success=True,
+				data=response,
+				status_code=200,
+				pagination=dict(
+					current_page=page,
+					page_size=page_size,
+					start=start,
+					end=min(end, total_count),
+					count=total_count,
+				),
+			)
+		except Exception as e:
+			frappe.local.response["http_status_code"] = 500
+			frappe.local.response["error"] = f"Unexpected error occurred. Please try again!. {str(e)}"
+			return
 
 
 	except frappe.ValidationError as ve:

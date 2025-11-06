@@ -1,6 +1,6 @@
 # from pydantic import BaseModel
 from compliance_360.schemas.license_record import LicenseRecord
-from typing import List, TypedDict, Optional
+from typing import List, TypedDict, Optional, Any, Union
 
 
 class FacilityLicense(TypedDict):
@@ -15,4 +15,4 @@ class FacilityLicense(TypedDict):
 	is_archived: bool
 
 class FacilityLicenseDetail(TypedDict): # Should inherit from FacilityLicense
-	facility_licenses: str
+	facility_licenses: Union[List[Any], str]
