@@ -4,6 +4,7 @@ from enum import Enum
 from compliance_360.schemas.facility_license import FacilityLicenseDetail, FacilityLicense
 from compliance_360.schemas.health_facility import HealthFacility, HealthFacilityDetail
 from compliance_360.schemas.health_professional import HealthProfessionalDetail, HealthProfessional, ProfessionalAffiliation
+from compliance_360.api.metrics.compliance_issue import compute_trend
 from compliance_360.schemas.license_record import LicenseRecord, ProfessionalRecord, HealthFacilityRecord
 from compliance_360.utils.common import parse_param
 from compliance_360.schemas.license_record import LicenseStatusEnum
@@ -471,18 +472,18 @@ def get_metrics_data(filters: Dict[str, Any]) -> Tuple[Dict[str, int], Dict[str,
 		"License Records", {**base_filters, "license_status": LicenseStatusEnum.SUSPENDED.value}
 	)
 	# stats for total licenses
-	total_licenses["trend_value"], total_licenses["trend_direction"] = get_trend_value("total", filters)
+	total_licenses["trend_direction"], total_licenses["trend_value"] = get_trend_value("total", filters)
 
 	# stats for approved licenses (use correct variable name)
-	approved_licenses["trend_value"], approved_licenses["trend_direction"] = get_trend_value(LicenseStatusEnum.APPROVED.value, filters)
+	approved_licenses["trend_direction"], approved_licenses["trend_value"] = get_trend_value(LicenseStatusEnum.APPROVED.value, filters)
 	# stats for denied licenses
-	denied_licenses["trend_value"], denied_licenses["trend_direction"] = get_trend_value(LicenseStatusEnum.DENIED.value, filters)
+	denied_licenses["trend_direction"], denied_licenses["trend_value"] = get_trend_value(LicenseStatusEnum.DENIED.value, filters)
 	# stats for expired licenses
-	expired_licenses["trend_value"], expired_licenses["trend_direction"] = get_trend_value(LicenseStatusEnum.EXPIRED.value, filters)
+	expired_licenses["trend_direction"], expired_licenses["trend_value"] = get_trend_value(LicenseStatusEnum.EXPIRED.value, filters)
 	# stats for in review licenses
-	in_review_licenses["trend_value"], in_review_licenses["trend_direction"] = get_trend_value(LicenseStatusEnum.IN_REVIEW.value, filters)
+	in_review_licenses["trend_direction"], in_review_licenses["trend_value"] = get_trend_value(LicenseStatusEnum.IN_REVIEW.value, filters)
 	# stats for suspended licenses
-	suspended_licenses["trend_value"], suspended_licenses["trend_direction"] = get_trend_value(LicenseStatusEnum.SUSPENDED.value, filters)
+	suspended_licenses["trend_direction"], suspended_licenses["trend_value"] = get_trend_value(LicenseStatusEnum.SUSPENDED.value, filters)
 
 	return total_licenses, approved_licenses, denied_licenses, expired_licenses, in_review_licenses, suspended_licenses
 
@@ -512,17 +513,7 @@ def get_trend_value(license_status: str, _filters: Dict) -> Tuple[float, str]:
 		prev_filters["creation"] = ("between", prev_range)
 		prev_count = get_count_rbaced("License Records", filters=prev_filters)
 
-		# Compute absolute difference and direction
-		diff = latest_count - prev_count
-		abs_value = float(abs(diff))
-
-		if diff > 0:
-			direction = "positive"
-		elif diff < 0:
-			direction = "negative"
-		else:
-			direction = "neutral"
-		return abs_value, direction
+		return compute_trend(latest_count, prev_count)
 	except Exception as e:
 		# Log and return a safe default tuple to avoid unpacking None
 		frappe.log_error("Dashboard license metrics error", str(e))
@@ -559,16 +550,14 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict,Dict, Dict, Dict, Dict, Dict
 	facilities_licenses = {}
 	professional_licenses = {}
 
-	(new_registration_trend_value,
-		  new_registration_trend_direction) = get_main_dashboard_trend_value("License Records", _filters={"license_status":  LicenseStatusEnum.IN_REVIEW.value})
+	(new_registration_trend_direction, new_registration_trend_value) = get_main_dashboard_trend_value("License Records", _filters={"license_status":  LicenseStatusEnum.IN_REVIEW.value})
 	new_registrations = {
 		"total": get_count_rbaced("License Records", {"license_status":  LicenseStatusEnum.IN_REVIEW.value}),
 		"trend_value": new_registration_trend_value,
 		"trend_direction": new_registration_trend_direction
 	}
 	# Licensed Applicants
-	(license_applicant_trend_value,
-		  license_applicant_trend_direction) = get_main_dashboard_trend_value("License Records", _filters={"license_status":  LicenseStatusEnum.APPROVED.value})
+	(license_applicant_trend_direction, license_applicant_trend_value) = get_main_dashboard_trend_value("License Records", _filters={"license_status":  LicenseStatusEnum.APPROVED.value})
 	licensed_applicants = {
 		"total": get_count_rbaced("License Records" ,{"license_status":  LicenseStatusEnum.APPROVED.value}),
 		"trend_value": license_applicant_trend_value,
@@ -609,8 +598,7 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict,Dict, Dict, Dict, Dict, Dict
 			unlicensed_total = get_count_rbaced("Professional Record", {"name": ("not in", approved_professional_ids)})
 		else:
 			unlicensed_total = get_count_rbaced("Professional Record", {})
-	(unlicense_applicant_trend_value,
-		  unlicense_applicant_trend_direction) = get_main_dashboard_trend_value("Professional Record",
+	(unlicense_applicant_trend_direction, unlicense_applicant_trend_value) = get_main_dashboard_trend_value("Professional Record",
             _filters={"name": None},
 			fields=["count(`tabProfessional Record`.name) as total"],join=join_clause)
 	# Unlicensed Applicants: Professionals without a "Health Professional" license or With a Suspended license
@@ -636,8 +624,7 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict,Dict, Dict, Dict, Dict, Dict
 		"trend_direction": unlicense_applicant_trend_direction
 	}
 	# Health Professionals
-	(health_professionals_trend_value,
-		  health_professionals_trend_direction) = get_main_dashboard_trend_value("Professional Record")
+	(health_professionals_trend_direction, health_professionals_trend_value) = get_main_dashboard_trend_value("Professional Record")
 	health_professionals = {
 		"total": get_count_rbaced("Professional Record", {}),
 		"trend_value": health_professionals_trend_value,
@@ -645,8 +632,7 @@ def get_main_dashboard_metrics_data() -> Tuple[Dict,Dict, Dict, Dict, Dict, Dict
 	}
 
 	# Health Facilities
-	(health_facility_trend_value,
-		   health_facility_trend_direction) = get_main_dashboard_trend_value("Facility Record")
+	(health_facility_trend_direction, health_facility_trend_value) = get_main_dashboard_trend_value("Facility Record")
 	health_facilities = {
 		"total": get_count_rbaced("Facility Record", {}),
 		"trend_value": health_facility_trend_value,
@@ -765,18 +751,8 @@ def get_main_dashboard_trend_value(doc_type: str, duration=30, _filters=None,fie
 		prev_filters = dict(filters)
 		prev_filters["creation"] = ("between", prev_range)
 		prev_count = get_count_rbaced(doc_type, filters=prev_filters,fields=fields,join=join)
+		return compute_trend(latest_count, prev_count)
 
-		# Compute absolute difference and direction
-		diff = latest_count - prev_count
-		abs_value = float(abs(diff))
-
-		if diff > 0:
-			direction = "positive"
-		elif diff < 0:
-			direction = "negative"
-		else:
-			direction = "neutral"
-		return abs_value, direction
 	except Exception as e:
 		# Log and return a safe default tuple to avoid unpacking None
 		frappe.log_error("Main dashboard license metrics error", str(e))
