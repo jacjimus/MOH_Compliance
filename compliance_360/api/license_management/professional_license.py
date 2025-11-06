@@ -5,15 +5,17 @@ from compliance_360.utils.licenses import get_data_response, get_data
 from compliance_360.utils.licenses import RecordLicenseType
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.utils.common import parse_param
+from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.schemas.license_record import LicenseRecord, LicenseActionEnum, LicenseStatusEnum
 from compliance_360.api.settings.config import fetch_professional_license_actions
 from compliance_360.utils.common import get_license_action_dict
 
 class ProfessionalLicense(LicenseRecord):
+	identification_type: Optional[str]
 	identification_number: Optional[str]
 
-class Licenser(LicenseRecord):
-	identification_number: Optional[str]
+# class Licenser(LicenseRecord):
+# 	identification_number: Optional[str]
 
 @frappe.whitelist()
 def get_professional_licenses(**kwargs):
@@ -29,12 +31,21 @@ def get_professional_licenses(**kwargs):
 	is_archived = parse_param(kwargs.get("is_archived"), False)
 	payment_status = parse_param(kwargs.get("payment_status"), False)
 	registration_number = parse_param(kwargs.get("registration_number"))
-	minimize = 0
+	debug_mode = parse_param(kwargs.get("debug_mode"), False)
+	minimize = parse_param(kwargs.get("minimize"), False)
+
 	start = (page - 1) * page_size
 	end = start + page_size
 	filters = {}
 	licenses = []
 	response = []
+
+	agent = frappe.request.headers.get("X-HIE-AGENT")
+
+	if not agent:
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Missing X-HIE-AGENT header"
+		return
 
 	if license_number:
 		filters["name"] = license_number
@@ -66,35 +77,68 @@ def get_professional_licenses(**kwargs):
 		for license in licenses:
 			profession = license.get("professional_record_id", None)
 			professional = frappe.get_doc('Professional Record', profession)
-			response.append(
-				ProfessionalLicense(
-							license_number=license.get("name", None),
-							registration_number=professional.get("registration_number", None) if professional else None,
-							passport_number=professional.get("passport_number", None) if professional else None,
-							identification_type=professional.get("identification_type", None) if professional else None,
-							identification_number=professional.get("identification_number", None) if professional else None,
-							license_type=license.get("license_type", None),
-							payment_status=license.get("payment_status", None),
-							license_status=license.get("license_status", None),
-							is_archived=bool(license.get("is_archived", False))
-						)
-			)
+
+			if minimize:
+				response.append(
+					LicenseRecord(
+								license_number=license.get("name", None),
+								registration_number=professional.get("registration_number", None) if professional else None,
+								passport_number=professional.get("passport_number", None) if professional else None,
+								license_type=license.get("license_type", None),
+								payment_status=license.get("payment_status", None),
+								license_status=license.get("license_status", None),
+								is_archived=bool(license.get("is_archived", False))
+							)
+				)
+			else:
+				response.append(
+					ProfessionalLicense(
+								license_number=license.get("name", None),
+								registration_number=professional.get("registration_number", None) if professional else None,
+								passport_number=professional.get("passport_number", None) if professional else None,
+								identification_type=professional.get("identification_type", None) if professional else None,
+								identification_number=professional.get("identification_number", None) if professional else None,
+								license_type=license.get("license_type", None),
+								payment_status=license.get("payment_status", None),
+								license_status=license.get("license_status", None),
+								is_archived=bool(license.get("is_archived", False))
+							)
+				)
 
 
 		total_count = len(response)
 
-		return api_response_formatter(
-			success=True,
-			data=response,
-			status_code=200,
-			pagination=dict(
-				current_page=page,
-				page_size=page_size,
-				start=start,
-				end=min(end, total_count),
-				count=total_count,
-			),
-		)
+		if debug_mode:
+			return api_response_formatter(
+				success=True,
+				data=response,
+				status_code=200,
+				pagination=dict(
+					current_page=page,
+					page_size=page_size,
+					start=start,
+					end=min(end, total_count),
+					count=total_count,
+				),
+			)
+		try:
+			response = PIIEncryptionDecryption(payload=response, agent=agent).encrypt_payload()
+			return api_response_formatter(
+				success=True,
+				data=response,
+				status_code=200,
+				pagination=dict(
+					current_page=page,
+					page_size=page_size,
+					start=start,
+					end=min(end, total_count),
+					count=total_count,
+				),
+			)
+		except Exception as e:
+			frappe.local.response["http_status_code"] = 500
+			frappe.local.response["error"] = f"Unexpected error occurred. Please try again!. {str(e)}"
+			return
 
 	except frappe.ValidationError as ve:
 		frappe.log_error("Validation errors", str(ve))

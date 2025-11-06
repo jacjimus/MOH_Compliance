@@ -6,8 +6,8 @@ from datetime import datetime, date
 class LicenseRecord(TypedDict):
 	license_number: str
 	license_status: str
-	date_of_issuance: Optional[date]
-	expiry_date: Optional[date]
+	date_of_issuance: Optional[str]
+	expiry_date: Optional[str]
 	payment_status: Optional[str]
 	license_fee_paid: Optional[str]
 	license_type: Optional[str]
@@ -43,8 +43,8 @@ class LicenseStatusEnum(Enum):
 class ProfessionalRecord(BaseModel):
 	license_grouping: LicenseOwner
 	licensing_body: str
-	license_start: date
-	license_end: date
+	license_start: Optional[str]
+	license_end: Optional[str]
 	license_cost: float
 	comments: Optional[str]
 	category_of_practice: str
@@ -57,8 +57,8 @@ class ProfessionalRecord(BaseModel):
 class HealthFacilityRecord(BaseModel):
 	license_grouping: LicenseOwner
 	licensing_body: str
-	license_start: date
-	license_end: date
+	license_start: Optional[str]
+	license_end: Optional[str]
 	license_cost: float
 	license_status: str
 	payment_status: str
