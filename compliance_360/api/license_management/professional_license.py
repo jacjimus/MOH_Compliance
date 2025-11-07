@@ -7,7 +7,7 @@ from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.utils.common import parse_param
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.schemas.license_record import LicenseRecord, LicenseActionEnum, LicenseStatusEnum
-from compliance_360.api.settings.config import fetch_professional_license_actions
+from compliance_360.api.settings.config import fetch_professional_license_actions, fetch_notification_channels
 from compliance_360.utils.common import get_license_action_dict
 
 class ProfessionalLicense(LicenseRecord):
@@ -76,7 +76,8 @@ def get_professional_licenses(**kwargs):
 
 		for license in licenses:
 			profession = license.get("professional_record_id", None)
-			professional = frappe.get_doc('Professional Record', profession)
+			if frappe.db.exists("Professional Record", profession):
+				professional = frappe.get_doc('Professional Record', profession)
 
 			if minimize:
 				response.append(
@@ -101,6 +102,7 @@ def get_professional_licenses(**kwargs):
 								license_type=license.get("license_type", None),
 								payment_status=license.get("payment_status", None),
 								license_status=license.get("license_status", None),
+								reporting_channel=license.get("reporting_channel", None),
 								is_archived=bool(license.get("is_archived", False))
 							)
 				)
@@ -162,6 +164,7 @@ def update_professional_license(**kwargs):
 	license_number = kwargs.get("license_number", None)
 
 	license_action_id = parse_param(kwargs.get("action"), preserve_case=True)
+	notification_channel_id = parse_param(kwargs.get("channel", None), preserve_case=True)
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 	debug_mode = int(kwargs.get("debug_mode", 0))
 	license_actions = get_license_action_dict(license_actions=fetch_professional_license_actions(debug_mode=1, return_to_function=1))
@@ -172,6 +175,11 @@ def update_professional_license(**kwargs):
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "License Number is required"
 		return
+
+	# if not notification_channel_id:
+	# 	frappe.local.response["http_status_code"] = 400
+	# 	frappe.local.response["error"] = "Notification Channel is required"
+	# 	return
 
 	if not license_action_id:
 		frappe.local.response["http_status_code"] = 400
@@ -219,6 +227,21 @@ def update_professional_license(**kwargs):
 				license.license_actioned = license_action
 				license.license_status = LicenseStatusEnum.INFO_REQUESTED.value
 
+		notification_channels = fetch_notification_channels(return_to_function=True)
+
+		current_channel = license.get("reporting_channel", None)
+
+		notification_channel = None
+
+		if not notification_channel_id:
+			notification_channel = current_channel
+		else:
+			for channel in notification_channels:
+				if channel.get("id", None) == notification_channel_id:
+					notification_channel = channel.get("channel", None)
+
+		license.reporting_channel = notification_channel
+
 		license.save()
 
 		response = LicenseRecord(
@@ -237,6 +260,7 @@ def update_professional_license(**kwargs):
 			comments=license.get("comments", None),
 			category_of_practice=license.get("category_of_practice", None),
 			license_type=license.get("license_type", None),
+			reporting_channel=license.get("reporting_channel", None),
 			professional_record_id=license.get("professional_record_id", None),
 		)
 

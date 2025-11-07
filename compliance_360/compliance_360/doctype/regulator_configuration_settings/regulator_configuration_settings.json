@@ -20,7 +20,10 @@
   "professional_settings_tab",
   "category_of_practices",
   "payment_status_tab",
-  "payment_status"
+  "payment_status",
+  "notifications_tab",
+  "notification_channels",
+  "notification_types"
  ],
  "fields": [
   {
@@ -113,13 +116,30 @@
    "fieldtype": "Table",
    "label": "Facility License Actions",
    "options": "Facility License Action"
+  },
+  {
+   "fieldname": "notifications_tab",
+   "fieldtype": "Tab Break",
+   "label": "Notifications"
+  },
+  {
+   "fieldname": "notification_channels",
+   "fieldtype": "Table",
+   "label": "Notification Channels",
+   "options": "Notification Channel"
+  },
+  {
+   "fieldname": "notification_types",
+   "fieldtype": "Table",
+   "label": "Notification Types",
+   "options": "Notification Type"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-11-01 19:57:32.476192",
+ "modified": "2025-11-07 09:12:51.115373",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Regulator Configuration Settings",

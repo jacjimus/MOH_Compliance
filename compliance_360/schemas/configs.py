@@ -21,3 +21,11 @@ class CategoryOfPractise(BaseModel):
 class LicenseAction(TypedDict):
     id:str
     action: Optional[str]
+
+class NotificationType(TypedDict):
+    id:str
+    type: Optional[str]
+
+class NotificationChannel(TypedDict):
+    id:str
+    channel: Optional[str]
