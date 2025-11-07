@@ -17,6 +17,7 @@ class LicenseRecord(TypedDict):
 	is_archived: bool
 	comments: Optional[str]
 	license_actioned: Optional[str]
+	reporting_channel: Optional[str]
 
 class LicenseOwner(str, Enum):
 	FACILITY = "Health Facility"

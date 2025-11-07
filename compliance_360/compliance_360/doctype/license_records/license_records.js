@@ -31,6 +31,10 @@ frappe.ui.form.on("License Records", {
 						"",
 						...response["payment_status"],
 					]);
+					frm.set_df_property("reporting_channel", "options", [
+						"",
+						...response["notification_channels"],
+					]);
 				}
 			},
 		});
