@@ -76,7 +76,8 @@ def get_professional_licenses(**kwargs):
 
 		for license in licenses:
 			profession = license.get("professional_record_id", None)
-			professional = frappe.get_doc('Professional Record', profession)
+			if frappe.db.exists("Professional Record", profession):
+				professional = frappe.get_doc('Professional Record', profession)
 
 			if minimize:
 				response.append(
