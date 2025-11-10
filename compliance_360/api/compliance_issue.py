@@ -1,18 +1,22 @@
-import frappe
-from frappe import _
 from datetime import datetime
-from compliance_360.schemas.format_response import api_response_formatter
-from compliance_360.api.configurations import combine_configurations_status
-from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
-from compliance_360.schemas.compliance_issue import SortingIssuesCriteria, ComplianceIssueSort
-from compliance_360.api.helpers import generate_issue_hash, ComplianceIssuesHelper
-from compliance_360.utils.common import parse_param
+
+import frappe
 from consent_management.consent_management.api.auth import auth_required
+from frappe import _
+
+from compliance_360.api.configurations import combine_configurations_status
+from compliance_360.api.helpers import ComplianceIssuesHelper, generate_issue_hash
+from compliance_360.schemas.compliance_issue import ComplianceIssueSort, SortingIssuesCriteria
+from compliance_360.schemas.format_response import api_response_formatter
+from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
+from compliance_360.utils.common import parse_param
+
 
 @frappe.whitelist()
 @auth_required()
 def fetch_facilities():
-	return frappe.get_list("Facility Record", fields = ["name"])
+	return frappe.get_list("Facility Record", fields=["name"])
+
 
 @frappe.whitelist()
 @auth_required()
@@ -69,8 +73,10 @@ def fetch_issues(**kwargs):
 		total_records = frappe.get_list(
 			"Compliance Issue",
 			filters=compliance_filters,
-			fields = ["name"],
-			order_by="creation desc" if sort_criteria == "recent" else f"creation {criteria.get('sort_criteria').value}",
+			fields=["name"],
+			order_by="creation desc"
+			if sort_criteria == "recent"
+			else f"creation {criteria.get('sort_criteria').value}",
 		)
 		total_count = len(total_records)
 
@@ -102,7 +108,9 @@ def fetch_issues(**kwargs):
 		if minimize:
 			response_payload = ComplianceIssuesHelper(issues=compliance_issues).extract_compliance_details()
 		else:
-			response_payload = ComplianceIssuesHelper(issues=compliance_issues).extract_compliance_details(all = True)
+			response_payload = ComplianceIssuesHelper(issues=compliance_issues).extract_compliance_details(
+				all=True
+			)
 
 		pagination_data = dict(
 			current_page=page,
@@ -139,6 +147,7 @@ def fetch_issues(**kwargs):
 		frappe.local.response["http_status_code"] = 500
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
 		return
+
 
 @frappe.whitelist()
 def create_issue(**kwargs):
@@ -184,7 +193,10 @@ def create_issue(**kwargs):
 
 	# Check for duplicate issue
 	issue_hash = generate_issue_hash(
-		facility_record_id = facility_id, reported_date = date, issue_description = issue_description, issue_status = issue_status
+		facility_record_id=facility_id,
+		reported_date=date,
+		issue_description=issue_description,
+		issue_status=issue_status,
 	)
 	exists = frappe.db.exists("Compliance Issue", {"compliance_issue_hash": issue_hash})
 
@@ -208,7 +220,7 @@ def create_issue(**kwargs):
 				"resolution_note": resolution_note,
 				"compliance_issue_hash": issue_hash,
 				"issue_type": issue_type,
-				"non_compliance_type": non_compliance_type
+				"non_compliance_type": non_compliance_type,
 			}
 		)
 		compliance_issue.save()
@@ -219,7 +231,7 @@ def create_issue(**kwargs):
 			issue_id=compliance_issue.get("name"),
 			date=compliance_issue.get("reported_date"),
 			facility_id=compliance_issue.get("facility_record_id"),
-			facility_name = facility_name,
+			facility_name=facility_name,
 			issue_status=compliance_issue.get("issue_status"),
 			description=compliance_issue.get("issue_description"),
 			resolution_note=compliance_issue.get("resolution_note"),
@@ -237,9 +249,9 @@ def create_issue(**kwargs):
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
 		return
 
+
 @frappe.whitelist()
 def update_issue(**kwargs):
-
 	payload = kwargs
 	payload.pop("cmd", None)
 
@@ -252,7 +264,7 @@ def update_issue(**kwargs):
 	resolution_note = parse_param(payload.get("resolution_note")) or ""
 	non_compliance_type = (parse_param(payload.get("non_compliance_type")) or "").title()
 	issue_action = (parse_param(payload.get("action")) or "").title()
-	channel = (parse_param(payload.get("notification_channel")) or "")
+	channel = parse_param(payload.get("notification_channel")) or ""
 	channel = channel.upper() if channel.lower() == "sms" else channel.title()
 
 	agent = frappe.request.headers.get("X-HIE-AGENT")
@@ -270,7 +282,6 @@ def update_issue(**kwargs):
 
 	penalty_fee = 0.0
 	if issue_action.title() == "Issue Penalty":
-
 		if not non_compliance_type:
 			frappe.local.response["http_status_code"] = 400
 			frappe.local.response["error"] = "Missing required fields."
@@ -309,7 +320,9 @@ def update_issue(**kwargs):
 
 		if current_issue_status == "Resolved":
 			frappe.local.response["http_status_code"] = 403
-			frappe.local.response["error"] = "This compliance issue has already been resolved and cannot be updated."
+			frappe.local.response["error"] = (
+				"This compliance issue has already been resolved and cannot be updated."
+			)
 			return
 
 		if not channel:
@@ -343,7 +356,7 @@ def update_issue(**kwargs):
 			id=compliance_issue_id,
 			issue_status=issue_status,
 			issue_description=issue_description,
-			resolution_note=resolution_note
+			resolution_note=resolution_note,
 		)
 
 		if debug_mode:
@@ -358,12 +371,13 @@ def update_issue(**kwargs):
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again."
 		return
 
+
 def get_non_compliance_fines(nct, issue_types):
-    for issue in issue_types:
-        non_compliance_type = issue.get("non_compliance_type", ""). mc  ()
-        associated_fee = issue.get("associated_fee", 0)
+	for issue in issue_types:
+		non_compliance_type = issue.get("non_compliance_type", "").mc()
+		associated_fee = issue.get("associated_fee", 0)
 
-        if nct == non_compliance_type:
-            return non_compliance_type, associated_fee
+		if nct == non_compliance_type:
+			return non_compliance_type, associated_fee
 
-    return None, None
+	return None, None

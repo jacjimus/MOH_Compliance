@@ -1,8 +1,9 @@
-from typing import Optional, Union, Any, List
+from typing import Any
+
 from compliance_360.schemas.license_record import LicenseRecord
 
 
-def parse_param(param: Optional[str], fallback=None, preserve_case=True) -> Union[str, Optional[Any]]:
+def parse_param(param: str | None, fallback=None, preserve_case=True) -> str | Any | None:
 	if isinstance(fallback, int):
 		param = int(param) if param else fallback
 	if isinstance(fallback, float):
@@ -24,7 +25,8 @@ def parse_param(param: Optional[str], fallback=None, preserve_case=True) -> Unio
 
 	return param
 
-def extract_license_record_fields(licenses: List[Any]) -> List[LicenseRecord]:
+
+def extract_license_record_fields(licenses: list[Any]) -> list[LicenseRecord]:
 	"""
 	Extract license fields from a given license doctype.
 	"""
@@ -36,9 +38,10 @@ def extract_license_record_fields(licenses: List[Any]) -> List[LicenseRecord]:
 			payment_status=field.payment_status if field.payment_status else None,
 			category_of_practice=field.license_type if field.license_type else None,
 			comments=field.comments if field.comments else None,
-			).model_dump()
+		).model_dump()
 		for field in licenses
 	]
 
-def get_license_action_dict(license_actions: List[Any]):
+
+def get_license_action_dict(license_actions: list[Any]):
 	return {action["id"]: action["action"] for action in license_actions}

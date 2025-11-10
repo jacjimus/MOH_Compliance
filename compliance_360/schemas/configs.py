@@ -1,31 +1,39 @@
-from pydantic import BaseModel, Field
 from typing import Optional, TypedDict
 
+from pydantic import BaseModel, Field
+
+
 class ConfigSettings(BaseModel):
-    id: str
-    non_compliance_type: Optional[str] = Field(default = None)
-    associated_fee: Optional[float] = Field(default = None)
+	id: str
+	non_compliance_type: str | None = Field(default=None)
+	associated_fee: float | None = Field(default=None)
+
 
 class ComplianceIssueStatus(BaseModel):
-    id:str
-    status: Optional[str] = Field(default = None)
+	id: str
+	status: str | None = Field(default=None)
+
 
 class LicenseStatus(BaseModel):
-    id:str
-    status: Optional[str] = Field(default = None)
+	id: str
+	status: str | None = Field(default=None)
+
 
 class CategoryOfPractise(BaseModel):
-    id:str
-    category: Optional[str] = Field(default = None)
+	id: str
+	category: str | None = Field(default=None)
+
 
 class LicenseAction(TypedDict):
-    id:str
-    action: Optional[str]
+	id: str
+	action: str | None
+
 
 class NotificationType(TypedDict):
-    id:str
-    type: Optional[str]
+	id: str
+	type: str | None
+
 
 class NotificationChannel(TypedDict):
-    id:str
-    channel: Optional[str]
+	id: str
+	channel: str | None

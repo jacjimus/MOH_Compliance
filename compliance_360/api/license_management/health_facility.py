@@ -1,19 +1,12 @@
-
 import frappe
-from typing import Any, List
-from compliance_360.utils.common import parse_param
-from compliance_360.schemas.format_response import api_response_formatter
 
-from compliance_360.schemas.facility_license import (
-	FacilityLicense,
-	FacilityLicenseDetail,
-)
-from compliance_360.schemas.license_record import LicenseRecord, LicenseActionEnum, LicenseStatusEnum
-
-from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
-from compliance_360.utils.common import extract_license_record_fields, get_license_action_dict
 from compliance_360.api.settings.config import fetch_facility_license_actions
-from compliance_360.utils.licenses import get_data_response, get_data, RecordLicenseType
+from compliance_360.schemas.facility_license import FacilityLicense, FacilityLicenseDetail
+from compliance_360.schemas.format_response import api_response_formatter
+from compliance_360.schemas.license_record import LicenseActionEnum, LicenseRecord, LicenseStatusEnum
+from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
+from compliance_360.utils.common import extract_license_record_fields, get_license_action_dict, parse_param
+from compliance_360.utils.licenses import RecordLicenseType, get_data, get_data_response
 
 
 @frappe.whitelist()
@@ -32,7 +25,6 @@ def get_health_facilities(**kwargs):
 	license_status = parse_param(payload.get("status"))
 	minimize = parse_param(payload.get("minimize"), False)
 	is_archived = parse_param(payload.get("is_archived"), False)
-
 
 	debug_mode = parse_param(payload.get("debug_mode"), False)
 	page = parse_param(payload.get("page"), 1)
@@ -64,8 +56,15 @@ def get_health_facilities(**kwargs):
 	response = []
 
 	try:
-		facilities = get_data(filters=health_facility_filters, page_size=page_size, start=start, record_type=RecordLicenseType.FACILITY.value)
-		response, total_count = get_data_response(items=facilities, record_type=RecordLicenseType.FACILITY.value, minimize=minimize)
+		facilities = get_data(
+			filters=health_facility_filters,
+			page_size=page_size,
+			start=start,
+			record_type=RecordLicenseType.FACILITY.value,
+		)
+		response, total_count = get_data_response(
+			items=facilities, record_type=RecordLicenseType.FACILITY.value, minimize=minimize
+		)
 
 		if debug_mode:
 			return api_response_formatter(
@@ -96,9 +95,8 @@ def get_health_facilities(**kwargs):
 			)
 		except Exception as e:
 			frappe.local.response["http_status_code"] = 500
-			frappe.local.response["error"] = f"Unexpected error occurred. Please try again!. {str(e)}"
+			frappe.local.response["error"] = f"Unexpected error occurred. Please try again!. {e!s}"
 			return
-
 
 	except frappe.ValidationError as ve:
 		frappe.log_error("Validation errors", str(ve))

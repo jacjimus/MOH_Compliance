@@ -1,5 +1,3 @@
-from typing import Any, Dict, Optional
-
 from pydantic import BaseModel, Field
 
 # class CardMetrics(BaseModel):
@@ -12,14 +10,18 @@ class CardMetrics(BaseModel):
 	total: int | None = Field(default=0)
 	trend_direction: str = Field(default="neutral")
 	trend_value: float | None = Field(default=0.0)
+
+
 class HealthWorkers(BaseModel):
-    affiliated:int | None = Field(default=0)
-    non_affiliated:int | None = Field(default=0)
+	affiliated: int | None = Field(default=0)
+	non_affiliated: int | None = Field(default=0)
+
 
 class ComplianceCardMetrics(BaseModel):
-    overall: CardMetrics
-    resolved: CardMetrics
-    pending_review: CardMetrics
+	overall: CardMetrics
+	resolved: CardMetrics
+	pending_review: CardMetrics
+
 
 class MonthlyData(BaseModel):
 	facilities: int

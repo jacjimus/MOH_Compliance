@@ -8,16 +8,22 @@
 // });
 
 frappe.ui.form.on("Compliance Issue", {
-    refresh: function(frm) {
+    refresh: function (frm) {
         frappe.call({
             method: "compliance_360.api.configurations.combine_configurations_status",
-            callback: function(r) {
+            callback: function (r) {
                 if (r.message) {
                     let response = r.message;
-                    frm.set_df_property("issue_status", "options", ["", ...response["compliance_issue_status"]]);
-                    frm.set_df_property("non_compliance_type", "options", ["", ...response["non_compliance_type"]]);
+                    frm.set_df_property("issue_status", "options", [
+                        "",
+                        ...response["compliance_issue_status"],
+                    ]);
+                    frm.set_df_property("non_compliance_type", "options", [
+                        "",
+                        ...response["non_compliance_type"],
+                    ]);
                 }
-            }
+            },
         });
-    }
+    },
 });
