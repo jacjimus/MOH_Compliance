@@ -80,7 +80,7 @@ def get_license_helper(
 
 	elif license_record_type == RecordLicenseType.PROFESSIONAL.value:
 		for license in licenses:
-			if license.get("facility_registration_number") == registration_number:
+			if license.get("professional_record_id") == registration_number and license.get("is_active"):
 				return LicenseRecord(**license)
 
 
@@ -101,6 +101,7 @@ def get_licenses_helper(
 			license_status = license_doc.get("license_status", None)
 			license_type = license_doc.get("license_type", None)
 			is_archived = bool(license_doc.get("is_archived", False))
+			is_active = bool(license_doc.get("is_active", False))
 			date_of_issuance = license_doc.get("license_start_date", None)
 			expiry_date = license_doc.get("license_end_date", None)
 			professional_record_id = license_doc.get("professional_record_id", None)
@@ -123,6 +124,7 @@ def get_licenses_helper(
 								license_type=license_type,
 								payment_status=pay_status,
 								is_archived=is_archived,
+								is_active=is_active,
 								category_of_practice=category_of_practice,
 								license_fee_paid=license_fee_paid,
 								professional_record_id=professional_record_id,
@@ -130,6 +132,7 @@ def get_licenses_helper(
 							)
 						)
 				else:
+					# county = frappe.get_value("Facility Record", facility_record_id, "county")
 					licenses.append(
 						LicenseRecord(
 							license_number=license_ref,
@@ -139,6 +142,8 @@ def get_licenses_helper(
 							license_type=license_type,
 							payment_status=pay_status,
 							is_archived=is_archived,
+							is_active=is_active,
+							# county=county,
 							category_of_practice=category_of_practice,
 							license_fee_paid=license_fee_paid,
 							professional_record_id=professional_record_id,
@@ -198,11 +203,6 @@ def get_data_response(**kwargs: dict) -> tuple[list[any], int]:
 			license = get_license_helper(
 				licenses, i_record.get("name", None), RecordLicenseType.FACILITY.value
 			)
-			# dict(
-			# 	i_record=i_record.get("name", None),
-			# 	licenses=licenses,
-			# 	license=license,
-			# )
 
 			if minimize:
 				item_records.append(
@@ -260,6 +260,7 @@ def get_data_response(**kwargs: dict) -> tuple[list[any], int]:
 
 		if record_type == RecordLicenseType.PROFESSIONAL.value:
 			i_record = frappe.get_doc("Professional Record", item)
+
 			i_licenses = i_record.get("licenses", [])
 
 			licenses = get_licenses_helper(
@@ -269,44 +270,60 @@ def get_data_response(**kwargs: dict) -> tuple[list[any], int]:
 				licenses, i_record.get("name", None), RecordLicenseType.PROFESSIONAL.value
 			)
 
+			category_of_practice = (
+				license.get("category_of_practice", None)
+				if license and license.get("category_of_practice", None)
+				else i_record.get("type_of_practice", None)
+			)
+
 			if minimize:
 				item_records.append(
 					HealthProfessional(
 						full_name=i_record.get("full_name", None),
-						license_number=i_record.get("license_number", None),
-						identification_number=i_record.get("identification_number", None),
 						registration_number=i_record.get("registration_number", None),
+						category_of_practice=category_of_practice,  # Should be category of practice of active license if not fallback to type of practice
 						affiliations=get_professional_affiliations(i_record.get("name")),
-						license_type=license.get("license_type")
-						if license and "license_type" in license
-						else None,
 						status=license.get("license_status")
 						if license and "license_status" in license
 						else None,
-						is_archived=bool(license.get("is_archived"))
-						if license and "is_archived" in license
-						else False,
+						# is_archived=bool(license.get("is_archived"))
+						# if license and "is_archived" in license
+						# else False,
 					)
 				)
 
 			else:
 				item_records.append(
 					HealthProfessionalDetail(
+						# dict(
+						# 	i_record=i_record,
+						# 	license=license,
+						# 	licenses=licenses,
+						# )
 						full_name=i_record.get("full_name", None),
 						email=i_record.get("email_address", None),
+						category_of_practice=category_of_practice,
 						phone=i_record.get("phone_number", None),
+						license_number=license.get("license_number", None)
+						if license and "license_number" in license
+						else None,
+						license_type=license.get("license_type")
+						if license and "license_type" in license
+						else None,
+						county=i_record.get("county", None),
 						address=i_record.get("postal_address", None),
 						identification_type=i_record.get("identification_type", None),
 						identification_number=i_record.get("identification_number", None),
 						totalry=i_record.get("totalry", None),  # @James Why do we have this field?
 						nationality=i_record.get("nationality", None),
 						totaly=i_record.get("totaly", None),  # @James Why do we have this field?
-						status=license.get("license_status") if license else None,
+						status=license.get("license_status")
+						if license and "license_status" in license
+						else None,
 						registration_number=i_record.get("registration_number", None),
 						degree=i_record.get("degree", None),
 						institute_of_graduation=i_record.get("institute_of_graduation", None),
-						category_of_practice=license.get("category_of_practice") if license else None,
-						place_of_practice=license.get("place_of_practice") if license else None,
+						place_of_practice=i_record.get("place_of_practice", None),
 						affiliations=get_professional_affiliations(i_record.get("name")),
 						licenses=licenses,
 						active=bool(i_record.get("active", None)),

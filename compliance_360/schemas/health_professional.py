@@ -15,27 +15,26 @@ class ProfessionalAffiliation(TypedDict):
 
 class HealthProfessional(TypedDict):
 	full_name: str | None
-	license_number: str | None
-	identification_type: str | None
-	identification_number: str | None
 	registration_number: str | None
-	license_type: str | None
+	category_of_practice: str | None
 	affiliations: Any | None
 	status: str | None
 	# is_archived: bool
 
 
 class HealthProfessionalDetail(HealthProfessional):
+	identification_type: str | None
+	identification_number: str | None
+	license_number: str | None
+	license_type: str | None
 	email: str | None
 	phone: str | None
 	address: str | None
 	country: str | None
 	nationality: str | None
 	county: str | None
-	registration_number: str | None
 	category_of_practice: str | None
 	institute_of_graduation: str | None
-	category_of_practice: str | None
 	degree: str | None
 	place_of_practice: str | None
 	licenses: list[LicenseRecord]

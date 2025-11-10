@@ -17,6 +17,7 @@ class LicenseRecord(TypedDict):
 	professional_record_id: str | None
 	facility_record_id: str | None
 	is_archived: bool
+	is_active: bool
 	comments: str | None
 	license_actioned: str | None
 	reporting_channel: str | None

@@ -65,17 +65,20 @@ def get_health_professionals(**kwargs):
 
 	response = []
 	try:
-		professionals = get_data(
+		professionals, total = get_data(
 			filters=health_professional_filters,
 			page_size=page_size,
 			start=start,
 			record_type=RecordLicenseType.PROFESSIONAL.value,
 		)
+		if health_professional_filters:
+			total = len(professionals)
 		response, total_count = get_data_response(
 			filters=health_professional_filters,
 			items=professionals,
 			record_type=RecordLicenseType.PROFESSIONAL.value,
 			minimize=minimize,
+			total_count=total,
 		)
 
 		if debug_mode:
@@ -138,7 +141,7 @@ def update_health_professional(**kwargs):
 	nationality = parse_param(kwargs.get("nationality"))
 	county = parse_param(kwargs.get("county"))
 	registration_number = parse_param(kwargs.get("registration_number"), preserve_case=False)
-	parse_param(kwargs.get("category_of_practice"))
+	# category_of_practice = parse_param(kwargs.get("category_of_practice"))
 	institute_of_graduation = parse_param(kwargs.get("institute_of_graduation"))
 	degree = parse_param(kwargs.get("degree"))
 	place_of_practice = parse_param(kwargs.get("place_of_practice"))
