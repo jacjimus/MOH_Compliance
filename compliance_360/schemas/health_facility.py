@@ -2,13 +2,12 @@ from typing import TypedDict
 
 
 class HealthFacility(TypedDict):
-	facility_id: str
+	registration_number: str
 	facility_name: str
 	facility_type: str | None
 	owner: str | None
 	facility_category: str | None
 	license_status: str | None
-	payment_status: str | None
 	is_archived: bool
 
 

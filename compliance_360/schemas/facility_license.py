@@ -23,5 +23,5 @@ class FacilityLicense(BaseModel):
 		return value
 
 
-# class FacilityLicenseDetail(TypedDict):  # Should inherit from FacilityLicense
-# 	facility_licenses: list[Any] | str
+class FacilityLicenseDetail(FacilityLicense):
+	facility_registration_number: str | None = Field(default=None)
