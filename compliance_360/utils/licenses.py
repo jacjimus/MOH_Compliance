@@ -172,7 +172,7 @@ def get_data_response(**kwargs: dict) -> tuple[list[any], int]:
 	minimize = kwargs.get("minimize", False)
 	filters = kwargs.get("filters", {})
 
-	total_total = len(items)
+	total_total = kwargs.get("total_count", 0)
 	item_records = []
 	record_type = parse_param(record_type)
 	license_filters = {}
@@ -316,12 +316,13 @@ def get_data_response(**kwargs: dict) -> tuple[list[any], int]:
 	return (item_records, total_total)
 
 
-def get_data(**kwargs: dict) -> list[ItemRecord]:
+def get_data(**kwargs: dict) -> tuple[list[ItemRecord], int]:
 	record_type = parse_param(kwargs.get("record_type"), RecordLicenseType.FACILITY)
 	filters = kwargs.get("filters", {})
 	start = kwargs.get("start", 0)
 	page_size = kwargs.get("page_size", 10)
 	kwargs.get("minimize", False)
+	total_count = 0
 
 	items = []
 	if record_type == RecordLicenseType.FACILITY.value:
@@ -340,6 +341,8 @@ def get_data(**kwargs: dict) -> list[ItemRecord]:
 				limit_page_length=page_size,
 			)
 
+			total_count = len(items)
+
 		# Filter Facility Record by license type
 		elif filters and "license_type" in filters:
 			facility_ids = frappe.get_list("License Records", fields=["facility_record_id"], filters=filters)
@@ -353,6 +356,20 @@ def get_data(**kwargs: dict) -> list[ItemRecord]:
 				limit_start=start,
 				limit_page_length=page_size,
 			)
+			total_count = len(items)
+		elif filters and "facility_id" in filters:
+			facility_ids = frappe.get_list("License Records", fields=["facility_record_id"], filters=filters)
+
+			items = frappe.get_list(
+				"Facility Record",
+				fields=["name"],
+				filters={
+					"hie_facility_id": ("in", [i.get("facility_record_id", None) for i in facility_ids])
+				},
+				limit_start=start,
+				limit_page_length=page_size,
+			)
+			total_count = len(items)
 		# Filter Facility Record by is_archived
 		elif filters and "is_archived" in filters:
 			facility_ids = frappe.get_list("License Records", fields=["facility_record_id"], filters=filters)
@@ -366,6 +383,7 @@ def get_data(**kwargs: dict) -> list[ItemRecord]:
 				limit_start=start,
 				limit_page_length=page_size,
 			)
+			total_count = len(items)
 
 		elif filters and "license_number" in filters:
 			facility_ids = frappe.get_list("License Records", fields=["facility_record_id"], filters=filters)
@@ -379,7 +397,10 @@ def get_data(**kwargs: dict) -> list[ItemRecord]:
 				limit_start=start,
 				limit_page_length=page_size,
 			)
+			total_count = len(items)
+
 		else:
+			total_count = frappe.db.count("Facility Record")
 			items = frappe.get_list(
 				"Facility Record",
 				fields=["name"],
@@ -402,6 +423,7 @@ def get_data(**kwargs: dict) -> list[ItemRecord]:
 				limit_start=start,
 				limit_page_length=page_size,
 			)
+			total_count = len(items)
 		# Filter Professional Record by license type
 		elif filters and "license_type" in filters:
 			professional_ids = frappe.get_list(
@@ -415,6 +437,7 @@ def get_data(**kwargs: dict) -> list[ItemRecord]:
 				limit_start=start,
 				limit_page_length=page_size,
 			)
+			total_count = len(items)
 		# Filter Professional Record by license is_archived
 		elif filters and "is_archived" in filters:
 			professional_ids = frappe.get_list(
@@ -428,6 +451,7 @@ def get_data(**kwargs: dict) -> list[ItemRecord]:
 				limit_start=start,
 				limit_page_length=page_size,
 			)
+			total_count = len(items)
 		elif filters and "license_number" in filters:
 			professional_ids = frappe.get_list(
 				"License Records", fields=["professional_record_id"], filters=filters
@@ -439,6 +463,7 @@ def get_data(**kwargs: dict) -> list[ItemRecord]:
 				limit_start=start,
 				limit_page_length=page_size,
 			)
+			total_count = len(items)
 		elif filters and "identification_number" in filters:
 			items = frappe.get_list(
 				"Professional Record",
@@ -447,7 +472,9 @@ def get_data(**kwargs: dict) -> list[ItemRecord]:
 				limit_start=start,
 				limit_page_length=page_size,
 			)
+			total_count = len(items)
 		else:
+			total_count = frappe.db.count("Professional Record")
 			items = frappe.get_list(
 				"Professional Record",
 				fields=["name"],
@@ -455,7 +482,7 @@ def get_data(**kwargs: dict) -> list[ItemRecord]:
 				limit_start=start,
 				limit_page_length=page_size,
 			)
-	return items
+	return (items, total_count)
 
 
 def get_metrics_data(filters: dict[str, Any]) -> tuple[dict[str, int], dict[str, int]]:
