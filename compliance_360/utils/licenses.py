@@ -295,11 +295,6 @@ def get_data_response(**kwargs: dict) -> tuple[list[any], int]:
 			else:
 				item_records.append(
 					HealthProfessionalDetail(
-						# dict(
-						# 	i_record=i_record,
-						# 	license=license,
-						# 	licenses=licenses,
-						# )
 						full_name=i_record.get("full_name", None),
 						email=i_record.get("email_address", None),
 						category_of_practice=category_of_practice,
