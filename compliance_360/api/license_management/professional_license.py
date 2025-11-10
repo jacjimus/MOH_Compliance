@@ -3,18 +3,10 @@ import frappe
 from compliance_360.api.settings.config import fetch_notification_channels, fetch_professional_license_actions
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.schemas.license_record import LicenseActionEnum, LicenseRecord, LicenseStatusEnum
+from compliance_360.schemas.professional_license import ProfessionalLicense, ProfessionalLicenseDetail
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import get_license_action_dict, parse_param
 from compliance_360.utils.licenses import RecordLicenseType, get_data, get_data_response
-
-
-class ProfessionalLicense(LicenseRecord):
-	identification_type: str | None
-	identification_number: str | None
-
-
-# class Licenser(LicenseRecord):
-# 	identification_number: Optional[str]
 
 
 @frappe.whitelist()
@@ -68,6 +60,8 @@ def get_professional_licenses(**kwargs):
 				"name",
 				"license_reference",
 				"professional_record_id",
+				"license_start_date",
+				"license_end_date",
 				"license_type",
 				"license_status",
 				"payment_status",
@@ -85,13 +79,15 @@ def get_professional_licenses(**kwargs):
 
 			if minimize:
 				response.append(
-					LicenseRecord(
+					ProfessionalLicense(
 						license_number=license.get("name", None),
 						registration_number=professional.get("registration_number", None)
 						if professional
 						else None,
 						passport_number=professional.get("passport_number", None) if professional else None,
 						license_type=license.get("license_type", None),
+						date_of_issuance=license.get("license_start_date", None),
+						date_of_expiry=license.get("license_end_date", None),
 						payment_status=license.get("payment_status", None),
 						license_status=license.get("license_status", None),
 						is_archived=bool(license.get("is_archived", False)),
@@ -99,8 +95,19 @@ def get_professional_licenses(**kwargs):
 				)
 			else:
 				response.append(
-					ProfessionalLicense(
+					ProfessionalLicenseDetail(
 						license_number=license.get("name", None),
+						name=professional.get("full_name", None) if professional else None,
+						address=professional.get("postal_address", None) if professional else None,
+						email=professional.get("email_address", None) if professional else None,
+						phone=professional.get("phone_number", None) if professional else None,
+						country=professional.get("country", None) if professional else None,
+						county=professional.get("county", None) if professional else None,
+						category=professional.get("type_of_practice", None) if professional else None,
+						degree=professional.get("degree", None) if professional else None,
+						place_of_practice=professional.get("place_of_practice", None)
+						if professional
+						else None,
 						registration_number=professional.get("registration_number", None)
 						if professional
 						else None,
@@ -111,6 +118,8 @@ def get_professional_licenses(**kwargs):
 						identification_number=professional.get("identification_number", None)
 						if professional
 						else None,
+						date_of_issuance=license.get("license_start_date", None),
+						date_of_expiry=license.get("license_end_date", None),
 						license_type=license.get("license_type", None),
 						payment_status=license.get("payment_status", None),
 						license_status=license.get("license_status", None),
