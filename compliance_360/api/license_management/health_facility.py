@@ -54,16 +54,20 @@ def get_health_facilities(**kwargs):
 		health_facility_filters["is_archived"] = is_archived
 
 	response = []
-
 	try:
-		facilities = get_data(
+		facilities, total = get_data(
 			filters=health_facility_filters,
 			page_size=page_size,
 			start=start,
 			record_type=RecordLicenseType.FACILITY.value,
 		)
+		if health_facility_filters:
+			total = len(facilities)
 		response, total_count = get_data_response(
-			items=facilities, record_type=RecordLicenseType.FACILITY.value, minimize=minimize
+			items=facilities,
+			record_type=RecordLicenseType.FACILITY.value,
+			minimize=minimize,
+			total_count=total,
 		)
 
 		if debug_mode:

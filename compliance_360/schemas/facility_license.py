@@ -8,6 +8,7 @@ from compliance_360.schemas.license_record import LicenseRecord
 
 class FacilityLicense(BaseModel):
 	license_number: str | None = Field(default=None)
+	registration_number: str | None = Field(default=None)
 	category: str | None = Field(default=None)
 	license_type: str | None = Field(default=None)
 	date_of_issuance: str | None = Field(default=None)
