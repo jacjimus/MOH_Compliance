@@ -233,11 +233,14 @@ def get_data_response(**kwargs: dict) -> tuple[list[any], int]:
 						department=i_record.get("department", None),
 						keph_level=i_record.get("keph_level", None),
 						facility_code=i_record.get("facility_code", None),
-						numbers_of_beds=i_record.get("numbers_of_beds", None),
+						hie_facility_id=i_record.get("hie_facility_id", None),
+						number_of_beds=int(i_record.get("number_of_beds", 0))
+						if i_record.get("number_of_beds", None)
+						else None,
 						industry=i_record.get("industry", None),
 						registration_fee=i_record.get("registration_fee", None),
-						expiration_date=i_record.get("expiration_date", None).isoformat()
-						if isinstance(i_record.get("expiration_date", None), datetime | date)
+						expiration_date=i_record.get("expiry_date", None).isoformat()
+						if isinstance(i_record.get("expiry_date", None), datetime | date)
 						else None,
 						regulatory_body=i_record.get("regulatory_body", None),
 						facility_licenses=licenses,

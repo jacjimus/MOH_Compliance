@@ -12,9 +12,10 @@ class HealthFacility(TypedDict):
 
 
 class HealthFacilityDetail(HealthFacility):
+	hie_facility_id: str | None
+	facility_code: str | None
 	department: str | None
 	keph_level: str | None
-	facility_code: str | None
 	registration_fee: str | None
 	expiration_date: str | None
 	regulatory_body: str | None
@@ -30,5 +31,5 @@ class HealthFacilityDetail(HealthFacility):
 	open_whole_day: bool
 	open_weekends: bool
 	open_public_holiday: bool
-	numbers_of_beds: str | None
+	number_of_beds: int | None
 	industry: str | None
