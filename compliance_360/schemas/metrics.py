@@ -12,6 +12,9 @@ class CardMetrics(BaseModel):
 	total: int | None = Field(default=0)
 	trend_direction: str = Field(default="neutral")
 	trend_value: float | None = Field(default=0.0)
+class HealthWorkers(BaseModel):
+    affiliated:int | None = Field(default=0)
+    non_affiliated:int | None = Field(default=0)
 
 class ComplianceCardMetrics(BaseModel):
     overall: CardMetrics
@@ -46,6 +49,7 @@ class MainDashboardMetrics(BaseModel):
 	licensed_applicants: CardMetrics
 	unlicensed_applicants: CardMetrics
 	health_professionals: CardMetrics
+	health_workers: HealthWorkers
 	health_facilities: CardMetrics
 	facility_licenses: LicenseMetrics
 	professional_licenses: LicenseMetrics
