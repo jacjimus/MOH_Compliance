@@ -3,7 +3,7 @@ import json
 import frappe
 
 from compliance_360.api.settings.config import fetch_facility_license_actions
-from compliance_360.schemas.facility_license import FacilityLicense, FacilityLicenseDetail
+from compliance_360.schemas.facility_license import FacilityLicense
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.schemas.license_record import LicenseActionEnum, LicenseRecord, LicenseStatusEnum
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
@@ -25,8 +25,8 @@ def get_health_facility_licenses(**kwargs):
 	facility_name = parse_param(payload.get("facility_name"))
 	license_id = parse_param(payload.get("id"))
 	license_status = parse_param(payload.get("status"))
-	facility_id = parse_param(payload.get("registration_number"))
-	minimize = parse_param(payload.get("minimize"), False)
+	registration_number = parse_param(payload.get("registration_number"))
+	# minimize = parse_param(payload.get("minimize"), False)
 	is_archived = parse_param(payload.get("is_archived"), False)
 
 	debug_mode = parse_param(payload.get("debug_mode"), False)
@@ -57,8 +57,8 @@ def get_health_facility_licenses(**kwargs):
 		filters["license_status"] = license_status
 	if is_archived:
 		filters["is_archived"] = is_archived
-	if facility_id:
-		filters["facility_record_id"] = facility_id
+	if registration_number:
+		filters["facility_record_id"] = registration_number
 	else:
 		filters["facility_record_id"] = ["is", "set"]
 
@@ -69,6 +69,8 @@ def get_health_facility_licenses(**kwargs):
 				"name",
 				"license_reference",
 				"facility_record_id",
+				"license_start_date",
+				"license_end_date",
 				"license_type",
 				"license_status",
 				"payment_status",
@@ -83,40 +85,21 @@ def get_health_facility_licenses(**kwargs):
 
 		for license in licenses:
 			facility_record_id = license.get("facility_record_id", None)
+			# facility_licenses = []
 			if frappe.db.exists("Facility Record", facility_record_id):
 				facility = frappe.get_doc("Facility Record", facility_record_id)
-
-			if minimize:
-				response.append(
-					FacilityLicense(
-						facility_name=facility.get("facility_name", None),
-						facility_id=facility.get("facility_record_id", None) if facility else None,
-						license_number=license.get("name", None),
-						category=facility.get("facility_category", None) if facility else None,
-						owner=facility.get("facility_owner", None) if facility else None,
-						facility_type=facility.get("facility_type", None) if facility else None,
-						payment_status=license.get("payment_status", None),
-						status=license.get("license_status", None),
-						is_archived=bool(license.get("is_archived", False)),
-					)
-				)
-			else:
-				response.append(
-					FacilityLicenseDetail(
-						facility_name=facility.get("facility_name", None),
-						facility_id=facility.get("name", None) if facility else None,
-						license_number=license.get("name", None),
-						category=facility.get("facility_category", None) if facility else None,
-						owner=facility.get("facility_owner", None) if facility else None,
-						facility_type=facility.get("facility_type", None) if facility else None,
-						payment_status=license.get("payment_status", None),
-						status=license.get("license_status", None),
-						is_archived=bool(license.get("is_archived", False)),
-						facility_licenses=facility.get("facility_licenses", [])
-						if debug_mode
-						else frappe.as_json(facility.get("facility_licenses", [])),
-					)
-				)
+			response.append(
+				FacilityLicense(
+					license_number=license.get("name", None),
+					category=facility.get("facility_category", None) if facility else None,
+					license_type=license.get("license_type", None),
+					date_of_issuance=license.get("license_start_date", None),
+					date_of_expiry=license.get("license_end_date", None),
+					payment_status=license.get("payment_status", None),
+					status=license.get("license_status", None),
+					is_archived=bool(license.get("is_archived", False)),
+				).model_dump()
+			)
 
 		total_count = len(response)
 

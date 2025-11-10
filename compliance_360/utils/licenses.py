@@ -7,7 +7,6 @@ import frappe
 from frappe.desk.reportview import execute
 
 from compliance_360.api.metrics.compliance_issue import compute_trend
-from compliance_360.schemas.facility_license import FacilityLicense, FacilityLicenseDetail
 from compliance_360.schemas.health_facility import HealthFacility, HealthFacilityDetail
 from compliance_360.schemas.health_professional import (
 	HealthProfessional,
@@ -172,7 +171,7 @@ def get_licenses_helper(
 	return licenses
 
 
-def get_data_response(**kwargs: dict) -> tuple[list[FacilityLicenseDetail | HealthProfessionalDetail], int]:
+def get_data_response(**kwargs: dict) -> tuple[list[any], int]:
 	items = kwargs.get("items", [])
 	record_type = kwargs.get("record_type", RecordLicenseType.FACILITY.value)
 	minimize = kwargs.get("minimize", False)
