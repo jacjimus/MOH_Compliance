@@ -220,7 +220,7 @@ def update_facility_license(**kwargs):
 
 		if license_action == LicenseActionEnum.REVIEW.value:
 			license.license_actioned = license_action
-			license.license_status = LicenseStatusEnum.REVIEWED.value
+			license.license_status = LicenseStatusEnum.IN_REVIEW.value
 
 		if license_action == LicenseActionEnum.RENEWAL_REVIEW.value:
 			license.license_actioned = license_action

@@ -11,15 +11,14 @@ from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import parse_param
 
+# @frappe.whitelist()
+# @auth_required()
+# def fetch_facilities():
+# 	return frappe.get_list("Facility Record", fields=["name"])
+
 
 @frappe.whitelist()
-@auth_required()
-def fetch_facilities():
-	return frappe.get_list("Facility Record", fields=["name"])
-
-
-@frappe.whitelist()
-@auth_required()
+# @auth_required()
 def fetch_issues(**kwargs):
 	payload = kwargs
 	payload.pop("cmd", None)
