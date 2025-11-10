@@ -2,20 +2,20 @@ from typing import TypedDict
 
 
 class HealthFacility(TypedDict):
-	facility_id: str
+	registration_number: str
 	facility_name: str
 	facility_type: str | None
 	owner: str | None
 	facility_category: str | None
 	license_status: str | None
-	payment_status: str | None
 	is_archived: bool
 
 
 class HealthFacilityDetail(HealthFacility):
+	hie_facility_id: str | None
+	facility_code: str | None
 	department: str | None
 	keph_level: str | None
-	facility_code: str | None
 	registration_fee: str | None
 	expiration_date: str | None
 	regulatory_body: str | None
@@ -31,5 +31,5 @@ class HealthFacilityDetail(HealthFacility):
 	open_whole_day: bool
 	open_weekends: bool
 	open_public_holiday: bool
-	numbers_of_beds: str | None
+	number_of_beds: int | None
 	industry: str | None

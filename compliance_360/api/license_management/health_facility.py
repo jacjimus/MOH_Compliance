@@ -1,7 +1,7 @@
 import frappe
 
 from compliance_360.api.settings.config import fetch_facility_license_actions
-from compliance_360.schemas.facility_license import FacilityLicense, FacilityLicenseDetail
+from compliance_360.schemas.facility_license import FacilityLicense
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.schemas.license_record import LicenseActionEnum, LicenseRecord, LicenseStatusEnum
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption

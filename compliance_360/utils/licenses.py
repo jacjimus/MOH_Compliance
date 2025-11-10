@@ -7,7 +7,7 @@ import frappe
 from frappe.desk.reportview import execute
 
 from compliance_360.api.metrics.compliance_issue import compute_trend
-from compliance_360.schemas.facility_license import FacilityLicense, FacilityLicenseDetail
+from compliance_360.schemas.facility_license import FacilityLicenseDetail
 from compliance_360.schemas.health_facility import HealthFacility, HealthFacilityDetail
 from compliance_360.schemas.health_professional import (
 	HealthProfessional,
@@ -75,15 +75,13 @@ def get_license_helper(
 
 	if license_record_type == RecordLicenseType.FACILITY.value:
 		for license in licenses:
-			if license.get("facility_record_id") == registration_number:
+			if license.get("facility_registration_number") == registration_number:
 				return LicenseRecord(**license)
 
 	elif license_record_type == RecordLicenseType.PROFESSIONAL.value:
 		for license in licenses:
-			if license.get("professional_record_id") == registration_number:
+			if license.get("facility_registration_number") == registration_number:
 				return LicenseRecord(**license)
-
-	return None
 
 
 def get_licenses_helper(
@@ -103,16 +101,8 @@ def get_licenses_helper(
 			license_status = license_doc.get("license_status", None)
 			license_type = license_doc.get("license_type", None)
 			is_archived = bool(license_doc.get("is_archived", False))
-			date_of_issuance = (
-				license_doc.get("license_start_date", None).isoformat()
-				if isinstance(license_doc.get("license_start_date", None), date | datetime)
-				else None
-			)
-			expiry_date = (
-				license_doc.get("license_end_date", None).isoformat()
-				if isinstance(license_doc.get("license_end_date", None), date | datetime)
-				else None
-			)
+			date_of_issuance = license_doc.get("license_start_date", None)
+			expiry_date = license_doc.get("license_end_date", None)
 			professional_record_id = license_doc.get("professional_record_id", None)
 			facility_record_id = license_doc.get("facility_record_id", None)
 			pay_status = license_doc.get("payment_status", None)
@@ -156,23 +146,27 @@ def get_licenses_helper(
 						)
 					)
 			elif license_record_type == RecordLicenseType.FACILITY.value:
+				facility_category = frappe.get_value(
+					"Facility Record", facility_record_id, "facility_category"
+				)
 				licenses.append(
-					LicenseRecord(
+					FacilityLicenseDetail(
 						license_number=license_ref,
-						license_status=license_status,
-						payment_status=pay_status,
+						facility_registration_number=facility_record_id,
+						category=facility_category,
 						license_type=license_type,
-						facility_record_id=facility_record_id,
-						category_of_practice=category_of_practice,
+						date_of_issuance=date_of_issuance,
+						date_of_expiry=expiry_date,
+						payment_status=pay_status,
 						is_archived=is_archived,
-						comment=comments,
-					)
+						status=license_status,
+					).model_dump()
 				)
 
 	return licenses
 
 
-def get_data_response(**kwargs: dict) -> tuple[list[FacilityLicenseDetail | HealthProfessionalDetail], int]:
+def get_data_response(**kwargs: dict) -> tuple[list[any], int]:
 	items = kwargs.get("items", [])
 	record_type = kwargs.get("record_type", RecordLicenseType.FACILITY.value)
 	minimize = kwargs.get("minimize", False)
@@ -204,21 +198,21 @@ def get_data_response(**kwargs: dict) -> tuple[list[FacilityLicenseDetail | Heal
 			license = get_license_helper(
 				licenses, i_record.get("name", None), RecordLicenseType.FACILITY.value
 			)
-			# return (dict(debug=i_record), 0)
+			# dict(
+			# 	i_record=i_record.get("name", None),
+			# 	licenses=licenses,
+			# 	license=license,
+			# )
+
 			if minimize:
 				item_records.append(
 					HealthFacility(
-						facility_id=i_record.get("hie_facility_id", None),
+						registration_number=i_record.get("name", None),
 						facility_name=i_record.get("facility_name", None),
 						facility_category=i_record.get("facility_category", None),
 						owner=i_record.get("facility_owner", None),
 						facility_type=i_record.get("facility_type", None),
-						payment_status=license.get("payment_status")
-						if license and "payment_status" in license
-						else None,
-						license_status=license.get("license_status")
-						if license and "license_status" in license
-						else None,
+						license_status=license.get("status") if license and "status" in license else None,
 						is_archived=bool(license.get("is_archived"))
 						if license and "is_archived" in license
 						else False,
@@ -227,28 +221,26 @@ def get_data_response(**kwargs: dict) -> tuple[list[FacilityLicenseDetail | Heal
 			else:
 				item_records.append(
 					HealthFacilityDetail(
-						facility_id=i_record.get("hie_facility_id", None),
+						registration_number=i_record.get("name", None),
 						facility_name=i_record.get("facility_name", None),
 						facility_category=i_record.get("facility_category", None),
 						owner=i_record.get("facility_owner", None),
 						facility_type=i_record.get("facility_type", None),
-						payment_status=license.get("payment_status")
-						if license and "payment_status" in license
-						else None,
-						license_status=license.get("license_status")
-						if license and "license_status" in license
-						else None,
+						license_status=license.get("status") if license and "status" in license else None,
 						is_archived=bool(license.get("is_archived"))
 						if license and "is_archived" in license
 						else False,
 						department=i_record.get("department", None),
 						keph_level=i_record.get("keph_level", None),
 						facility_code=i_record.get("facility_code", None),
-						numbers_of_beds=i_record.get("numbers_of_beds", None),
+						hie_facility_id=i_record.get("hie_facility_id", None),
+						number_of_beds=int(i_record.get("number_of_beds", 0))
+						if i_record.get("number_of_beds", None)
+						else None,
 						industry=i_record.get("industry", None),
 						registration_fee=i_record.get("registration_fee", None),
-						expiration_date=i_record.get("expiration_date", None).isoformat()
-						if isinstance(i_record.get("expiration_date", None), datetime | date)
+						expiration_date=i_record.get("expiry_date", None).isoformat()
+						if isinstance(i_record.get("expiry_date", None), datetime | date)
 						else None,
 						regulatory_body=i_record.get("regulatory_body", None),
 						facility_licenses=licenses,
@@ -306,9 +298,9 @@ def get_data_response(**kwargs: dict) -> tuple[list[FacilityLicenseDetail | Heal
 						address=i_record.get("postal_address", None),
 						identification_type=i_record.get("identification_type", None),
 						identification_number=i_record.get("identification_number", None),
-						totalry=i_record.get("totalry", None),
+						totalry=i_record.get("totalry", None),  # @James Why do we have this field?
 						nationality=i_record.get("nationality", None),
-						totaly=i_record.get("totaly", None),
+						totaly=i_record.get("totaly", None),  # @James Why do we have this field?
 						status=license.get("license_status") if license else None,
 						registration_number=i_record.get("registration_number", None),
 						degree=i_record.get("degree", None),

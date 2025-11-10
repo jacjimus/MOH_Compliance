@@ -1,20 +1,27 @@
-# from pydantic import BaseModel
-from typing import Any, TypedDict
+from datetime import date, datetime
+from typing import TypedDict
+
+from pydantic import BaseModel, Field, field_validator
 
 from compliance_360.schemas.license_record import LicenseRecord
 
 
-class FacilityLicense(TypedDict):
-	facility_name: str | None
-	facility_id: str | None
-	license_number: str | None
-	category: str | None
-	owner: str | None
-	facility_type: str | None
-	payment_status: str | None
-	status: str | None
+class FacilityLicense(BaseModel):
+	license_number: str | None = Field(default=None)
+	category: str | None = Field(default=None)
+	license_type: str | None = Field(default=None)
+	date_of_issuance: str | None = Field(default=None)
+	date_of_expiry: str | None = Field(default=None)
+	payment_status: str | None = Field(default=None)
+	status: str | None = Field(default=None)
 	is_archived: bool
 
+	@field_validator("date_of_expiry", "date_of_issuance", mode="before")
+	def convert_date(cls, value: str | None) -> str | None:
+		if isinstance(value, (date, datetime)):
+			return value.isoformat()
+		return value
 
-class FacilityLicenseDetail(TypedDict):  # Should inherit from FacilityLicense
-	facility_licenses: list[Any] | str
+
+class FacilityLicenseDetail(FacilityLicense):
+	facility_registration_number: str | None = Field(default=None)

@@ -8,9 +8,10 @@
  "field_order": [
   "license_reference",
   "license_status",
-  "payment_status",
+  "license_type",
   "column_break_cdxr",
   "license_grouping",
+  "payment_status",
   "license_details_section",
   "licensing_body",
   "license_start_date",
@@ -24,7 +25,6 @@
   "reporting_channel",
   "tab_break_b1xw",
   "category_of_practice",
-  "license_type",
   "column_break_ausm",
   "professional_record_id",
   "tab_break_07yw",
@@ -65,7 +65,8 @@
   {
    "fieldname": "license_type",
    "fieldtype": "Select",
-   "label": "License Type"
+   "label": "License Type",
+   "reqd": 1
   },
   {
    "fieldname": "tab_break_b1xw",
@@ -164,7 +165,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-11-07 11:17:16.043508",
+ "modified": "2025-11-10 15:16:34.237101",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "License Records",
