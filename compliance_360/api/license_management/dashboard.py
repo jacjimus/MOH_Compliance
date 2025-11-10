@@ -1,17 +1,13 @@
 import frappe
-from compliance_360.schemas.metrics import (
-	CardMetrics,
-	LicenseMetrics,
-	DashboardLicenseMetrics
-)
-from compliance_360.schemas.license_record import LicenseStatusEnum
+
 from compliance_360.schemas.format_response import api_response_formatter
+from compliance_360.schemas.license_record import LicenseStatusEnum
+from compliance_360.schemas.metrics import CardMetrics, DashboardLicenseMetrics, LicenseMetrics
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
-from compliance_360.utils.metrics import compute_license_metrics
 from compliance_360.utils.common import parse_param
-from compliance_360.utils.licenses import RecordLicenseType, get_data
+from compliance_360.utils.licenses import RecordLicenseType, get_data, get_metrics_data
 from compliance_360.utils.licenses import get_data_response as get_data_response
-from compliance_360.utils.licenses import get_metrics_data
+from compliance_360.utils.metrics import compute_license_metrics
 
 
 @frappe.whitelist()
@@ -19,7 +15,7 @@ def fetch_metrics(**kwargs):
 	kwargs.pop("cmd", None)
 
 	license_type = parse_param(kwargs.get("license_type", "all"), preserve_case=False)
-	period = kwargs.get("period", "monthly")
+	# period = kwargs.get("period", "monthly")
 	debug_mode = int(kwargs.get("debug_mode"))
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 
@@ -30,10 +26,10 @@ def fetch_metrics(**kwargs):
 		return
 
 	# Determine period in days
-	if period and period.lower() == "weekly":
-		period_days = 7
-	else:
-		period_days = 30
+	# if period and period.lower() == "weekly":
+	# 	period_days = 7
+	# else:
+	# 	period_days = 30
 
 	try:
 		response_data = {}
@@ -46,7 +42,14 @@ def fetch_metrics(**kwargs):
 
 			_build_filters["license_grouping"] = license_type
 		# Get professional metrics if requested
-		total_licenses,approved_licenses,denied_licenses,expired_licenses,in_review_licenses,suspended_licenses = get_metrics_data(_build_filters)
+		(
+			total_licenses,
+			approved_licenses,
+			denied_licenses,
+			expired_licenses,
+			in_review_licenses,
+			suspended_licenses,
+		) = get_metrics_data(_build_filters)
 
 		metrics = LicenseMetrics(
 			total_licenses=CardMetrics(**total_licenses),
@@ -58,14 +61,9 @@ def fetch_metrics(**kwargs):
 		)
 		response_data["license_metrics"] = metrics.model_dump()
 
-
 		# Return response with optional encryption
 		if debug_mode:
-			return api_response_formatter(
-				success=True,
-				data=response_data,
-				status_code=200
-			)
+			return api_response_formatter(success=True, data=response_data, status_code=200)
 
 		# Require agent header for encryption
 		if not agent:
@@ -73,20 +71,12 @@ def fetch_metrics(**kwargs):
 			frappe.local.response["error"] = "Failed to authorize the request."
 			return
 
-		encrypted_response = PIIEncryptionDecryption(
-			payload=response_data,
-			agent=agent
-		).encrypt_payload()
+		encrypted_response = PIIEncryptionDecryption(payload=response_data, agent=agent).encrypt_payload()
 
-		return api_response_formatter(
-			success=True,
-			data=encrypted_response,
-			status_code=200
-		)
+		return api_response_formatter(success=True, data=encrypted_response, status_code=200)
 
 	except Exception as e:
 		frappe.log_error("Dashboard license metrics error", str(e))
 		frappe.local.response["http_status_code"] = 500
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again!"
 		return
-

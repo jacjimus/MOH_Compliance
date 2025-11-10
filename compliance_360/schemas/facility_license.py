@@ -1,18 +1,20 @@
 # from pydantic import BaseModel
+from typing import Any, TypedDict
+
 from compliance_360.schemas.license_record import LicenseRecord
-from typing import List, TypedDict, Optional, Any, Union
 
 
 class FacilityLicense(TypedDict):
-	facility_name: Optional[str]
-	facility_id: Optional[str]
-	license_number: Optional[str]
-	category: Optional[str]
-	owner: Optional[str]
-	facility_type: Optional[str]
-	payment_status: Optional[str]
-	status: Optional[str]
+	facility_name: str | None
+	facility_id: str | None
+	license_number: str | None
+	category: str | None
+	owner: str | None
+	facility_type: str | None
+	payment_status: str | None
+	status: str | None
 	is_archived: bool
 
-class FacilityLicenseDetail(TypedDict): # Should inherit from FacilityLicense
-	facility_licenses: Union[List[Any], str]
+
+class FacilityLicenseDetail(TypedDict):  # Should inherit from FacilityLicense
+	facility_licenses: list[Any] | str

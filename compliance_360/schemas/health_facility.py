@@ -1,33 +1,35 @@
-from typing import List, Optional, TypedDict
+from typing import TypedDict
+
 
 class HealthFacility(TypedDict):
-   facility_id: str
-   facility_name: str
-   facility_type: Optional[str]
-   owner: Optional[str]
-   facility_category: Optional[str]
-   license_status: Optional[str]
-   payment_status: Optional[str]
-   is_archived: bool
+	facility_id: str
+	facility_name: str
+	facility_type: str | None
+	owner: str | None
+	facility_category: str | None
+	license_status: str | None
+	payment_status: str | None
+	is_archived: bool
+
 
 class HealthFacilityDetail(HealthFacility):
-   department: Optional[str]
-   keph_level: Optional[str]
-   facility_code: Optional[str]
-   registration_fee: Optional[str]
-   expiration_date: Optional[str]
-   regulatory_body: Optional[str]
-   facility_licenses: List[str]
-   county: Optional[str]
-   sub_county: Optional[str]
-   ward: Optional[str]
-   constituency: Optional[str]
-   telephone_number: Optional[str]
-   official_email: Optional[str]
-   physical_address: Optional[str]
-   open_late_night: bool
-   open_whole_day: bool
-   open_weekends: bool
-   open_public_holiday: bool
-   numbers_of_beds: Optional[str]
-   industry: Optional[str]
+	department: str | None
+	keph_level: str | None
+	facility_code: str | None
+	registration_fee: str | None
+	expiration_date: str | None
+	regulatory_body: str | None
+	facility_licenses: list[str]
+	county: str | None
+	sub_county: str | None
+	ward: str | None
+	constituency: str | None
+	telephone_number: str | None
+	official_email: str | None
+	physical_address: str | None
+	open_late_night: bool
+	open_whole_day: bool
+	open_weekends: bool
+	open_public_holiday: bool
+	numbers_of_beds: str | None
+	industry: str | None

@@ -4,8 +4,8 @@
 import frappe
 from frappe.model.document import Document
 
-class FacilityRecord(Document):
 
+class FacilityRecord(Document):
 	def before_save(self):
 		self.hie_facility_id = self.name
 		self.facility_name = self.facility_name.upper()
@@ -16,4 +16,3 @@ class FacilityRecord(Document):
 				status = frappe.db.get_value("License Records", row.license_reference, "license_status")
 				if status:
 					row.license_status = status
-

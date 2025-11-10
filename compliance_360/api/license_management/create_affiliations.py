@@ -1,6 +1,8 @@
-from frappe import _
-import frappe
 import json
+
+import frappe
+from frappe import _
+
 
 @frappe.whitelist()
 def save_affiliations(**kwargs):
@@ -28,7 +30,7 @@ def save_affiliations(**kwargs):
 		affiliation.setdefault("affiliation_status", "Active")
 
 	# Only one affiliation per request is allowed
-	if isinstance(affiliation, (list, tuple)):
+	if isinstance(affiliation, list | tuple):
 		frappe.log_error("Only a single affiliation object is allowed", _("Create Affiliation API"))
 		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Only a single affiliation object is allowed"
@@ -62,7 +64,9 @@ def save_affiliations(**kwargs):
 					continue
 				# Basic sanitize for potential path traversal in string fields
 				if isinstance(v, str) and (".." in v or v.startswith("/") or v.startswith("~") or "\\" in v):
-					frappe.log_error(f"Potential path traversal in field '{k}': {v}", _("Create Affiliation API"))
+					frappe.log_error(
+						f"Potential path traversal in field '{k}': {v}", _("Create Affiliation API")
+					)
 					frappe.local.response["http_status_code"] = 400
 					frappe.local.response["error"] = f"Invalid value for field '{k}'"
 					raise ValueError(f"Invalid value for field '{k}'")
@@ -100,8 +104,12 @@ def save_affiliations(**kwargs):
 					if k in ("doctype", "name"):
 						continue
 					# Basic sanitize for potential path traversal in string fields
-					if isinstance(v, str) and (".." in v or v.startswith("/") or v.startswith("~") or "\\" in v):
-						frappe.log_error(f"Potential path traversal in field '{k}': {v}", _("Create Affiliation API"))
+					if isinstance(v, str) and (
+						".." in v or v.startswith("/") or v.startswith("~") or "\\" in v
+					):
+						frappe.log_error(
+							f"Potential path traversal in field '{k}': {v}", _("Create Affiliation API")
+						)
 						frappe.local.response["http_status_code"] = 400
 						frappe.local.response["error"] = f"Invalid value for field '{k}'"
 						raise ValueError(f"Invalid value for field '{k}'")
@@ -113,7 +121,7 @@ def save_affiliations(**kwargs):
 				doc.insert()
 				return {"doctype": "Professional Affiliation", "name": doc.name, "action": "created"}
 		except Exception as e:
-			frappe.log_error(f"Failed to upsert Professional Affiliation: {str(e)}", _("Create Affiliation API"))
+			frappe.log_error(f"Failed to upsert Professional Affiliation: {e!s}", _("Create Affiliation API"))
 			frappe.local.response["http_status_code"] = 500
 			frappe.local.response["error"] = "Failed to upsert Professional Affiliation"
 			raise
@@ -121,7 +129,11 @@ def save_affiliations(**kwargs):
 	results = {"actions": []}
 
 	# Extract nested objects
-	prof = affiliation.get("professional") or affiliation.get("professional_record") or affiliation.get("Professional Record")
+	prof = (
+		affiliation.get("professional")
+		or affiliation.get("professional_record")
+		or affiliation.get("Professional Record")
+	)
 	fac = affiliation.get("facility") or affiliation.get("facility_record") or affiliation.get("Facility")
 
 	# Upsert Professional Record if provided
@@ -154,13 +166,30 @@ def save_affiliations(**kwargs):
 			fac_name = affiliation.get("health_facility")
 
 	if not prof_name or not fac_name:
-		frappe.log_error("Both professional (Professional Record) and facility (Facility Record) are required to create an affiliation", _("Create Affiliation API"))
+		frappe.log_error(
+			"Both professional (Professional Record) and facility (Facility Record) are required to create an affiliation",
+			_("Create Affiliation API"),
+		)
 		frappe.local.response["http_status_code"] = 400
-		frappe.local.response["error"] = "Both professional and facility are required to create an affiliation"
+		frappe.local.response["error"] = (
+			"Both professional and facility are required to create an affiliation"
+		)
 		return
 
 	# Remove nested professional/facility payloads from affiliation payload so fields don't clash
-	aff_payload = {k: v for k, v in affiliation.items() if k not in ("professional", "professional_record", "Professional Record", "facility", "facility_record", "Facility")}
+	aff_payload = {
+		k: v
+		for k, v in affiliation.items()
+		if k
+		not in (
+			"professional",
+			"professional_record",
+			"Professional Record",
+			"facility",
+			"facility_record",
+			"Facility",
+		)
+	}
 
 	try:
 		aff_res = upsert_affiliation(aff_payload, prof_name, fac_name)
@@ -169,4 +198,3 @@ def save_affiliations(**kwargs):
 		return
 
 	return {"status": "ok", "results": results}
-

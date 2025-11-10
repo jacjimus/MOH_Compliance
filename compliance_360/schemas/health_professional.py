@@ -1,7 +1,10 @@
-from pydantic import field_validator
-from typing import List, Optional, TypedDict, Dict, Any
 from datetime import date
+from typing import Any, TypedDict
+
+from pydantic import field_validator
+
 from .license_record import LicenseRecord
+
 
 class ProfessionalAffiliation(TypedDict):
 	facility_name: str
@@ -9,32 +12,33 @@ class ProfessionalAffiliation(TypedDict):
 	keph_level: str
 	start_date: str
 
+
 class HealthProfessional(TypedDict):
-	full_name: Optional[str]
-	license_number: Optional[str]
-	identification_type: Optional[str]
-	identification_number: Optional[str]
-	registration_number: Optional[str]
-	license_type: Optional[str]
-	affiliations: Optional[Any]
-	status: Optional[str]
+	full_name: str | None
+	license_number: str | None
+	identification_type: str | None
+	identification_number: str | None
+	registration_number: str | None
+	license_type: str | None
+	affiliations: Any | None
+	status: str | None
 	# is_archived: bool
 
 
 class HealthProfessionalDetail(HealthProfessional):
-	email: Optional[str]
-	phone: Optional[str]
-	address: Optional[str]
-	country: Optional[str]
-	nationality: Optional[str]
-	county: Optional[str]
-	registration_number: Optional[str]
-	category_of_practice: Optional[str]
-	institute_of_graduation: Optional[str]
-	category_of_practice: Optional[str]
-	degree: Optional[str]
-	place_of_practice: Optional[str]
-	licenses: List[LicenseRecord]
+	email: str | None
+	phone: str | None
+	address: str | None
+	country: str | None
+	nationality: str | None
+	county: str | None
+	registration_number: str | None
+	category_of_practice: str | None
+	institute_of_graduation: str | None
+	category_of_practice: str | None
+	degree: str | None
+	place_of_practice: str | None
+	licenses: list[LicenseRecord]
 	active: bool
 	# date_of_birth: str
 
