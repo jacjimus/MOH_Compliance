@@ -97,6 +97,7 @@ def get_health_facility_licenses(**kwargs):
 			response.append(
 				FacilityLicense(
 					license_number=license.get("name", None),
+					registration_number=facility.get("registration_number", None) if facility else None,
 					category=facility.get("facility_category", None) if facility else None,
 					license_type=license.get("license_type", None),
 					date_of_issuance=license.get("license_start_date", None),

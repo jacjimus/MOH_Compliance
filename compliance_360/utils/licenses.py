@@ -309,9 +309,9 @@ def get_data_response(**kwargs: dict) -> tuple[list[any], int]:
 						address=i_record.get("postal_address", None),
 						identification_type=i_record.get("identification_type", None),
 						identification_number=i_record.get("identification_number", None),
-						totalry=i_record.get("totalry", None),  # @James Why do we have this field?
+						totalry=i_record.get("totalry", None),
 						nationality=i_record.get("nationality", None),
-						totaly=i_record.get("totaly", None),  # @James Why do we have this field?
+						totaly=i_record.get("totaly", None),
 						status=license.get("license_status")
 						if license and "license_status" in license
 						else None,

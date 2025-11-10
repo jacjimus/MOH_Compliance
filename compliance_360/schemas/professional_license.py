@@ -19,3 +19,4 @@ class ProfessionalLicense(LicenseRecord):
 
 
 class ProfessionalLicenseDetail(ProfessionalLicense):
+	pass
