@@ -22,7 +22,7 @@ repos:
     hooks:
       - id: ruff
         name: "Run ruff import sorter"
-        args: ["--unsafe-fixes", "--fix"]
+        args: ["--select=I", "--fix"]
 
       - id: ruff
         name: "Run ruff linter"
