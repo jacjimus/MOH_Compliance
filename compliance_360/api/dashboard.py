@@ -1,17 +1,18 @@
 import frappe
+from git import Head
 
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.schemas.license_record import LicenseStatusEnum
-from compliance_360.schemas.metrics import (
-	CardMetrics,
-	ComplianceCardTrendMetrics,
-	LicenseMetrics,
-	MainDashboardMetrics,
-)
+from compliance_360.schemas.metrics import (CardMetrics,
+                                            ComplianceCardTrendMetrics,
+                                            HealthWorkers, LicenseMetrics,
+                                            MainDashboardMetrics)
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import parse_param
-from compliance_360.utils.licenses import RecordLicenseType, get_data, get_main_dashboard_metrics_data
-from compliance_360.utils.licenses import get_data_response as get_data_response
+from compliance_360.utils.licenses import RecordLicenseType, get_data
+from compliance_360.utils.licenses import \
+    get_data_response as get_data_response
+from compliance_360.utils.licenses import get_main_dashboard_metrics_data
 from compliance_360.utils.metrics import compute_license_metrics
 
 
@@ -29,6 +30,7 @@ def fetch_main_dashboard_metrics(**kwargs):
 		licensed_applicants,
 		unlicensed_applicants,
 		health_facilities,
+		health_workers,
 		facility_licenses,
 		professional_licenses,
 		compliance_trend_chart,
@@ -40,6 +42,7 @@ def fetch_main_dashboard_metrics(**kwargs):
 		licensed_applicants=CardMetrics(**licensed_applicants),
 		unlicensed_applicants=CardMetrics(**unlicensed_applicants),
 		health_facilities=CardMetrics(**health_facilities),
+		health_workers= HealthWorkers(**health_workers),
 		facility_licenses=LicenseMetrics(**facility_licenses),
 		professional_licenses=LicenseMetrics(**professional_licenses),
 		compliance_trend_chart=ComplianceCardTrendMetrics(**compliance_trend_chart),
