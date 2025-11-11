@@ -815,9 +815,7 @@ def get_main_dashboard_metrics_data() -> tuple[dict, dict, dict, dict, dict, dic
 	# Count professionals with and without Professional Affiliation entries
 	try:
 		# Professionals with at least one affiliation (use DISTINCT to avoid double-counting)
-		join_affiliated = (
-			"INNER JOIN `tabProfessional Affiliation` pa ON pa.health_worker = `tabProfessional Record`.name"
-		)
+		join_affiliated = "INNER JOIN `tabProfessional Affiliation` pa ON pa.health_worker = `tabProfessional Record`.registration_number"
 		affiliated_total = get_count_rbaced(
 			"Professional Record",
 			fields=["count(distinct `tabProfessional Record`.name) as total"],
