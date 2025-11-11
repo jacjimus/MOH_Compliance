@@ -93,7 +93,6 @@ def get_health_facility_licenses(**kwargs):
 			facility_record_id = license.get("facility_record_id", None)
 			owner = frappe.get_value("Facility Record", facility_record_id, "facility_owner")
 			facility_type = frappe.get_value("Facility Record", facility_record_id, "facility_type")
-			# facility_licenses = []
 			if frappe.db.exists("Facility Record", facility_record_id):
 				facility = frappe.get_doc("Facility Record", facility_record_id)
 			response.append(
