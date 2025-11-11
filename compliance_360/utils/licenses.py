@@ -825,9 +825,7 @@ def get_main_dashboard_metrics_data() -> tuple[dict, dict, dict, dict, dict, dic
 		)
 
 		# Professionals without any affiliation (LEFT JOIN + name IS NULL)
-		join_non_affiliated = (
-			"LEFT JOIN `tabProfessional Affiliation` pa ON pa.health_worker = `tabProfessional Record`.name"
-		)
+		join_non_affiliated = "LEFT JOIN `tabProfessional Affiliation` pa ON pa.health_worker = `tabProfessional Record`.registration_number"
 		non_affiliated_total = get_count_rbaced(
 			"Professional Record",
 			filters={"name": None},
@@ -839,9 +837,11 @@ def get_main_dashboard_metrics_data() -> tuple[dict, dict, dict, dict, dict, dic
 		aff_links = frappe.get_list("Professional Affiliation", fields=["health_worker"])
 		affiliated_ids = {r.get("health_worker") for r in aff_links if r.get("health_worker")}
 		if affiliated_ids:
-			affiliated_total = get_count_rbaced("Professional Record", {"name": ("in", list(affiliated_ids))})
+			affiliated_total = get_count_rbaced(
+				"Professional Record", {"registration_number": ("in", list(affiliated_ids))}
+			)
 			non_affiliated_total = get_count_rbaced(
-				"Professional Record", {"name": ("not in", list(affiliated_ids))}
+				"Professional Record", {"registration_number": ("not in", list(affiliated_ids))}
 			)
 		else:
 			affiliated_total = 0

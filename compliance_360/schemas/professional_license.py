@@ -13,7 +13,7 @@ class ProfessionalLicense(LicenseRecord):
 
 	@field_validator("date_of_expiry", "date_of_issuance", mode="before")
 	def convert_date(cls, value: str | None) -> str | None:
-		if isinstance(value, (date, datetime)):
+		if isinstance(value, date | datetime):
 			return value.isoformat()
 		return value
 
