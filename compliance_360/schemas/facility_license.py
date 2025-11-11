@@ -10,6 +10,8 @@ class FacilityLicense(BaseModel):
 	license_number: str | None = Field(default=None)
 	registration_number: str | None = Field(default=None)
 	category: str | None = Field(default=None)
+	owner: str | None = Field(default=None)
+	facility_type: str | None = Field(default=None)
 	license_type: str | None = Field(default=None)
 	date_of_issuance: str | None = Field(default=None)
 	date_of_expiry: str | None = Field(default=None)
