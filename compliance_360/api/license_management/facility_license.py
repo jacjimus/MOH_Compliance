@@ -32,7 +32,7 @@ def get_health_facility_licenses(**kwargs):
 	debug_mode = parse_param(payload.get("debug_mode"), False)
 	page = parse_param(payload.get("page"), 1)
 	page_size = parse_param(payload.get("page_size"), 5)
-	total = 0
+	total_count = 0
 
 	start = (page - 1) * page_size
 	end = start + page_size
@@ -60,15 +60,14 @@ def get_health_facility_licenses(**kwargs):
 		filters["is_archived"] = is_archived
 	if registration_number:
 		filters["facility_record_id"] = registration_number
-		total = frappe.db.count("License Records", filters={**filters, "license_grouping": "Health Facility"})
 	else:
 		filters["facility_record_id"] = ["is", "set"]
-		total = frappe.db.count("License Records", filters={**filters, "license_grouping": "Health Facility"})
-
-	if not filters:
-		total = frappe.db.count("License Records")
 
 	try:
+		total_count = frappe.db.count(
+			"License Records",
+			filters={"facility_record_id": ["is", "set"], "license_grouping": "Health Facility"},
+		)
 		licenses = frappe.get_list(
 			"License Records",
 			fields=[
@@ -121,8 +120,8 @@ def get_health_facility_licenses(**kwargs):
 					current_page=page,
 					page_size=page_size,
 					start=start,
-					end=min(end, total),
-					count=total,
+					end=min(end, total_count),
+					count=total_count,
 				),
 			)
 		try:
@@ -135,8 +134,8 @@ def get_health_facility_licenses(**kwargs):
 					current_page=page,
 					page_size=page_size,
 					start=start,
-					end=min(end, total),
-					count=total,
+					end=min(end, total_count),
+					count=total_count,
 				),
 			)
 		except Exception as e:

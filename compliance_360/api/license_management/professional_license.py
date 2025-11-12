@@ -30,6 +30,7 @@ def get_professional_licenses(**kwargs):
 	filters = {}
 	licenses = []
 	response = []
+	total_count = 0
 
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 
@@ -54,6 +55,11 @@ def get_professional_licenses(**kwargs):
 		filters["professional_record_id"] = ["is", "set"]
 
 	try:
+		total_count = frappe.db.count(
+			"License Records",
+			filters={"license_grouping": "Health Professional", "professional_record_id": ["is", "set"]},
+		)
+
 		licenses = frappe.get_list(
 			"License Records",
 			fields=[
@@ -127,8 +133,6 @@ def get_professional_licenses(**kwargs):
 						is_archived=bool(license.get("is_archived", False)),
 					)
 				)
-
-		total_count = len(response)
 
 		if debug_mode:
 			return api_response_formatter(
