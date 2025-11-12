@@ -4,7 +4,6 @@ from enum import Enum
 from typing import Any, TypedDict
 
 import frappe
-from frappe.desk.reportview import execute
 
 from compliance_360.api.metrics.compliance_issue import compute_trend
 from compliance_360.schemas.facility_license import FacilityLicenseDetail
@@ -21,6 +20,8 @@ from compliance_360.schemas.license_record import (
 	ProfessionalRecord,
 )
 from compliance_360.utils.common import parse_param
+
+# from frappe.desk.reportview import execute
 
 
 def get_professional_affiliations(health_worker_registration_number):
@@ -528,27 +529,27 @@ def get_metrics_data(filters: dict[str, Any]) -> tuple[dict[str, int], dict[str,
 		"License Records", {**base_filters, "license_status": LicenseStatusEnum.SUSPENDED.value}
 	)
 	# stats for total licenses
-	total_licenses["trend_direction"], total_licenses["trend_value"] = get_trend_value("total", filters)
+	total_licenses["trend_direction"], total_licenses["trend_value"] = get_trend_value("total", base_filters)
 
 	# stats for approved licenses (use correct variable name)
 	approved_licenses["trend_direction"], approved_licenses["trend_value"] = get_trend_value(
-		LicenseStatusEnum.APPROVED.value, filters
+		LicenseStatusEnum.APPROVED.value, base_filters
 	)
 	# stats for denied licenses
 	denied_licenses["trend_direction"], denied_licenses["trend_value"] = get_trend_value(
-		LicenseStatusEnum.DENIED.value, filters
+		LicenseStatusEnum.DENIED.value, base_filters
 	)
 	# stats for expired licenses
 	expired_licenses["trend_direction"], expired_licenses["trend_value"] = get_trend_value(
-		LicenseStatusEnum.EXPIRED.value, filters
+		LicenseStatusEnum.EXPIRED.value, base_filters
 	)
 	# stats for in review licenses
 	in_review_licenses["trend_direction"], in_review_licenses["trend_value"] = get_trend_value(
-		LicenseStatusEnum.IN_REVIEW.value, filters
+		LicenseStatusEnum.IN_REVIEW.value, base_filters
 	)
 	# stats for suspended licenses
 	suspended_licenses["trend_direction"], suspended_licenses["trend_value"] = get_trend_value(
-		LicenseStatusEnum.SUSPENDED.value, filters
+		LicenseStatusEnum.SUSPENDED.value, base_filters
 	)
 
 	return (
@@ -561,10 +562,8 @@ def get_metrics_data(filters: dict[str, Any]) -> tuple[dict[str, int], dict[str,
 	)
 
 
-def get_trend_value(license_status: str, _filters: dict) -> tuple[float, str]:
+def get_trend_value(license_status: str, filters: dict) -> tuple[str, float]:
 	try:
-		filters = dict(_filters) if _filters else {}
-
 		if license_status != "total":
 			filters["license_status"] = license_status
 
@@ -592,7 +591,6 @@ def get_trend_value(license_status: str, _filters: dict) -> tuple[float, str]:
 		frappe.log_error("Dashboard license metrics error", str(e))
 		try:
 			frappe.local.response["http_status_code"] = 400
-			# frappe.local.response["error"] = "Unexpected error occurred while calculating trend data. Please try again!"
 			frappe.local.response["error"] = e
 		except Exception:
 			# ignore if response context not available
@@ -913,7 +911,7 @@ def get_main_dashboard_trend_value(
 
 def get_count_rbaced(doctype: str, filters=None, fields=None, join=None) -> int:
 	"""
-	        ✅ This method uses the Desk frappe.desk.reportview.execute
+	✅ This method uses the Desk frappe.desk.reportview.execute
 	- Uses SQL COUNT(name)
 	- Does not load rows like frappe.get_list
 	- Applies full RBAC
@@ -923,7 +921,7 @@ def get_count_rbaced(doctype: str, filters=None, fields=None, join=None) -> int:
 		fields = ["count(name) as total"]
 	filters = filters or {}
 	try:
-		data = execute(
+		data = frappe.desk.reportview.execute(
 			doctype,
 			fields=fields,
 			filters=filters,
