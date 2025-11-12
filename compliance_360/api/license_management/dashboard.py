@@ -37,8 +37,10 @@ def fetch_metrics(**kwargs):
 		if not license_type == "all":
 			if license_type == RecordLicenseType.FACILITY.value:
 				license_grouping = RecordLicenseType.FACILITY_CATEGORY.value
+				_build_filters["facility_record_id"] = ["!=", None]
 			elif license_type == RecordLicenseType.PROFESSIONAL.value:
 				license_grouping = RecordLicenseType.PROFESSIONAL_CATEGORY.value
+				_build_filters["professional_record_id"] = ["!=", None]
 
 			_build_filters["license_grouping"] = license_grouping
 		# Get professional metrics if requested
