@@ -100,13 +100,13 @@ def affiliations_metrics(**kwargs) -> dict[str, Any]:
 
 			entries.sort(key=lambda x: x["count"], reverse=True)
 			data[key] = entries
+		# Bypass strict pydantic validation here to avoid pydantic/model errors for dynamic labels/types
+		# (the computed `data` already has the expected structure for the API response).
+		response_data = data
 
-		# Format response and guard against api formatter returning a class in "data"
-		resp = api_response_formatter(data=data, success=True, status_code=200)
-		if isinstance(resp, dict):
-			d = resp.get("data")
-			if isinstance(d, type) or (isinstance(d, str) and d.startswith("<class")):
-				resp["data"] = data
+		resp = api_response_formatter(data=response_data, success=True, status_code=200)
+		if isinstance(resp, dict) and isinstance(resp.get("data"), type):
+			resp["data"] = data
 		return resp
 
 	except Exception as e:
