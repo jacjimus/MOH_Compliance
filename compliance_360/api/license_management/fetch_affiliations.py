@@ -1,10 +1,8 @@
-import re
 from itertools import islice
 from typing import Any
 
 import frappe
 
-from compliance_360.schemas import health_professional
 from compliance_360.schemas.affiliations import AffiliationsResponse
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
