@@ -17,7 +17,7 @@ PROFESSIONAL_DOCTYPE = "Professional Record"
 @frappe.whitelist()
 def affiliations_metrics(**kwargs) -> dict[str, Any]:
 	# allowed fields (hard-coded to avoid injection)
-	GROUP_FIELDS = {
+	METRIC_TYPES = {
 		"by_gender": "gender",
 		"by_employment_type": "employment_type",  # comes from affiliation, not professional record
 		"by_category_of_practice": "type_of_practice",
@@ -48,7 +48,7 @@ def affiliations_metrics(**kwargs) -> dict[str, Any]:
 		]
 		if not aff_pairs:
 			# No affiliations -> return empty lists for each group
-			empty_data = {k: [] for k in GROUP_FIELDS.keys()}
+			empty_data = {k: [] for k in METRIC_TYPES.keys()}
 			resp = api_response_formatter(data=empty_data, success=True, status_code=200)
 			# Guard against formatter returning a class in "data"
 			if isinstance(resp, dict) and isinstance(resp.get("data"), type):
@@ -59,7 +59,7 @@ def affiliations_metrics(**kwargs) -> dict[str, Any]:
 		total_affiliations = len(aff_pairs)
 
 		# Fetch professional records for these professionals (exclude employment_type which comes from affiliation)
-		pro_fields = ["registration_number", *{v for v in GROUP_FIELDS.values() if v != "employment_type"}]
+		pro_fields = ["registration_number", *{v for v in METRIC_TYPES.values() if v != "employment_type"}]
 		pro_rows = (
 			frappe.get_all(
 				PROFESSIONAL_DOCTYPE,
@@ -74,7 +74,7 @@ def affiliations_metrics(**kwargs) -> dict[str, Any]:
 
 		# Count affiliations keyed by each group field's label
 		data: dict[str, Any] = {}
-		for key, field in GROUP_FIELDS.items():
+		for key, field in METRIC_TYPES.items():
 			counts = defaultdict(int)
 			# iterate over affiliation occurrences so duplicates are counted
 			for worker, aff_emp_type in aff_pairs:
