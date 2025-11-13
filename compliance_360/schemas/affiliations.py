@@ -1,3 +1,5 @@
+from cProfile import label
+
 from pydantic import BaseModel, Field
 
 
@@ -31,3 +33,17 @@ class AffiliationsResponse(BaseModel):
 
 	def _to_dict(self):
 		return self.model_dump()
+
+
+class MetricItem(BaseModel):
+	label: str
+	count: int
+	percentage: float
+	trend: str
+	trend_value: float
+
+
+class HFAffiliationsMetricsResponse(BaseModel):
+	by_gender: MetricItem
+	by_employment_type: MetricItem
+	by_category_of_practice: list[dict[str, int]] = Field(default_factory=list)
