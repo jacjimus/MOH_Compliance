@@ -106,3 +106,80 @@ def create_professional_license_type(**kwargs):
 		frappe.local.response["http_status_code"] = 500
 		frappe.local.response["error"] = f"Unable to create license type: {e!s}"
 		return
+
+
+@frappe.whitelist()
+def fetch_professional_license_types(**kwargs):
+	"""Fetch all professional license types."""
+
+	if isinstance(kwargs, str):
+		kwargs = frappe.parse_json(kwargs)
+
+	try:
+		debug_mode = parse_param(kwargs.get("debug_mode"), 0)
+		config = frappe.get_doc("Regulator Configuration Settings")
+		page = parse_param(kwargs.get("page"), 1)
+		page_size = parse_param(kwargs.get("page_size"), 5)
+		return_to_function = parse_param(kwargs.get("return_to_function"), 0)
+
+		start = (page - 1) * page_size
+		end = start + page_size
+
+		agent = frappe.request.headers.get("X-HIE-AGENT")
+		if not agent:
+			frappe.local.response["http_status_code"] = 400
+			frappe.local.response["error"] = "Missing X-HIE-AGENT header"
+			return
+
+		options = []
+		for row in config.professional_license_type:
+			item = ProfessionalLicenseType(
+				license_name=row.get("license_name", None),
+				description=row.get("description", None),
+				cadre=row.get("cadre", None),
+				qualification=row.get("qualification", None),
+				minimum_points_required=parse_param(row.get("minimum_points_required", None), 0),
+				duration=row.get("duration", None),
+				duration_type=row.get("duration_type", None),
+				license_fees=row.get("license_fees", None),
+				renewable=bool(row.get("renewable")),
+			)
+			options.append(item)
+
+		if return_to_function:
+			return options
+
+		if debug_mode:
+			return api_response_formatter(
+				success=True,
+				data=options[start:end],
+				pagination=dict(
+					current_page=page,
+					page_size=page_size,
+					start=start,
+					end=min(end, len(options)),
+					count=len(options),
+				),
+				status_code=200,
+			)
+		if not agent:
+			frappe.local.response["http_status_code"] = 401
+			frappe.local.response["error"] = "Failed to authorize the request."
+			return
+		response = PIIEncryptionDecryption(payload=options, agent=agent).encrypt_payload()
+		return api_response_formatter(
+			success=True,
+			data=response,
+			status_code=200,
+			pagination=dict(
+				current_page=page,
+				page_size=page_size,
+				start=start,
+				end=min(end, len(options)),
+				count=len(options),
+			),
+		)
+	except Exception as e:
+		return api_response_formatter(
+			success=False, message=f"Unexpected error occurred. Please try again!: {e!s}", status_code=500
+		)
