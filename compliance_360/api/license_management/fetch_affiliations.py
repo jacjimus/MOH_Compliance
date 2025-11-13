@@ -23,7 +23,7 @@ def fetch_professional_affiliations(**kwargs) -> dict[str, Any]:
 	allowed_filters = [
 		"registration_number",
 		"license_number",
-		"id_number",
+		"identification_number",
 		"type_of_practice",
 		"speciality",
 	]
