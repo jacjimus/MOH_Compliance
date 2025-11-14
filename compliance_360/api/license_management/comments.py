@@ -93,7 +93,11 @@ def time_ago(dt_str):
 		sec = int(diff)
 		return f"{sec} sec ago" if sec > 0 else "1 sec ago"
 
-	minutes = diff / 60
+	try:
+		minutes = float(diff) / 60
+	except (TypeError, ValueError):
+		# If diff is not a valid number, fall back to 0 minutes to avoid injecting unexpected values
+		minutes = 0.0
 	if minutes < 60:
 		return f"{int(minutes)} min ago"
 
