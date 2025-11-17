@@ -1,6 +1,7 @@
 import re
 
 import frappe
+from compliance_360.utils.auth import auth_required
 
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.schemas.license_types import ProfessionalLicenseType, ProfessionalLicenseTypeResponse
@@ -26,6 +27,7 @@ def regex_search(items, query):
 
 
 @frappe.whitelist()
+@auth_required()
 def create_professional_license_type(**kwargs):
 	"""
 	Create a new professional license type.
@@ -131,6 +133,7 @@ def create_professional_license_type(**kwargs):
 
 
 @frappe.whitelist()
+@auth_required()
 def fetch_professional_license_types(**kwargs):
 	"""Fetch all professional license types."""
 
