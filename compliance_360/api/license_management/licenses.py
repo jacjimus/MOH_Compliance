@@ -112,6 +112,18 @@ def create_license(**kwargs):
 
 
 def update_facility_licenses(facility_record_id, license_name):
+	if not frappe.db.exists("Facility Record", facility_record_id):
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Invalid Facility Record ID."
+		return
+
+	if not frappe.db.exists("License Records", license_name):
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Invalid License Record ID."
+		return
+
+	facility_record_id = frappe.as_unicode(facility_record_id).strip()
+
 	facility_doc = frappe.get_doc("Facility Record", facility_record_id)
 
 	facility_doc.append(
