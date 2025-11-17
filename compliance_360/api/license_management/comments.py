@@ -3,11 +3,13 @@ from typing import Any
 
 import frappe
 import frappe.utils.data as data_utils
+from consent_management.consent_management.api.auth import auth_required
 
 from compliance_360.schemas.format_response import api_response_formatter
 
 
 @frappe.whitelist()
+@auth_required()
 def save_comment(license_ref: str, comment: str) -> dict[str, str]:
 	if not license_ref or not comment:
 		frappe.local.response["http_status_code"] = 400
@@ -47,6 +49,7 @@ def save_comment(license_ref: str, comment: str) -> dict[str, str]:
 
 
 @frappe.whitelist()
+@auth_required()
 def fetch_comments(license_ref: str) -> dict[str, Any]:
 	if not license_ref:
 		frappe.local.response["http_status_code"] = 400

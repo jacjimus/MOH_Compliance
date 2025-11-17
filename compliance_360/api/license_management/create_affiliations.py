@@ -1,10 +1,12 @@
 import json
 
 import frappe
+from consent_management.consent_management.api.auth import auth_required
 from frappe import _
 
 
 @frappe.whitelist()
+@auth_required()
 def save_affiliations(**kwargs):
 	data = kwargs.get("affiliation") or frappe.local.form_dict.get("affiliation")
 	if not data:

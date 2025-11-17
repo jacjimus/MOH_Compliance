@@ -1,4 +1,5 @@
 import frappe
+from consent_management.consent_management.api.auth import auth_required
 
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.schemas.license_record import LicenseStatusEnum
@@ -11,6 +12,7 @@ from compliance_360.utils.metrics import compute_license_metrics
 
 
 @frappe.whitelist()
+@auth_required()
 def fetch_metrics(**kwargs):
 	kwargs.pop("cmd", None)
 

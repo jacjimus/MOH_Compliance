@@ -1,7 +1,9 @@
 import frappe
+from consent_management.consent_management.api.auth import auth_required
 
 
 @frappe.whitelist()
+@auth_required()
 def get_license_status_options():
 	default_options = [
 		"In Review",
@@ -20,6 +22,7 @@ def get_license_status_options():
 
 
 @frappe.whitelist()
+@auth_required()
 def get_license_types():
 	try:
 		config = frappe.get_doc("Regulator Configuration Settings")
@@ -30,6 +33,7 @@ def get_license_types():
 
 
 @frappe.whitelist()
+@auth_required()
 def get_category_of_practices():
 	try:
 		config = frappe.get_doc("Regulator Configuration Settings")
@@ -40,6 +44,7 @@ def get_category_of_practices():
 
 
 @frappe.whitelist()
+@auth_required()
 def get_payment_status():
 	try:
 		config = frappe.get_doc("Regulator Configuration Settings")
@@ -50,6 +55,7 @@ def get_payment_status():
 
 
 @frappe.whitelist()
+@auth_required()
 def get_compliance_issue_status():
 	try:
 		config = frappe.get_doc("Regulator Configuration Settings")
@@ -60,6 +66,7 @@ def get_compliance_issue_status():
 
 
 @frappe.whitelist()
+@auth_required()
 def get_facility_classifications():
 	try:
 		config = frappe.get_doc("Regulator Configuration Settings")
@@ -70,6 +77,7 @@ def get_facility_classifications():
 
 
 @frappe.whitelist()
+@auth_required()
 def non_compliance_types():
 	try:
 		config = frappe.get_doc("Regulator Configuration Settings")
@@ -98,6 +106,7 @@ def get_notification_channels():
 
 
 @frappe.whitelist()
+@auth_required()
 def combine_configurations_status():
 	return dict(
 		license_status=get_license_status_options(),

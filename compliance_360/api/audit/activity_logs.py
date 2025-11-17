@@ -2,6 +2,7 @@ import json
 
 import frappe
 from bs4 import BeautifulSoup
+from consent_management.consent_management.api.auth import auth_required
 
 from compliance_360.schemas.activity_logs import ActivityLog, UserActivityLog
 from compliance_360.schemas.format_response import api_response_formatter
@@ -9,6 +10,7 @@ from compliance_360.utils.common import parse_param
 
 
 @frappe.whitelist()
+@auth_required()
 def version_logs(**kwargs):
 	logs = frappe.get_list("Version", fields=["*"])
 
@@ -35,6 +37,7 @@ def version_logs(**kwargs):
 
 
 @frappe.whitelist()
+@auth_required()
 def user_logs(**kwargs):
 	payload = kwargs
 	if isinstance(payload, str):

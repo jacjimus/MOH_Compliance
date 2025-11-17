@@ -1,4 +1,6 @@
 import frappe
+from consent_management.consent_management.api.auth import auth_required
+from frappe import auth
 
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.schemas.health_professional import HealthProfessional, HealthProfessionalDetail
@@ -9,6 +11,7 @@ from compliance_360.utils.licenses import RecordLicenseType, get_data, get_data_
 
 
 @frappe.whitelist()
+@auth_required()
 def get_health_professionals(**kwargs):
 	"""
 	Fetch health professional licenses
@@ -127,6 +130,7 @@ def get_health_professionals(**kwargs):
 
 
 @frappe.whitelist()
+@auth_required()
 def update_health_professional(**kwargs):
 	if isinstance(kwargs, str):
 		kwargs = frappe.parse_json(kwargs)

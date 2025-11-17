@@ -1,6 +1,8 @@
 import json
 
 import frappe
+from consent_management.consent_management.api.auth import auth_required
+from frappe import auth
 
 from compliance_360.api.license_management.facility_license import fetch_health_facility_licenses
 from compliance_360.api.license_management.professional_license import fetch_health_professional_licenses
@@ -10,6 +12,7 @@ from compliance_360.utils.licenses import RecordLicenseType
 
 
 @frappe.whitelist()
+@auth_required()
 def create_license(**kwargs):
 	payload = kwargs
 

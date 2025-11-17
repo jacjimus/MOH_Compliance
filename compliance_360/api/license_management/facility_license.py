@@ -1,6 +1,7 @@
 import json
 
 import frappe
+from consent_management.consent_management.api.auth import auth_required
 
 from compliance_360.api.settings.config import fetch_facility_license_actions
 from compliance_360.schemas.facility_license import FacilityLicense
@@ -12,6 +13,7 @@ from compliance_360.utils.licenses import RecordLicenseType, get_data, get_data_
 
 
 @frappe.whitelist()
+@auth_required()
 def get_health_facility_licenses(**kwargs):
 	"""
 	Fetch health facility licenses
@@ -156,6 +158,7 @@ def get_health_facility_licenses(**kwargs):
 
 
 @frappe.whitelist()
+@auth_required()
 def update_facility_license(**kwargs):
 	kwargs.pop("cmd", None)
 

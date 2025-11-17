@@ -2,6 +2,7 @@ from itertools import islice
 from typing import Any
 
 import frappe
+from consent_management.consent_management.api.auth import auth_required
 
 from compliance_360.schemas.affiliations import AffiliationsResponse
 from compliance_360.schemas.format_response import api_response_formatter
@@ -15,6 +16,7 @@ PROFESSIONAL_DOCTYPE = "Professional Record"
 
 
 @frappe.whitelist()
+@auth_required()
 def fetch_professional_affiliations(**kwargs) -> dict[str, Any]:
 	global hps
 	if isinstance(kwargs, str):
