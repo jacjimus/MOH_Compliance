@@ -23,5 +23,5 @@ class ProfessionalLicenseTypeResponse(TypedDict):
 	duration: str | None
 	duration_type: str | None
 	license_fees: float | None
-	renewable: bool
-	is_archived: bool
+	renewable: int
+	is_archived: int
