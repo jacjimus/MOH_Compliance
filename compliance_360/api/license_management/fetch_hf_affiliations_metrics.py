@@ -2,6 +2,7 @@ from collections import defaultdict
 from typing import Any
 
 import frappe
+from consent_management.consent_management.api.auth import auth_required
 
 from compliance_360.schemas.affiliations import HFAffiliationsMetricsResponse
 from compliance_360.schemas.format_response import api_response_formatter
@@ -15,6 +16,7 @@ PROFESSIONAL_DOCTYPE = "Professional Record"
 
 
 @frappe.whitelist()
+@auth_required()
 def affiliations_metrics(**kwargs) -> dict[str, Any]:
 	# allowed fields (hard-coded to avoid injection)
 	METRIC_TYPES = {

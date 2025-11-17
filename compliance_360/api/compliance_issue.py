@@ -18,7 +18,7 @@ from compliance_360.utils.common import parse_param
 
 
 @frappe.whitelist()
-# @auth_required()
+@auth_required()
 def fetch_issues(**kwargs):
 	payload = kwargs
 	payload.pop("cmd", None)
@@ -149,6 +149,7 @@ def fetch_issues(**kwargs):
 
 
 @frappe.whitelist()
+@auth_required()
 def create_issue(**kwargs):
 	data = kwargs
 	data.pop("cmd", None)
@@ -250,6 +251,7 @@ def create_issue(**kwargs):
 
 
 @frappe.whitelist()
+@auth_required()
 def update_issue(**kwargs):
 	payload = kwargs
 	payload.pop("cmd", None)

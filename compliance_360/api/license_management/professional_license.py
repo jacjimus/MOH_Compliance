@@ -1,4 +1,5 @@
 import frappe
+from consent_management.consent_management.api.auth import auth_required
 
 from compliance_360.api.settings.config import fetch_notification_channels, fetch_professional_license_actions
 from compliance_360.schemas.format_response import api_response_formatter
@@ -10,6 +11,7 @@ from compliance_360.utils.licenses import RecordLicenseType, get_data, get_data_
 
 
 @frappe.whitelist()
+@auth_required()
 def get_professional_licenses(**kwargs):
 	if isinstance(kwargs, str):
 		kwargs = frappe.parse_json(kwargs)
@@ -179,6 +181,7 @@ def get_professional_licenses(**kwargs):
 
 
 @frappe.whitelist()
+@auth_required()
 def update_professional_license(**kwargs):
 	kwargs.pop("cmd", None)
 

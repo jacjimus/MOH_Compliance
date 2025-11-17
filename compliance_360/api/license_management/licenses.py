@@ -1,6 +1,8 @@
 import json
 
 import frappe
+from consent_management.consent_management.api.auth import auth_required
+from frappe import auth
 
 from compliance_360.api.license_management.facility_license import fetch_health_facility_licenses
 from compliance_360.api.license_management.professional_license import fetch_health_professional_licenses
@@ -10,6 +12,7 @@ from compliance_360.utils.licenses import RecordLicenseType
 
 
 @frappe.whitelist()
+@auth_required()
 def create_license(**kwargs):
 	payload = kwargs
 
@@ -109,9 +112,21 @@ def create_license(**kwargs):
 
 
 def update_facility_licenses(facility_record_id, license_name):
-	facility_doc = frappe.get_doc("Facility Record", facility_record_id)
+	if not frappe.db.exists("Facility Record", facility_record_id):
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Invalid Facility Record ID."
+		return
 
-	facility_doc.append(
+	if not frappe.db.exists("License Records", license_name):
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Invalid License Record ID."
+		return
+
+	facility_record_id = frappe.as_unicode(facility_record_id).strip()
+
+	facility_license = frappe.get_doc("Facility Record", facility_record_id)
+
+	facility_license.append(
 		"facility_licenses",
 		{
 			"license_reference": license_name,
@@ -119,14 +134,14 @@ def update_facility_licenses(facility_record_id, license_name):
 		},
 	)
 
-	facility_doc.save()
+	facility_license.save()
 	frappe.db.commit()
 
 
 def update_professional_licenses(professional_record_id, license_name):
-	professional_doc = frappe.get_doc("Professional Record", professional_record_id)
+	professional_license = frappe.get_doc("Professional Record", professional_record_id)
 
-	professional_doc.append(
+	professional_license.append(
 		"licenses",
 		{
 			"license_reference": license_name,
@@ -134,5 +149,5 @@ def update_professional_licenses(professional_record_id, license_name):
 		},
 	)
 
-	professional_doc.save()
+	professional_license.save()
 	frappe.db.commit()
