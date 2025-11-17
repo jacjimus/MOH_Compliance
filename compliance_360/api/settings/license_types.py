@@ -1,7 +1,7 @@
 import frappe
 
 from compliance_360.schemas.format_response import api_response_formatter
-from compliance_360.schemas.license_types import ProfessionalLicenseType
+from compliance_360.schemas.license_types import ProfessionalLicenseType, ProfessionalLicenseTypeResponse
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import parse_param
 
@@ -21,9 +21,9 @@ def create_professional_license_type(**kwargs):
 		kwargs = frappe.parse_json(kwargs)
 
 	# Request params
-	debug_mode = parse_param(kwargs.get("debug_mode"), False)
+	debug_mode = parse_param(kwargs.get("debug_mode"))
 
-	license_name = parse_param(kwargs.get("license_name"), preserve_case=True)
+	license_name = parse_param(kwargs.get("name"), preserve_case=True)
 
 	if not license_name:
 		frappe.local.response["http_status_code"] = 401
@@ -36,13 +36,14 @@ def create_professional_license_type(**kwargs):
 		frappe.local.response["error"] = "Missing required request parameters"
 		return
 
-	cadre = parse_param(kwargs.get("cadre"), preserve_case=True)
-	qualification = parse_param(kwargs.get("qualification"), preserve_case=True)
-	minimum_points_required = parse_param(kwargs.get("minimum_points_required"), preserve_case=True)
+	cadres = parse_param(kwargs.get("applicable_cadres"), preserve_case=True)
+	qualification = parse_param(kwargs.get("qualifications_required"), preserve_case=True)
+	minimum_points_required = parse_param(kwargs.get("minimum_cpd_credits"), preserve_case=True)
 	duration = parse_param(kwargs.get("duration"), preserve_case=False)
 	duration_type = parse_param(kwargs.get("duration_type"), preserve_case=False)
 	license_fees = parse_param(kwargs.get("license_fees"), preserve_case=True)
 	renewable = parse_param(kwargs.get("renewable"), 0, preserve_case=True)
+	is_archived = parse_param(kwargs.get("is_archived"), 0, preserve_case=True)
 
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 
@@ -60,24 +61,26 @@ def create_professional_license_type(**kwargs):
 
 		# Create a new license type
 		config_doc = frappe.new_doc("Regulator Configuration Settings")
+		cadres = ", ".join(cadres) if cadres else None
 		config_doc.append(
 			"professional_license_type",
 			ProfessionalLicenseType(
 				license_name=license_name,
 				description=description,
-				cadre=cadre,
+				cadres=cadres,
 				qualification=qualification,
 				minimum_points_required=minimum_points_required,
 				duration=duration.title() if duration else None,
 				duration_type=duration_type.title() if duration_type else None,
 				license_fees=license_fees,
 				renewable=renewable,
+				is_archived=is_archived,
 			),
 		)
 
 		config_doc.insert()
 
-		if debug_mode:
+		if not debug_mode:
 			try:
 				response = PIIEncryptionDecryption(
 					payload=f"Created professional license type: {config_doc.professional_license_type[0].get('license_name', None)}",
@@ -133,16 +136,18 @@ def fetch_professional_license_types(**kwargs):
 
 		options = []
 		for row in config.professional_license_type:
-			item = ProfessionalLicenseType(
-				license_name=row.get("license_name", None),
+			cadres = row.get("cadres").split(", ") if row.get("cadres", None) else []
+			item = ProfessionalLicenseTypeResponse(
+				name=row.get("license_name", None),
 				description=row.get("description", None),
-				cadre=row.get("cadre", None),
-				qualification=row.get("qualification", None),
-				minimum_points_required=parse_param(row.get("minimum_points_required", None), 0),
+				applicable_cadres=cadres,
+				qualifications_required=row.get("qualification", None),
+				minimum_cpd_credits=parse_param(row.get("minimum_points_required", None), 0),
 				duration=row.get("duration", None),
 				duration_type=row.get("duration_type", None),
 				license_fees=row.get("license_fees", None),
 				renewable=bool(row.get("renewable")),
+				is_archived=bool(row.get("is_archived")),
 			)
 			options.append(item)
 

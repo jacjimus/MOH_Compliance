@@ -7,14 +7,15 @@
  "engine": "InnoDB",
  "field_order": [
   "license_name",
-  "cadre",
+  "cadres",
   "description",
   "qualification",
   "minimum_points_required",
   "duration",
   "duration_type",
   "license_fees",
-  "renewable"
+  "renewable",
+  "is_archived"
  ],
  "fields": [
   {
@@ -24,11 +25,6 @@
    "label": "License Name",
    "reqd": 1,
    "unique": 1
-  },
-  {
-   "fieldname": "cadre",
-   "fieldtype": "Data",
-   "label": "Cadre"
   },
   {
    "fieldname": "description",
@@ -71,13 +67,24 @@
    "fieldname": "renewable",
    "fieldtype": "Check",
    "label": "Renewable"
+  },
+  {
+   "fieldname": "cadres",
+   "fieldtype": "Small Text",
+   "label": "Cadres"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_archived",
+   "fieldtype": "Check",
+   "label": "Is Archived"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-11-13 22:54:08.382179",
+ "modified": "2025-11-17 09:56:12.227564",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Professional License Type",
