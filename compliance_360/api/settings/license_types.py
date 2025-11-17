@@ -1,7 +1,7 @@
 import re
 
 import frappe
-from compliance_360.utils.auth import auth_required
+from consent_management.consent_management.api.auth import auth_required
 
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.schemas.license_types import ProfessionalLicenseType, ProfessionalLicenseTypeResponse
