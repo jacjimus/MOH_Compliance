@@ -124,9 +124,9 @@ def update_facility_licenses(facility_record_id, license_name):
 
 	facility_record_id = frappe.as_unicode(facility_record_id).strip()
 
-	facility_doc = frappe.get_doc("Facility Record", facility_record_id)
+	facility_license = frappe.get_doc("Facility Record", facility_record_id)
 
-	facility_doc.append(
+	facility_license.append(
 		"facility_licenses",
 		{
 			"license_reference": license_name,
@@ -134,14 +134,14 @@ def update_facility_licenses(facility_record_id, license_name):
 		},
 	)
 
-	facility_doc.save()
+	facility_license.save()
 	frappe.db.commit()
 
 
 def update_professional_licenses(professional_record_id, license_name):
-	professional_doc = frappe.get_doc("Professional Record", professional_record_id)
+	professional_license = frappe.get_doc("Professional Record", professional_record_id)
 
-	professional_doc.append(
+	professional_license.append(
 		"licenses",
 		{
 			"license_reference": license_name,
@@ -149,5 +149,5 @@ def update_professional_licenses(professional_record_id, license_name):
 		},
 	)
 
-	professional_doc.save()
+	professional_license.save()
 	frappe.db.commit()
