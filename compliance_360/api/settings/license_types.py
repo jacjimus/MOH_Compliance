@@ -1,9 +1,28 @@
+import re
+
 import frappe
 
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.schemas.license_types import ProfessionalLicenseType, ProfessionalLicenseTypeResponse
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import parse_param
+
+
+def regex_search(items, query):
+	# Convert query into keywords for regex
+	words = query.split()
+	pattern = "|".join(map(re.escape, words))  # e.g. "xray|license"
+
+	regex = re.compile(pattern, re.IGNORECASE)
+
+	results = []
+	for item in items:
+		combined_text = f"{item.get('license_name', '')}{item.get('description', '')}"
+
+		if regex.search(combined_text):
+			results.append(item)
+
+	return results
 
 
 @frappe.whitelist()
@@ -124,6 +143,40 @@ def fetch_professional_license_types(**kwargs):
 		page = parse_param(kwargs.get("page"), 1)
 		page_size = parse_param(kwargs.get("page_size"), 5)
 		return_to_function = parse_param(kwargs.get("return_to_function"), 0)
+		professional_license_types = config.professional_license_type
+
+		# Filters
+		filters = {}
+		if "name" in kwargs:
+			filters["license_name"] = kwargs.get("name")
+		if "description" in kwargs:
+			filters["description"] = kwargs.get("description")
+		if "is_archived" in kwargs:
+			filters["is_archived"] = kwargs.get("is_archived")
+		if "renewable" in kwargs:
+			filters["renewable"] = kwargs.get("renewable")
+
+		if filters:
+			for filter, value in filters.items():
+				if "renewable" == filter:
+					professional_license_types = [
+						license_type
+						for license_type in config.professional_license_type
+						if int(license_type.get("renewable", 0)) == int(value)
+					]
+
+				if "is_archived" == filter:
+					professional_license_types = [
+						license_type
+						for license_type in professional_license_types
+						if int(license_type.get("is_archived", 0)) == int(value)
+					]
+
+				if "license_name" == filter or "description" == filter:
+					professional_license_types = regex_search(
+						professional_license_types,
+						f"{filters.get('license_name', '')}{filters.get('description', '')}",
+					)
 
 		start = (page - 1) * page_size
 		end = start + page_size
@@ -135,7 +188,7 @@ def fetch_professional_license_types(**kwargs):
 			return
 
 		options = []
-		for row in config.professional_license_type:
+		for row in professional_license_types:
 			cadres = row.get("cadres").split(", ") if row.get("cadres", None) else []
 			item = ProfessionalLicenseTypeResponse(
 				name=row.get("license_name", None),
@@ -146,8 +199,8 @@ def fetch_professional_license_types(**kwargs):
 				duration=row.get("duration", None),
 				duration_type=row.get("duration_type", None),
 				license_fees=row.get("license_fees", None),
-				renewable=bool(row.get("renewable")),
-				is_archived=bool(row.get("is_archived")),
+				renewable=row.get("renewable"),
+				is_archived=row.get("is_archived"),
 			)
 			options.append(item)
 
