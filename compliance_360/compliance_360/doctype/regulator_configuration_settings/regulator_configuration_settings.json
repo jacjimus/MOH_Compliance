@@ -28,7 +28,7 @@
   "professional_license_type",
   "facility_license_type",
   "facility_standards_tab",
-  "health_facility_type"
+  "health_facility_types"
  ],
  "fields": [
   {
@@ -162,9 +162,9 @@
    "label": "Facility Standards"
   },
   {
-   "fieldname": "health_facility_type",
+   "fieldname": "health_facility_types",
    "fieldtype": "Table",
-   "label": "Health Facility Type",
+   "label": "Health Facility Types",
    "options": "Health Facility Type"
   }
  ],
@@ -172,7 +172,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-11-19 13:32:33.273996",
+ "modified": "2025-11-19 14:13:34.820501",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Regulator Configuration Settings",

@@ -49,15 +49,17 @@ def create_health_facility_type(**kwargs):
 
 	try:
 		# Check if license type exists
-		if frappe.db.exists("Professional License Type", {"facility_type_name": facility_type_name}):
+		if frappe.db.exists("Health Facility Type", {"facility_type_name": facility_type_name}):
 			frappe.local.response["http_status_code"] = 409
-			frappe.local.response["error"] = f"Health facility type: '{facility_type_name}' already exists"
+			frappe.local.response["error"] = f"Health Facility type: '{facility_type_name}' already exists"
 			return
 
 		# Create a new license type
 		config_doc = frappe.new_doc("Regulator Configuration Settings")
+		# return config_doc
+
 		config_doc.append(
-			"facility_standards",
+			"health_facility_types",
 			HealthFacilityType(
 				facility_type_name=facility_type_name,
 				description=description,
@@ -71,7 +73,7 @@ def create_health_facility_type(**kwargs):
 		if not debug_mode:
 			try:
 				response = PIIEncryptionDecryption(
-					payload=f"Created Health Facility Type: {config_doc.facility_standards[0].get('facility_type_name', None)}",
+					payload=f"Created Health Facility Type: {config_doc.health_facility_types[0].get('facility_type_name', None)}",
 					agent=agent,
 				).encrypt_payload()
 				return api_response_formatter(
@@ -86,7 +88,7 @@ def create_health_facility_type(**kwargs):
 		else:
 			return api_response_formatter(
 				success=True,
-				data=f"Created Health Facility Type: {config_doc.facility_standards[0].get('facility_type_name', None)}",
+				data=f"Created Health Facility Type: {config_doc.health_facility_types[0].get('facility_type_name', None)}",
 				status_code=201,
 			)
 	except frappe.ValidationError:
