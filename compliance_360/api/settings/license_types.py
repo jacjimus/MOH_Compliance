@@ -13,7 +13,7 @@ from compliance_360.utils.common import parse_param
 def regex_search(items, query):
 	# Convert query into keywords for regex
 	words = query.split()
-	pattern = "|".join(map(re.escape, words))  # e.g. "xray|license"
+	pattern = "|".join(map(re.escape, words))
 
 	regex = re.compile(pattern, re.IGNORECASE)
 
@@ -134,7 +134,7 @@ def create_professional_license_type(**kwargs):
 
 
 @frappe.whitelist()
-# @auth_required()
+@auth_required()
 def fetch_professional_license_types(**kwargs):
 	"""Fetch all professional license types."""
 
@@ -248,7 +248,7 @@ def fetch_professional_license_types(**kwargs):
 
 
 @frappe.whitelist()
-# @auth_required()
+@auth_required()
 def update_professional_license_type(**kwargs):
 	"""
 	Update professional license type.
