@@ -1,4 +1,3 @@
-import json
 import re
 
 import frappe
@@ -35,7 +34,7 @@ def create_professional_license_type(**kwargs):
 	"""
 
 	if not kwargs:
-		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Missing mandatory request parameters"
 		return
 
@@ -48,13 +47,13 @@ def create_professional_license_type(**kwargs):
 	license_name = parse_param(kwargs.get("name"), preserve_case=True)
 
 	if not license_name:
-		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Missing required request parameters"
 		return
 	description = parse_param(kwargs.get("description"), preserve_case=True)
 
 	if not description:
-		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Missing required request parameters"
 		return
 
@@ -70,7 +69,7 @@ def create_professional_license_type(**kwargs):
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 
 	if not agent:
-		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Agent Missing in Request Headers"
 		return
 
@@ -225,7 +224,7 @@ def fetch_professional_license_types(**kwargs):
 				status_code=200,
 			)
 		if not agent:
-			frappe.local.response["http_status_code"] = 401
+			frappe.local.response["http_status_code"] = 400
 			frappe.local.response["error"] = "Failed to authorize the request."
 			return
 		response = PIIEncryptionDecryption(payload=options, agent=agent).encrypt_payload()
@@ -255,7 +254,7 @@ def update_professional_license_type(**kwargs):
 	"""
 
 	if not kwargs:
-		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Missing mandatory request parameters"
 		return
 
@@ -268,13 +267,13 @@ def update_professional_license_type(**kwargs):
 	license_name = parse_param(kwargs.get("name"), preserve_case=True)
 
 	if not license_name:
-		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Missing required request parameters"
 		return
 	description = parse_param(kwargs.get("description"), preserve_case=True)
 
 	if not description:
-		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Missing required request parameters"
 		return
 
@@ -290,14 +289,14 @@ def update_professional_license_type(**kwargs):
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 
 	if not agent:
-		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Agent Missing in Request Headers"
 		return
 
 	try:
 		# Check if license type exists
 		if not frappe.db.exists("Professional License Type", {"license_name": license_name}):
-			frappe.local.response["http_status_code"] = 409
+			frappe.local.response["http_status_code"] = 400
 			frappe.local.response["error"] = f"Professional license type '{license_name}' does not exist"
 			return
 
@@ -372,7 +371,7 @@ def update_professional_license_type(**kwargs):
 				status_code=200,
 			)
 	except frappe.ValidationError:
-		frappe.local.response["http_status_code"] = 409
+		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Unexpected error occurred. Please try again!."
 		return
 	except Exception as e:
