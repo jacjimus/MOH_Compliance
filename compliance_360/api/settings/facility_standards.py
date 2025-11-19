@@ -1,0 +1,99 @@
+import frappe
+from consent_management.consent_management.api.auth import auth_required
+
+from compliance_360.schemas.facility_standards import HealthFacilityType
+from compliance_360.schemas.format_response import api_response_formatter
+from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
+from compliance_360.utils.common import parse_param
+
+
+@frappe.whitelist(methods=["POST"])
+@auth_required()
+def create_health_facility_type(**kwargs):
+	"""
+	Create a health facility type.
+	"""
+
+	if not kwargs:
+		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["error"] = "Missing mandatory request parameters"
+		return
+
+	if isinstance(kwargs, str):
+		kwargs = frappe.parse_json(kwargs)
+
+	# Request params
+	debug_mode = parse_param(kwargs.get("debug_mode"))
+	facility_type_name = parse_param(kwargs.get("facility_type_name"), preserve_case=True)
+
+	if not facility_type_name:
+		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["error"] = "Missing required request parameters"
+		return
+
+	description = parse_param(kwargs.get("description"), preserve_case=True)
+	if not description:
+		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["error"] = "Missing required request parameters"
+		return
+
+	registration_fee = parse_param(kwargs.get("registration_fee"), preserve_case=True)
+	annual_fee = parse_param(kwargs.get("annual_fee"), preserve_case=True)
+
+	agent = frappe.request.headers.get("X-HIE-AGENT")
+
+	if not agent:
+		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["error"] = "Agent Missing in Request Headers"
+		return
+
+	try:
+		# Check if license type exists
+		if frappe.db.exists("Professional License Type", {"facility_type_name": facility_type_name}):
+			frappe.local.response["http_status_code"] = 409
+			frappe.local.response["error"] = f"Health facility type: '{facility_type_name}' already exists"
+			return
+
+		# Create a new license type
+		config_doc = frappe.new_doc("Regulator Configuration Settings")
+		config_doc.append(
+			"facility_standards",
+			HealthFacilityType(
+				facility_type_name=facility_type_name,
+				description=description,
+				registration_fee=registration_fee,
+				annual_fee=annual_fee,
+			),
+		)
+
+		config_doc.insert()
+
+		if not debug_mode:
+			try:
+				response = PIIEncryptionDecryption(
+					payload=f"Created Health Facility Type: {config_doc.facility_standards[0].get('facility_type_name', None)}",
+					agent=agent,
+				).encrypt_payload()
+				return api_response_formatter(
+					success=True,
+					data=response,
+					status_code=201,
+				)
+			except Exception as e:
+				frappe.local.response["http_status_code"] = 500
+				frappe.local.response["error"] = f"Unexpected error occurred. Please try again!. {e!s}"
+				return
+		else:
+			return api_response_formatter(
+				success=True,
+				data=f"Created Health Facility Type: {config_doc.facility_standards[0].get('facility_type_name', None)}",
+				status_code=201,
+			)
+	except frappe.ValidationError:
+		frappe.local.response["http_status_code"] = 409
+		frappe.local.response["error"] = "Unexpected error occurred. Please try again!."
+		return
+	except Exception as e:
+		frappe.local.response["http_status_code"] = 500
+		frappe.local.response["error"] = f"Unable to Create Health Facility Type: {e!s}"
+		return
