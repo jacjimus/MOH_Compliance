@@ -14,14 +14,8 @@ class ProfessionalLicenseType(TypedDict):
 	is_archived: bool
 
 
-class ProfessionalLicenseTypeResponse(TypedDict):
+class ProfessionalLicenseTypeResponse(ProfessionalLicenseType):
 	name: str
-	description: str
 	applicable_cadres: list[str] | None
 	qualifications_required: str | None
 	minimum_cpd_credits: int | None
-	duration: str | None
-	duration_type: str | None
-	license_fees: float | None
-	renewable: int
-	is_archived: int
