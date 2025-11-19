@@ -63,11 +63,11 @@ def affiliations_metrics(**kwargs) -> dict[str, Any]:
 		# Fetch professional records for these professionals (exclude employment_type which comes from affiliation)
 		pro_fields = ["registration_number", *{v for v in METRIC_TYPES.values() if v != "employment_type"}]
 		pro_rows = (
-			frappe.get_all(
+			frappe.get_list(
 				PROFESSIONAL_DOCTYPE,
 				fields=pro_fields,
 				filters=[["registration_number", "in", unique_prof_names]],
-				limit_page_length=10000,
+				limit_page_length=1000,
 			)
 			or []
 		)
@@ -94,6 +94,11 @@ def affiliations_metrics(**kwargs) -> dict[str, Any]:
 
 			entries = []
 			for lbl, cnt in counts.items():
+				if key == "by_employment_type":
+					if lbl == "Full-time Employee":
+						lbl = "full-time"
+					else:
+						lbl = "part-time"
 				entry = {"label": lbl, "count": int(cnt)}
 				# include percentage for gender and employment_type groups
 				if key in ("by_gender", "by_employment_type") and total_affiliations > 0:
