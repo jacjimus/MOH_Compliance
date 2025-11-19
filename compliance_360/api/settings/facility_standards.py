@@ -15,7 +15,7 @@ def create_health_facility_type(**kwargs):
 	"""
 
 	if not kwargs:
-		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Missing mandatory request parameters"
 		return
 
@@ -27,13 +27,13 @@ def create_health_facility_type(**kwargs):
 	facility_type_name = parse_param(kwargs.get("facility_type_name"), preserve_case=True)
 
 	if not facility_type_name:
-		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Missing required request parameters"
 		return
 
 	description = parse_param(kwargs.get("description"), preserve_case=True)
 	if not description:
-		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Missing required request parameters"
 		return
 
@@ -43,7 +43,7 @@ def create_health_facility_type(**kwargs):
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 
 	if not agent:
-		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["http_status_code"] = 400
 		frappe.local.response["error"] = "Agent Missing in Request Headers"
 		return
 
