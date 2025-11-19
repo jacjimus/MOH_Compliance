@@ -55,7 +55,7 @@ def fetch_comments(license_ref: str) -> dict[str, Any]:
 		frappe.local.response["http_status_code"] = 400
 		return {"error": "license_ref is required."}
 
-	if not frappe.db.exists("License Records", license_ref):
+	if not frappe.db.exists("License Records", {"license_reference": license_ref}):
 		frappe.local.response["http_status_code"] = 404
 		return {"error": f"License record '{license_ref}' does not exist."}
 
