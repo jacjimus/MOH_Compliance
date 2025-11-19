@@ -359,7 +359,7 @@ def update_professional_license_type(**kwargs):
 				return api_response_formatter(
 					success=True,
 					data=response,
-					status_code=201,
+					status_code=200,
 				)
 			except Exception as e:
 				frappe.local.response["http_status_code"] = 500
@@ -369,7 +369,7 @@ def update_professional_license_type(**kwargs):
 			return api_response_formatter(
 				success=True,
 				data=response,
-				status_code=201,
+				status_code=200,
 			)
 	except frappe.ValidationError:
 		frappe.local.response["http_status_code"] = 409
