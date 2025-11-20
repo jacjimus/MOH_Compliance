@@ -69,8 +69,13 @@ def create_professional_license_type(**kwargs):
 	agent = frappe.request.headers.get("X-HIE-AGENT")
 
 	if not agent:
+<<<<<<< HEAD
 		frappe.local.response["http_status_code"] = 401
 		frappe.local.response["error"] = "unable to authorize request"
+=======
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Agent Missing in Request Headers"
+>>>>>>> 9c4262d (Fix: corrected the response status codes)
 		return
 
 	try:
