@@ -186,8 +186,8 @@ def fetch_professional_license_types(**kwargs):
 
 		agent = frappe.request.headers.get("X-HIE-AGENT")
 		if not agent:
-			frappe.local.response["http_status_code"] = 400
-			frappe.local.response["error"] = "Missing X-HIE-AGENT header"
+			frappe.local.response["http_status_code"] = 401
+			frappe.local.response["error"] = "Unable to authorize Request"
 			return
 
 		options = []
@@ -224,8 +224,8 @@ def fetch_professional_license_types(**kwargs):
 				status_code=200,
 			)
 		if not agent:
-			frappe.local.response["http_status_code"] = 400
-			frappe.local.response["error"] = "Failed to authorize the request."
+			frappe.local.response["http_status_code"] = 401
+			frappe.local.response["error"] = "Unable to authorize the request."
 			return
 		response = PIIEncryptionDecryption(payload=options, agent=agent).encrypt_payload()
 		return api_response_formatter(
