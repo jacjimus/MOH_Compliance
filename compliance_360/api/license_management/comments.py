@@ -49,7 +49,7 @@ def save_comment(license_ref: str, comment: str) -> dict[str, str]:
 
 
 @frappe.whitelist()
-# @auth_required()
+@auth_required()
 def fetch_comments(lic_reg_no: str) -> dict[str, Any]:
 	if not lic_reg_no:
 		frappe.local.response["http_status_code"] = 400
