@@ -55,15 +55,16 @@ def fetch_comments(license_ref: str) -> dict[str, Any]:
 		frappe.local.response["http_status_code"] = 400
 		return {"error": "license_ref is required."}
 
-	if not frappe.db.exists("License Records", {"license_reference": license_ref}):
+	if not frappe.db.exists("License Records", license_ref):
 		frappe.local.response["http_status_code"] = 404
 		return {"error": f"License record '{license_ref}' does not exist."}
 
 	try:
+		license_reference = frappe.get_value("License Records", license_ref, "name")
 		comments = frappe.get_list(
 			"License Record Comments",
 			fields=["comment", "creation", "owner"],
-			filters={"licence_reference": license_ref},
+			filters={"licence_reference": license_reference},
 			order_by="creation desc",
 			limit_page_length=100,
 		)
