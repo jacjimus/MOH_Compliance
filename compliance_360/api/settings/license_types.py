@@ -178,8 +178,8 @@ def fetch_professional_license_types(**kwargs):
 		for row in professional_license_types:
 			cadres = row.get("cadres").split(", ") if row.get("cadres", None) else []
 			item = ProfessionalLicenseTypeResponse(
-				name=row.get("license_name", None),
-				description=row.get("description", None),
+				name=row.get("license_name"),
+				description=row.get("description"),
 				applicable_cadres=cadres,
 				qualifications_required=row.get("qualification", None),
 				minimum_cpd_credits=parse_param(row.get("minimum_points_required", None), 0),
@@ -207,11 +207,8 @@ def fetch_professional_license_types(**kwargs):
 				),
 				status_code=200,
 			)
-		if not agent:
-			frappe.local.response["http_status_code"] = 401
-			frappe.local.response["error"] = "Unable to authorize the request."
-			return
-		response = PIIEncryptionDecryption(payload=options, agent=agent).encrypt_payload()
+
+		response = PIIEncryptionDecryption(payload=options[start:end], agent=agent).encrypt_payload()
 		return api_response_formatter(
 			success=True,
 			data=response,
