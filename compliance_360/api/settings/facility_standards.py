@@ -67,6 +67,7 @@ def create_health_facility_type(**kwargs):
 				description=description,
 				registration_fee=registration_fee,
 				annual_fee=annual_fee,
+				is_archived=is_archived,
 			),
 		)
 
