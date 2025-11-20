@@ -35,11 +35,11 @@ def affiliations_metrics(**kwargs) -> dict[str, Any]:
 		# Fetch affiliations for the facility (may contain duplicates if a professional has multiple affiliations)
 		# Include employment_type here because it's stored on the affiliation doctype
 		aff_rows = (
-			frappe.get_all(
+			frappe.get_list(
 				AFFILIATIONS_DOCTYPE,
 				fields=["health_worker", "employment_type"],
 				filters={"health_facility": facility},
-				limit_page_length=10000,
+				limit_page_length=1000,
 			)
 			or []
 		)
@@ -92,13 +92,21 @@ def affiliations_metrics(**kwargs) -> dict[str, Any]:
 				lbl = val if val else "Unspecified"
 				counts[lbl] += 1
 
+			# Normalize employment_type to exactly two buckets: full-time and part-time
+			if key == "by_employment_type":
+				full_time_count = counts.get("Full-time Employee", 0)
+				# everything else (including Unspecified) counts as part-time
+				part_time_count = sum(cnt for lbl, cnt in counts.items() if lbl != "Full-time Employee")
+				counts = {"full-time": full_time_count, "part-time": part_time_count}
+			# Ensure male/female present for by_gender with 0 default if missing
+			elif key == "by_gender":
+				# convert defaultdict to normal dict first
+				counts = dict(counts)
+				for g in ("Male", "Female"):
+					counts.setdefault(g, 0)
+
 			entries = []
 			for lbl, cnt in counts.items():
-				if key == "by_employment_type":
-					if lbl == "Full-time Employee":
-						lbl = "full-time"
-					else:
-						lbl = "part-time"
 				entry = {"label": lbl, "count": int(cnt)}
 				# include percentage for gender and employment_type groups
 				if key in ("by_gender", "by_employment_type") and total_affiliations > 0:

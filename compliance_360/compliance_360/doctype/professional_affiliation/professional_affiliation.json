@@ -81,6 +81,8 @@
   {
    "fieldname": "employment_type",
    "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Employment Type",
    "options": "\nFull-time Employee\nPart-time Employee\nConsultant\nLocum/Temporary\nVolunteer\nIntern/Resident\nContracted"
   },
@@ -97,7 +99,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-29 18:06:27.692504",
+ "modified": "2025-11-20 08:47:15.334713",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Professional Affiliation",
