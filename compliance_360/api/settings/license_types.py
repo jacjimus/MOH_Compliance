@@ -1,29 +1,12 @@
-import re
-
 import frappe
 from consent_management.consent_management.api.auth import auth_required
+from compliance_360.utils.settings import regex_search
 
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.schemas.license_types import ProfessionalLicenseType, ProfessionalLicenseTypeResponse
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import parse_param
 
-
-def regex_search(items, query):
-	# Convert query into keywords for regex
-	words = query.split()
-	pattern = "|".join(map(re.escape, words))
-
-	regex = re.compile(pattern, re.IGNORECASE)
-
-	results = []
-	for item in items:
-		combined_text = f"{item.get('license_name', '')}{item.get('description', '')}"
-
-		if regex.search(combined_text):
-			results.append(item)
-
-	return results
 
 
 @frappe.whitelist()
@@ -179,6 +162,7 @@ def fetch_professional_license_types(**kwargs):
 					professional_license_types = regex_search(
 						professional_license_types,
 						f"{filters.get('license_name', '')}{filters.get('description', '')}",
+						["license_name", "description"]
 					)
 
 		start = (page - 1) * page_size
@@ -194,8 +178,8 @@ def fetch_professional_license_types(**kwargs):
 		for row in professional_license_types:
 			cadres = row.get("cadres").split(", ") if row.get("cadres", None) else []
 			item = ProfessionalLicenseTypeResponse(
-				name=row.get("license_name", None),
-				description=row.get("description", None),
+				name=row.get("license_name"),
+				description=row.get("description"),
 				applicable_cadres=cadres,
 				qualifications_required=row.get("qualification", None),
 				minimum_cpd_credits=parse_param(row.get("minimum_points_required", None), 0),
@@ -223,11 +207,8 @@ def fetch_professional_license_types(**kwargs):
 				),
 				status_code=200,
 			)
-		if not agent:
-			frappe.local.response["http_status_code"] = 401
-			frappe.local.response["error"] = "Unable to authorize the request."
-			return
-		response = PIIEncryptionDecryption(payload=options, agent=agent).encrypt_payload()
+
+		response = PIIEncryptionDecryption(payload=options[start:end], agent=agent).encrypt_payload()
 		return api_response_formatter(
 			success=True,
 			data=response,

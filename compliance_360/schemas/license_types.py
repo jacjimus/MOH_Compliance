@@ -16,6 +16,6 @@ class ProfessionalLicenseType(TypedDict):
 
 class ProfessionalLicenseTypeResponse(ProfessionalLicenseType):
 	name: str
-	applicable_cadres: list[str] | None
+	applicable_cadres: list[str]
 	qualifications_required: str | None
-	minimum_cpd_credits: int | None
+	minimum_cpd_credits: int
