@@ -1,29 +1,12 @@
-import re
-
 import frappe
 from consent_management.consent_management.api.auth import auth_required
+from compliance_360.utils.settings import regex_search
 
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.schemas.license_types import ProfessionalLicenseType, ProfessionalLicenseTypeResponse
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import parse_param
 
-
-def regex_search(items, query):
-	# Convert query into keywords for regex
-	words = query.split()
-	pattern = "|".join(map(re.escape, words))
-
-	regex = re.compile(pattern, re.IGNORECASE)
-
-	results = []
-	for item in items:
-		combined_text = f"{item.get('license_name', '')}{item.get('description', '')}"
-
-		if regex.search(combined_text):
-			results.append(item)
-
-	return results
 
 
 @frappe.whitelist()
@@ -179,6 +162,7 @@ def fetch_professional_license_types(**kwargs):
 					professional_license_types = regex_search(
 						professional_license_types,
 						f"{filters.get('license_name', '')}{filters.get('description', '')}",
+						["license_name", "description"]
 					)
 
 		start = (page - 1) * page_size

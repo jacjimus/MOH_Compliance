@@ -1,5 +1,7 @@
 import frappe
 from consent_management.consent_management.api.auth import auth_required
+from compliance_360.utils.settings import regex_search
+
 
 from compliance_360.schemas.facility_standards import HealthFacilityType
 from compliance_360.schemas.format_response import api_response_formatter
