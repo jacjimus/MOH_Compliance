@@ -49,23 +49,59 @@ def save_comment(license_ref: str, comment: str) -> dict[str, str]:
 
 
 @frappe.whitelist()
-@auth_required()
-def fetch_comments(lic_reg_no: str) -> dict[str, Any]:
-	if not lic_reg_no:
+# @auth_required()
+def fetch_comments(**kwargs) -> dict[str, Any]:
+	if isinstance(kwargs, str):
+		kwargs = frappe.parse_json(kwargs)
+
+	license_reference = kwargs.get("license_ref")
+	page = kwargs.get("page", 1)
+	page_size = kwargs.get("page_size", 5)
+
+	# normalize/validate pagination params
+	try:
+		page = int(page) if page is not None else 1
+	except (TypeError, ValueError):
+		page = 1
+	if page < 1:
+		page = 1
+
+	try:
+		page_size = int(page_size) if page_size is not None else 5
+	except (TypeError, ValueError):
+		page_size = 5
+	# enforce sensible bounds
+	if page_size < 1:
+		page_size = 1
+	if page_size > 100:
+		page_size = 100
+
+	if not license_reference:
 		frappe.local.response["http_status_code"] = 400
 		return {"error": "License registration no is required."}
 
-	if not frappe.db.exists("License Records", {"name": lic_reg_no}):
+	if not frappe.db.exists("License Records", {"license_reference": license_reference}):
 		frappe.local.response["http_status_code"] = 404
-		return {"error": f"License record '{lic_reg_no}' does not exist."}
+		return {"error": f"License record '{license_reference}' does not exist."}
+
+	try:
+		total_comments = frappe.db.count(
+			"License Record Comments", filters={"licence_reference": license_reference}
+		)
+	except Exception as e:
+		frappe.local.response["http_status_code"] = 500
+		return {"error": f"An error occurred while counting comments: {e!s}"}
+
+	limit_start = (page - 1) * page_size
 
 	try:
 		comments = frappe.get_list(
 			"License Record Comments",
 			fields=["comment", "creation", "owner"],
-			filters={"licence_reference": lic_reg_no},
+			filters={"licence_reference": license_reference},
 			order_by="creation desc",
-			limit_page_length=100,
+			limit_start=limit_start,
+			limit_page_length=page_size,
 		)
 	except Exception as e:
 		frappe.local.response["http_status_code"] = 500
@@ -82,7 +118,16 @@ def fetch_comments(lic_reg_no: str) -> dict[str, Any]:
 			}
 		)
 
-	return api_response_formatter(success=True, data={"comments": response_comments}, status_code=200)
+	pagination = {
+		"page": page,
+		"page_size": page_size,
+		"count": total_comments,
+		"total_pages": (total_comments + page_size - 1) // page_size if page_size else 0,
+	}
+
+	return api_response_formatter(
+		success=True, data={"comments": response_comments, "pagination": pagination}, status_code=200
+	)
 
 
 def time_ago(dt_str):
