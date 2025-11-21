@@ -74,6 +74,7 @@ def fetch_comments(**kwargs) -> dict[str, Any]:
 		return {"error": f"License record '{license_number}' does not exist."}
 
 	try:
+<<<<<<< HEAD
 		total_comments = frappe.db.count(
 			"License Record Comments", filters={"licence_reference": license_number}
 		)
@@ -84,6 +85,8 @@ def fetch_comments(**kwargs) -> dict[str, Any]:
 	limit_start = (page - 1) * page_size
 
 	try:
+=======
+>>>>>>> 8dc98d0 (PR Update)
 		comments = frappe.get_list(
 			"License Record Comments",
 			fields=["comment", "creation", "owner"],
