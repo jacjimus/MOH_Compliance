@@ -51,6 +51,8 @@ def fetch_professional_affiliations(**kwargs) -> dict[str, Any]:
 	if hps:
 		hp_list = [row.get("registration_number") for row in hps if row.get("registration_number")]
 		aff_filters = {"health_worker": ["in", hp_list]}
+	if "health_facility" in kwargs and kwargs.get("health_facility") not in (None, ""):
+		aff_filters["health_facility"] = kwargs.get("health_facility")
 
 	# default to no affiliation filter; if hp_names is present, filter affiliations by health_professional
 
