@@ -7,6 +7,7 @@ from frappe.model.document import Document
 
 
 class FacilityLicenseType(Document):
-	def before_validate(self):
-		frappe.throw("testing before validate")
-		# self.facility_type["options"] = ["Name", "Type"]
+	pass
+	# def before_validate(self):
+	# 	frappe.throw("testing before validate")
+	# 	# self.facility_type["options"] = ["Name", "Type"]
