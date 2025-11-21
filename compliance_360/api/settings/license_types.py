@@ -2,13 +2,16 @@ import frappe
 from consent_management.consent_management.api.auth import auth_required
 
 from compliance_360.schemas.format_response import api_response_formatter
-from compliance_360.schemas.license_types import ProfessionalLicenseType, ProfessionalLicenseTypeResponse
+from compliance_360.schemas.license_types import (
+	FacilityLicenseType,
+	ProfessionalLicenseType,
+	ProfessionalLicenseTypeResponse,
+)
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import parse_param
 from compliance_360.utils.settings import regex_search
 
-
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 @auth_required()
 def create_professional_license_type(**kwargs):
 	"""
@@ -66,7 +69,7 @@ def create_professional_license_type(**kwargs):
 		config_doc = frappe.new_doc("Regulator Configuration Settings")
 		cadres = ", ".join(cadres) if cadres else None
 		config_doc.append(
-			"professional_license_type",
+			"professional_license_types",
 			ProfessionalLicenseType(
 				license_name=license_name,
 				description=description,
@@ -86,7 +89,7 @@ def create_professional_license_type(**kwargs):
 		if not debug_mode:
 			try:
 				response = PIIEncryptionDecryption(
-					payload=f"Created professional license type: {config_doc.professional_license_type[0].get('license_name', None)}",
+					payload=f"Created professional license type: {config_doc.professional_license_types[0].get('license_name', None)}",
 					agent=agent,
 				).encrypt_payload()
 				return api_response_formatter(
@@ -101,7 +104,7 @@ def create_professional_license_type(**kwargs):
 		else:
 			return api_response_formatter(
 				success=True,
-				data=f"Created professional license type: {config_doc.professional_license_type[0].get('license_name', None)}",
+				data=f"Created professional license type: {config_doc.professional_license_types[0].get('license_name', None)}",
 				status_code=201,
 			)
 	except frappe.ValidationError:
@@ -114,7 +117,7 @@ def create_professional_license_type(**kwargs):
 		return
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET"])
 @auth_required()
 def fetch_professional_license_types(**kwargs):
 	"""Fetch all professional license types."""
@@ -128,7 +131,7 @@ def fetch_professional_license_types(**kwargs):
 		page = parse_param(kwargs.get("page"), 1)
 		page_size = parse_param(kwargs.get("page_size"), 5)
 		return_to_function = parse_param(kwargs.get("return_to_function"), 0)
-		professional_license_types = config.professional_license_type
+		professional_license_types = config.professional_license_types
 
 		# Filters
 		filters = {}
@@ -146,7 +149,7 @@ def fetch_professional_license_types(**kwargs):
 				if "renewable" == filter:
 					professional_license_types = [
 						license_type
-						for license_type in config.professional_license_type
+						for license_type in config.professional_license_types
 						if int(license_type.get("renewable", 0)) == int(value)
 					]
 
@@ -226,7 +229,7 @@ def fetch_professional_license_types(**kwargs):
 		)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["PUT"])
 @auth_required()
 def update_professional_license_type(**kwargs):
 	"""
@@ -357,4 +360,111 @@ def update_professional_license_type(**kwargs):
 	except Exception as e:
 		frappe.local.response["http_status_code"] = 500
 		frappe.local.response["error"] = f"Unable to update professional license type: {e!s}"
+		return
+
+
+@frappe.whitelist(methods=["POST"])
+@auth_required()
+def create_facility_license_type(**kwargs):
+	"""
+	Create a new facility license type.
+	"""
+
+	if not kwargs:
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Missing mandatory request parameters"
+		return
+
+	if isinstance(kwargs, str):
+		kwargs = frappe.parse_json(kwargs)
+
+	# Request params
+	debug_mode = parse_param(kwargs.get("debug_mode"))
+
+	license_name = parse_param(kwargs.get("license_name"), preserve_case=True)
+	if not license_name:
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Missing required request parameters"
+		return
+
+	description = parse_param(kwargs.get("description"), preserve_case=True)
+	if not description:
+		frappe.local.response["http_status_code"] = 400
+		frappe.local.response["error"] = "Missing required request parameters"
+		return
+
+	facility_type = parse_param(kwargs.get("facility_type"), preserve_case=True)
+	keph_level = parse_param(kwargs.get("keph_level"), preserve_case=True)
+	services_provided = parse_param(kwargs.get("services_provided"), preserve_case=True)
+	duration = parse_param(kwargs.get("duration"), preserve_case=False)
+	duration_type = parse_param(kwargs.get("duration_type"), preserve_case=False)
+	license_fees = parse_param(kwargs.get("license_fees"), preserve_case=True)
+	renewable = parse_param(kwargs.get("renewable"), 0, preserve_case=True)
+	is_archived = parse_param(kwargs.get("is_archived"), 0, preserve_case=True)
+
+	agent = frappe.request.headers.get("X-HIE-AGENT")
+
+	if not agent:
+		frappe.local.response["http_status_code"] = 401
+		frappe.local.response["error"] = "Unable to authorize Request"
+		return
+
+	try:
+		# Check if license type exists
+		if frappe.db.exists("Facility License Type", {"license_name": license_name}):
+			frappe.local.response["http_status_code"] = 409
+			frappe.local.response["error"] = f"Professional license type '{license_name}' already exists"
+			return
+
+		# Create a new license type
+		config_doc = frappe.new_doc("Regulator Configuration Settings")
+		services_provided = ", ".join(services_provided) if services_provided else None
+		config_doc.append(
+			"facility_license_types",
+			FacilityLicenseType(
+				license_name=license_name,
+				description=description,
+				facility_type=facility_type,
+				services_provided=services_provided,
+				keph_level=keph_level,
+				duration=duration.title() if duration else None,
+				duration_type=duration_type.title() if duration_type else None,
+				license_fees=license_fees,
+				renewable=renewable,
+				is_archived=is_archived,
+			),
+		)
+
+		# return config_doc
+
+		config_doc.insert()
+
+		if not debug_mode:
+			try:
+				response = PIIEncryptionDecryption(
+					payload=f"Created facility license type: {config_doc.facility_license_types[0].get('license_name', None)}",
+					agent=agent,
+				).encrypt_payload()
+				return api_response_formatter(
+					success=True,
+					data=response,
+					status_code=201,
+				)
+			except Exception as e:
+				frappe.local.response["http_status_code"] = 500
+				frappe.local.response["error"] = f"Unexpected error occurred. Please try again!. {e!s}"
+				return
+		else:
+			return api_response_formatter(
+				success=True,
+				data=f"Created facility license type: {config_doc.facility_license_types[0].get('license_name', None)}",
+				status_code=201,
+			)
+	except frappe.ValidationError:
+		frappe.local.response["http_status_code"] = 409
+		frappe.local.response["error"] = "Unexpected error occurred. Please try again!."
+		return
+	except Exception as e:
+		frappe.local.response["http_status_code"] = 500
+		frappe.local.response["error"] = f"Unable to create license type: {e!s}"
 		return

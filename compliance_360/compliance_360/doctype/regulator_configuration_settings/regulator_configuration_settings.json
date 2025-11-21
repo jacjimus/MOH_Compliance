@@ -25,8 +25,8 @@
   "notification_channels",
   "notification_types",
   "license_types_tab",
-  "professional_license_type",
-  "facility_license_type",
+  "professional_license_types",
+  "facility_license_types",
   "facility_standards_tab",
   "health_facility_types"
  ],
@@ -145,18 +145,6 @@
    "label": "License Types"
   },
   {
-   "fieldname": "professional_license_type",
-   "fieldtype": "Table",
-   "label": "Professional License Type",
-   "options": "Professional License Type"
-  },
-  {
-   "fieldname": "facility_license_type",
-   "fieldtype": "Table",
-   "label": "Facility License Type",
-   "options": "Facility License Type"
-  },
-  {
    "fieldname": "facility_standards_tab",
    "fieldtype": "Tab Break",
    "label": "Facility Standards"
@@ -166,13 +154,25 @@
    "fieldtype": "Table",
    "label": "Health Facility Types",
    "options": "Health Facility Type"
+  },
+  {
+   "fieldname": "facility_license_types",
+   "fieldtype": "Table",
+   "label": "Facility License Types",
+   "options": "Facility License Type"
+  },
+  {
+   "fieldname": "professional_license_types",
+   "fieldtype": "Table",
+   "label": "Professional License Types",
+   "options": "Professional License Type"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-11-19 14:13:34.820501",
+ "modified": "2025-11-21 16:22:13.805420",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "Regulator Configuration Settings",
