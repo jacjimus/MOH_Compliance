@@ -51,23 +51,23 @@ def save_comment(license_ref: str, comment: str) -> dict[str, str]:
 @frappe.whitelist()
 @auth_required()
 def fetch_comments(**kwargs):
-	if "license_ref" not in kwargs:
+	if "license_number" not in kwargs:
 		frappe.local.response["http_status_code"] = 400
-		return {"error": "license_ref is required."}
+		return {"error": "license_number is required."}
 
-	license_ref = kwargs.get("license_ref")
+	license_number = kwargs.get("license_number")
 
-
-	if not frappe.db.exists("License Records", {"license_reference": license_ref}):
+	if not frappe.db.exists("License Records", {"name": license_number}):
 		frappe.local.response["http_status_code"] = 404
-		return {"error": f"License record '{license_ref}' does not exist."}
+		return {"error": f"License record '{license_number}' does not exist."}
 
 	try:
-		license_reference = frappe.get_value("License Records", license_ref, "name")
+		# license_ref = frappe.get_value("License Records", {"name": license_number}, "license_reference")
+		# license_num = frappe.get_value("License Records", license_ref, "name")
 		comments = frappe.get_list(
 			"License Record Comments",
 			fields=["comment", "creation", "owner"],
-			filters={"licence_reference": license_reference},
+			filters={"licence_reference": license_number},
 			order_by="creation desc",
 			limit_page_length=100,
 		)
