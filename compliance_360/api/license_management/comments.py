@@ -10,14 +10,14 @@ from compliance_360.schemas.format_response import api_response_formatter
 
 @frappe.whitelist()
 @auth_required()
-def save_comment(license_ref: str, comment: str) -> dict[str, str]:
-	if not license_ref or not comment:
+def save_comment(license_number: str, comment: str) -> dict[str, str]:
+	if not license_number or not comment:
 		frappe.local.response["http_status_code"] = 400
-		return {"error": "Both license_ref and comment are required."}
+		return {"error": "Both license_number and comment are required."}
 
-	if not frappe.db.exists("License Records", license_ref):
+	if not frappe.db.exists("License Records", license_number):
 		frappe.local.response["http_status_code"] = 404
-		return {"error": f"License record '{license_ref}' does not exist."}
+		return {"error": f"License record '{license_number}' does not exist."}
 
 	# Create and persist the comment document
 	try:
@@ -25,7 +25,7 @@ def save_comment(license_ref: str, comment: str) -> dict[str, str]:
 			{
 				"doctype": "License Record Comments",
 				"reference_doctype": "License Records",
-				"licence_reference": license_ref,
+				"licence_reference": license_number,
 				"comment": comment,
 				"comment_type": "Comment",
 			}
@@ -40,7 +40,7 @@ def save_comment(license_ref: str, comment: str) -> dict[str, str]:
 	created_by = frappe.get_cached_value("User", owner, "full_name") or owner
 
 	response_data = {
-		"license_ref": comment_doc.get("licence_reference") or license_ref,
+		"license_number": comment_doc.get("licence_reference") or license_number,
 		"comment": comment_doc.get("comment"),
 		"created_at": time_ago(comment_doc.get("creation")),
 		"created_by": created_by,
@@ -50,26 +50,47 @@ def save_comment(license_ref: str, comment: str) -> dict[str, str]:
 
 @frappe.whitelist()
 @auth_required()
-def fetch_comments(**kwargs):
-	if "license_number" not in kwargs:
-		frappe.local.response["http_status_code"] = 400
-		return {"error": "license_number is required."}
+def fetch_comments(**kwargs) -> dict[str, Any]:
+	if isinstance(kwargs, str):
+		kwargs = frappe.parse_json(kwargs)
 
 	license_number = kwargs.get("license_number")
+	page = kwargs.get("page", 1)
+	page_size = kwargs.get("page_size", 5)
+
+	page = int(page) if page is not None else 1
+
+	try:
+		page_size = int(page_size) if page_size is not None else 5
+	except (TypeError, ValueError):
+		page_size = 5
+
+	if not license_number:
+		frappe.local.response["http_status_code"] = 400
+		return {"error": "License registration no is required."}
 
 	if not frappe.db.exists("License Records", {"name": license_number}):
 		frappe.local.response["http_status_code"] = 404
 		return {"error": f"License record '{license_number}' does not exist."}
 
 	try:
-		# license_ref = frappe.get_value("License Records", {"name": license_number}, "license_reference")
-		# license_num = frappe.get_value("License Records", license_ref, "name")
+		total_comments = frappe.db.count(
+			"License Record Comments", filters={"licence_reference": license_number}
+		)
+	except Exception as e:
+		frappe.local.response["http_status_code"] = 500
+		return {"error": f"An error occurred while counting comments: {e!s}"}
+
+	limit_start = (page - 1) * page_size
+
+	try:
 		comments = frappe.get_list(
 			"License Record Comments",
 			fields=["comment", "creation", "owner"],
-			filters={"name": license_number},
+			filters={"licence_reference": license_number},
 			order_by="creation desc",
-			limit_page_length=100,
+			limit_start=limit_start,
+			limit_page_length=page_size,
 		)
 	except Exception as e:
 		frappe.local.response["http_status_code"] = 500
@@ -86,7 +107,16 @@ def fetch_comments(**kwargs):
 			}
 		)
 
-	return api_response_formatter(success=True, data={"comments": response_comments}, status_code=200)
+	pagination = {
+		"page": page,
+		"page_size": page_size,
+		"count": total_comments,
+		"total_pages": (total_comments + page_size - 1) // page_size if page_size else 0,
+	}
+
+	return api_response_formatter(
+		success=True, data={"comments": response_comments, "pagination": pagination}, status_code=200
+	)
 
 
 def time_ago(dt_str):

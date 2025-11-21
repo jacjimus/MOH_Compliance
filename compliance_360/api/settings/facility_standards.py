@@ -1,12 +1,11 @@
 import frappe
 from consent_management.consent_management.api.auth import auth_required
-from compliance_360.utils.settings import regex_search
-
 
 from compliance_360.schemas.facility_standards import HealthFacilityType
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import parse_param
+from compliance_360.utils.settings import regex_search
 
 
 @frappe.whitelist(methods=["POST"])
@@ -103,7 +102,6 @@ def create_health_facility_type(**kwargs):
 		return
 
 
-
 @frappe.whitelist(methods=["GET"])
 @auth_required()
 def fetch_health_facility_types(**kwargs):
@@ -129,7 +127,6 @@ def fetch_health_facility_types(**kwargs):
 		if "is_archived" in kwargs:
 			filters["is_archived"] = kwargs.get("is_archived")
 
-
 		if filters:
 			for filter, value in filters.items():
 				if "is_archived" == filter:
@@ -143,7 +140,7 @@ def fetch_health_facility_types(**kwargs):
 					facility_health_types = regex_search(
 						facility_health_types,
 						f"{filters.get('facility_type_name', '')}{filters.get('description', '')}",
-						["facility_type_name", "description"]
+						["facility_type_name", "description"],
 					)
 
 		start = (page - 1) * page_size
