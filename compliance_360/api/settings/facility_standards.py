@@ -104,7 +104,7 @@ def create_health_facility_type(**kwargs):
 
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET"])
 @auth_required()
 def fetch_health_facility_types(**kwargs):
 	"""Fetch all health facility types."""
