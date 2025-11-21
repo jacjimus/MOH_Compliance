@@ -6,3 +6,4 @@ class HealthFacilityType(TypedDict):
 	description: str
 	registration_fee: float | None
 	annual_fee: float | None
+	is_archived: int

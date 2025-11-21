@@ -1,27 +1,15 @@
 {
  "actions": [],
- "allow_rename": 1,
+ "autoname": "field:license_reference",
  "creation": "2025-11-14 10:03:45.714701",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "licence_reference",
+  "license_reference",
   "column_break",
   "comment"
  ],
  "fields": [
-  {
-   "fieldname": "licence_reference",
-   "fieldtype": "Link",
-   "in_filter": 1,
-   "in_list_view": 1,
-   "in_preview": 1,
-   "in_standard_filter": 1,
-   "label": "Licence Reference",
-   "options": "License Records",
-   "reqd": 1,
-   "search_index": 1
-  },
   {
    "fieldname": "comment",
    "fieldtype": "Small Text",
@@ -32,15 +20,29 @@
   {
    "fieldname": "column_break",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "license_reference",
+   "fieldtype": "Link",
+   "in_filter": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "in_standard_filter": 1,
+   "label": "License Reference",
+   "options": "License Records",
+   "reqd": 1,
+   "search_index": 1,
+   "unique": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-11-14 12:09:58.128896",
+ "modified": "2025-11-20 17:28:15.842625",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "License Record Comments",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -60,5 +62,6 @@
  "rows_threshold_for_grid_search": 20,
  "sort_field": "creation",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "license_reference"
 }

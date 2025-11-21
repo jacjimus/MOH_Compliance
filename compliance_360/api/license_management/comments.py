@@ -9,7 +9,7 @@ from compliance_360.schemas.format_response import api_response_formatter
 
 
 @frappe.whitelist()
-@auth_required()
+# @auth_required()
 def save_comment(license_ref: str, comment: str) -> dict[str, str]:
 	if not license_ref or not comment:
 		frappe.local.response["http_status_code"] = 400
@@ -54,7 +54,7 @@ def fetch_comments(**kwargs) -> dict[str, Any]:
 	if isinstance(kwargs, str):
 		kwargs = frappe.parse_json(kwargs)
 
-	license_reference = kwargs.get("license_ref")
+	license_number = kwargs.get("license_number")
 	page = kwargs.get("page", 1)
 	page_size = kwargs.get("page_size", 5)
 
@@ -70,23 +70,18 @@ def fetch_comments(**kwargs) -> dict[str, Any]:
 		page_size = int(page_size) if page_size is not None else 5
 	except (TypeError, ValueError):
 		page_size = 5
-	# enforce sensible bounds
-	if page_size < 1:
-		page_size = 1
-	if page_size > 100:
-		page_size = 100
 
-	if not license_reference:
+	if not license_number:
 		frappe.local.response["http_status_code"] = 400
 		return {"error": "License registration no is required."}
 
-	if not frappe.db.exists("License Records", {"license_reference": license_reference}):
+	if not frappe.db.exists("License Records", {"name": license_number}):
 		frappe.local.response["http_status_code"] = 404
-		return {"error": f"License record '{license_reference}' does not exist."}
+		return {"error": f"License record '{license_number}' does not exist."}
 
 	try:
 		total_comments = frappe.db.count(
-			"License Record Comments", filters={"licence_reference": license_reference}
+			"License Record Comments", filters={"licence_reference": license_number}
 		)
 	except Exception as e:
 		frappe.local.response["http_status_code"] = 500
@@ -98,7 +93,7 @@ def fetch_comments(**kwargs) -> dict[str, Any]:
 		comments = frappe.get_list(
 			"License Record Comments",
 			fields=["comment", "creation", "owner"],
-			filters={"licence_reference": license_reference},
+			filters={"licence_reference": license_number},
 			order_by="creation desc",
 			limit_start=limit_start,
 			limit_page_length=page_size,
