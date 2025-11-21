@@ -67,7 +67,7 @@ def fetch_comments(**kwargs):
 		comments = frappe.get_list(
 			"License Record Comments",
 			fields=["comment", "creation", "owner"],
-			filters={"licence_reference": license_number},
+			filters={"name": license_number},
 			order_by="creation desc",
 			limit_page_length=100,
 		)
