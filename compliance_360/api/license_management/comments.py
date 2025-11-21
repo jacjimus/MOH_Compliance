@@ -10,14 +10,14 @@ from compliance_360.schemas.format_response import api_response_formatter
 
 @frappe.whitelist()
 @auth_required()
-def save_comment(license_ref: str, comment: str) -> dict[str, str]:
-	if not license_ref or not comment:
+def save_comment(license_number: str, comment: str) -> dict[str, str]:
+	if not license_number or not comment:
 		frappe.local.response["http_status_code"] = 400
-		return {"error": "Both license_ref and comment are required."}
+		return {"error": "Both license_number and comment are required."}
 
-	if not frappe.db.exists("License Records", license_ref):
+	if not frappe.db.exists("License Records", license_number):
 		frappe.local.response["http_status_code"] = 404
-		return {"error": f"License record '{license_ref}' does not exist."}
+		return {"error": f"License record '{license_number}' does not exist."}
 
 	# Create and persist the comment document
 	try:
@@ -25,7 +25,7 @@ def save_comment(license_ref: str, comment: str) -> dict[str, str]:
 			{
 				"doctype": "License Record Comments",
 				"reference_doctype": "License Records",
-				"licence_reference": license_ref,
+				"licence_reference": license_number,
 				"comment": comment,
 				"comment_type": "Comment",
 			}
@@ -40,7 +40,7 @@ def save_comment(license_ref: str, comment: str) -> dict[str, str]:
 	created_by = frappe.get_cached_value("User", owner, "full_name") or owner
 
 	response_data = {
-		"license_ref": comment_doc.get("licence_reference") or license_ref,
+		"license_number": comment_doc.get("licence_reference") or license_number,
 		"comment": comment_doc.get("comment"),
 		"created_at": time_ago(comment_doc.get("creation")),
 		"created_by": created_by,
