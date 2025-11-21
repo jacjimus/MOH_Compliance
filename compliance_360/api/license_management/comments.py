@@ -58,13 +58,7 @@ def fetch_comments(**kwargs) -> dict[str, Any]:
 	page = kwargs.get("page", 1)
 	page_size = kwargs.get("page_size", 5)
 
-	# normalize/validate pagination params
-	try:
-		page = int(page) if page is not None else 1
-	except (TypeError, ValueError):
-		page = 1
-	if page < 1:
-		page = 1
+	page = int(page) if page is not None else 1
 
 	try:
 		page_size = int(page_size) if page_size is not None else 5
