@@ -25,7 +25,11 @@ def save_comment(license_number: str, comment: str) -> dict[str, str]:
 			{
 				"doctype": "License Record Comments",
 				"reference_doctype": "License Records",
+<<<<<<< HEAD
 				"license_reference": license_number,
+=======
+				"licence_reference": license_number,
+>>>>>>> dcaab1a (fix: rename parameter for saving comment for license_number field)
 				"comment": comment,
 				"comment_type": "Comment",
 			}
