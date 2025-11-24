@@ -1,7 +1,7 @@
 import frappe
 from consent_management.consent_management.api.auth import auth_required
 
-from compliance_360.schemas.facility_standards import HealthFacilityType
+from compliance_360.schemas.facility_standards import HealthFacilityType, HealthFacilityTypeResponse
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import parse_param
@@ -154,8 +154,9 @@ def fetch_health_facility_types(**kwargs):
 
 		options = []
 		for row in facility_health_types:
-			item = HealthFacilityType(
-				facility_type_name=row.get("facility_type_name"),
+			item = HealthFacilityTypeResponse(
+				id=row.get("name"),
+				name=row.get("facility_type_name"),
 				description=row.get("description"),
 				registration_fee=row.get("registration_fee", None),
 				annual_fee=row.get("annual_fee", None),

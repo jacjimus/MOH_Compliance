@@ -1,9 +1,11 @@
 import frappe
 from consent_management.consent_management.api.auth import auth_required
 
+from compliance_360.api.settings.facility_standards import fetch_health_facility_types
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.schemas.license_types import (
 	FacilityLicenseType,
+	FacilityLicenseTypeResponse,
 	ProfessionalLicenseType,
 	ProfessionalLicenseTypeResponse,
 )
@@ -468,3 +470,134 @@ def create_facility_license_type(**kwargs):
 		frappe.local.response["http_status_code"] = 500
 		frappe.local.response["error"] = f"Unable to create license type: {e!s}"
 		return
+
+
+@frappe.whitelist(methods=["GET"])
+@auth_required()
+def fetch_facility_license_types(**kwargs):
+	"""Fetch all facility license types."""
+
+	if isinstance(kwargs, str):
+		kwargs = frappe.parse_json(kwargs)
+
+	try:
+		debug_mode = parse_param(kwargs.get("debug_mode"), 0)
+		config = frappe.get_doc("Regulator Configuration Settings")
+		page = parse_param(kwargs.get("page"), 1)
+		page_size = parse_param(kwargs.get("page_size"), 5)
+		return_to_function = parse_param(kwargs.get("return_to_function"), 0)
+		facility_license_types = config.facility_license_types
+
+		# Filters
+		filters = {}
+		if "name" in kwargs:
+			filters["license_name"] = kwargs.get("license_name")
+		if "description" in kwargs:
+			filters["description"] = kwargs.get("description")
+		if "is_archived" in kwargs:
+			filters["is_archived"] = kwargs.get("is_archived")
+		if "renewable" in kwargs:
+			filters["renewable"] = kwargs.get("renewable")
+
+		if filters:
+			for filter, value in filters.items():
+				if "renewable" == filter:
+					facility_license_types = [
+						license_type
+						for license_type in config.facility_license_types
+						if int(license_type.get("renewable", 0)) == int(value)
+					]
+
+				if "is_archived" == filter:
+					facility_license_types = [
+						license_type
+						for license_type in facility_license_types
+						if int(license_type.get("is_archived", 0)) == int(value)
+					]
+
+				if "license_name" == filter or "description" == filter:
+					facility_license_types = regex_search(
+						facility_license_types,
+						f"{filters.get('license_name', '')}{filters.get('description', '')}",
+						["license_name", "description"],
+					)
+
+		start = (page - 1) * page_size
+		end = start + page_size
+
+		agent = frappe.request.headers.get("X-HIE-AGENT")
+		if not agent:
+			frappe.local.response["http_status_code"] = 401
+			frappe.local.response["error"] = "Unable to authorize Request"
+			return
+
+		options = []
+		facility_types = fetch_health_facility_types(debug_mode=1, return_to_function=1)
+		# facility_levels = None  # fetch_health_facility_classification(debug_mode=1, return_to_function=1)
+
+		for row in facility_license_types:
+			services_provided = (
+				row.get("services_provided").split(", ") if row.get("services_provided", None) else []
+			)
+
+			[facility_type] = [
+				dict(id=type.get("id"), name=type.get("name"))
+				for type in facility_types
+				if type.get("name").lower().strip() == row.get("facility_type").lower().strip()
+			] or [None]
+
+			[facility_level] = [None]  # [
+			# 	dict(id=level.get("id"), name=level.get("name"))
+			# 	for level in facility_levels
+			# 	if level.get("id") == row.get("keph_level")
+			# ] or [None]
+
+			item = FacilityLicenseTypeResponse(
+				id=row.get("name"),
+				name=row.get("license_name"),
+				description=row.get("description"),
+				duration_type=row.get("duration_type", None),
+				duration=row.get("duration", None),
+				license_fees=row.get("license_fees", None),
+				facility_type=facility_type if facility_type else row.get("facility_type"),
+				facility_level=facility_level if facility_level else row.get("keph_level"),
+				provided_services=services_provided,
+				is_renewable=row.get("renewable"),
+				is_archived=row.get("is_archived"),
+			)
+			options.append(item)
+
+		if return_to_function:
+			return options
+
+		if debug_mode:
+			return api_response_formatter(
+				success=True,
+				data=options[start:end],
+				pagination=dict(
+					current_page=page,
+					page_size=page_size,
+					start=start,
+					end=min(end, len(options)),
+					count=len(options),
+				),
+				status_code=200,
+			)
+
+		response = PIIEncryptionDecryption(payload=options[start:end], agent=agent).encrypt_payload()
+		return api_response_formatter(
+			success=True,
+			data=response,
+			status_code=200,
+			pagination=dict(
+				current_page=page,
+				page_size=page_size,
+				start=start,
+				end=min(end, len(options)),
+				count=len(options),
+			),
+		)
+	except Exception as e:
+		return api_response_formatter(
+			success=False, message=f"Unexpected error occurred. Please try again!: {e!s}", status_code=500
+		)

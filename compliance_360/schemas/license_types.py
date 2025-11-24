@@ -34,5 +34,25 @@ class FacilityLicenseType(TypedDict):
 	is_archived: bool
 
 
+class FacilityType(TypedDict):
+	id: str
+	name: str
+
+
+class FacilityLevel(TypedDict):
+	id: str
+	name: str
+
+
 class FacilityLicenseTypeResponse(TypedDict):
-	services_provided: list[str]
+	id: str
+	name: str
+	description: str
+	duration_type: str | None
+	duration: str | None
+	license_fees: float | None
+	facility_type: FacilityType
+	facility_level: FacilityLevel
+	provided_services: list[str]
+	is_renewable: bool
+	is_archived: bool
