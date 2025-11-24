@@ -49,40 +49,21 @@ def save_comment(license_number: str, comment: str) -> dict[str, str]:
 
 
 @frappe.whitelist()
-<<<<<<< HEAD
 @auth_required()
-=======
-# @auth_required()
->>>>>>> b6a6f3d (adding license comments pagination)
 def fetch_comments(**kwargs) -> dict[str, Any]:
 	if isinstance(kwargs, str):
 		kwargs = frappe.parse_json(kwargs)
 
-<<<<<<< HEAD
 	license_number = kwargs.get("license_number")
 	page = kwargs.get("page", 1)
 	page_size = kwargs.get("page_size", 5)
 
 	page = int(page) if page is not None else 1
-=======
-	license_reference = kwargs.get("license_ref")
-	page = kwargs.get("page", 1)
-	page_size = kwargs.get("page_size", 5)
-
-	# normalize/validate pagination params
-	try:
-		page = int(page) if page is not None else 1
-	except (TypeError, ValueError):
-		page = 1
-	if page < 1:
-		page = 1
->>>>>>> b6a6f3d (adding license comments pagination)
 
 	try:
 		page_size = int(page_size) if page_size is not None else 5
 	except (TypeError, ValueError):
 		page_size = 5
-<<<<<<< HEAD
 
 	if not license_number:
 		frappe.local.response["http_status_code"] = 400
@@ -95,25 +76,6 @@ def fetch_comments(**kwargs) -> dict[str, Any]:
 	try:
 		total_comments = frappe.db.count(
 			"License Record Comments", filters={"licence_reference": license_number}
-=======
-	# enforce sensible bounds
-	if page_size < 1:
-		page_size = 1
-	if page_size > 100:
-		page_size = 100
-
-	if not license_reference:
-		frappe.local.response["http_status_code"] = 400
-		return {"error": "License registration no is required."}
-
-	if not frappe.db.exists("License Records", {"license_reference": license_reference}):
-		frappe.local.response["http_status_code"] = 404
-		return {"error": f"License record '{license_reference}' does not exist."}
-
-	try:
-		total_comments = frappe.db.count(
-			"License Record Comments", filters={"licence_reference": license_reference}
->>>>>>> b6a6f3d (adding license comments pagination)
 		)
 	except Exception as e:
 		frappe.local.response["http_status_code"] = 500
@@ -125,11 +87,7 @@ def fetch_comments(**kwargs) -> dict[str, Any]:
 		comments = frappe.get_list(
 			"License Record Comments",
 			fields=["comment", "creation", "owner"],
-<<<<<<< HEAD
 			filters={"licence_reference": license_number},
-=======
-			filters={"licence_reference": license_reference},
->>>>>>> b6a6f3d (adding license comments pagination)
 			order_by="creation desc",
 			limit_start=limit_start,
 			limit_page_length=page_size,
