@@ -29,16 +29,16 @@
    "in_preview": 1,
    "in_standard_filter": 1,
    "label": "License Reference",
+   "no_copy": 1,
    "options": "License Records",
    "reqd": 1,
-   "search_index": 1,
-   "unique": 1
+   "unique": 0
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-11-20 17:28:15.842625",
+ "modified": "2025-11-24 14:51:57.212361",
  "modified_by": "Administrator",
  "module": "Compliance 360",
  "name": "License Record Comments",
