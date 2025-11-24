@@ -25,7 +25,7 @@ def save_comment(license_number: str, comment: str) -> dict[str, str]:
 			{
 				"doctype": "License Record Comments",
 				"reference_doctype": "License Records",
-				"licence_reference": license_number,
+				"license_reference": license_number,
 				"comment": comment,
 				"comment_type": "Comment",
 			}
