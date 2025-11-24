@@ -227,3 +227,38 @@ def fetch_license_status(**kwargs):
 		return api_response_formatter(
 			success=False, message="Unexpected error occurred. Please try again!", status_code=500
 		)
+
+
+@frappe.whitelist()
+def fetch_professional_cadres(**kwargs):
+	try:
+		debug_mode = int(kwargs.get("debug_mode", 0))
+		designations = frappe.get_list("Designation", fields=["name", "designation_name", "description"])
+		agent = frappe.request.headers.get("X-HIE-AGENT")
+		if not agent:
+			frappe.local.response["http_status_code"] = 401
+			frappe.local.response["error"] = "Failed to authorize the request."
+			return
+
+		return_to_function = int(kwargs.get("return_to_function", 0))
+
+		response = []
+		for row in designations:
+			response.append(
+				dict(
+					id=row.get("name").lower().replace(" ", "_"),
+					designation=row.get("designation_name"),
+					description=row.get("description"),
+				)
+			)
+
+		if return_to_function:
+			return response
+
+		if debug_mode:
+			return api_response_formatter(success=True, data=response, status_code=200)
+		return PIIEncryptionDecryption(payload=response, agent=agent).encrypt_payload()
+	except Exception:
+		return api_response_formatter(
+			success=False, message="Unexpected error occurred. Please try again!", status_code=500
+		)

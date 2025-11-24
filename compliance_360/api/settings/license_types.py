@@ -1,6 +1,7 @@
 import frappe
 from consent_management.consent_management.api.auth import auth_required
 
+from compliance_360.api.settings.config import fetch_professional_cadres
 from compliance_360.api.settings.facility_standards import fetch_health_facility_types
 from compliance_360.schemas.format_response import api_response_formatter
 from compliance_360.schemas.license_types import (
@@ -179,18 +180,27 @@ def fetch_professional_license_types(**kwargs):
 			return
 
 		options = []
+		professional_cadres = fetch_professional_cadres(debug_mode=1, return_to_function=1) or []
+
 		for row in professional_license_types:
-			cadres = row.get("cadres").split(", ") if row.get("cadres", None) else []
+			cadres_list = row.get("cadres").split(", ") if row.get("cadres", None) else []
+			cadres = []
+			for cadre in cadres_list:
+				for cadre_item in professional_cadres:
+					if cadre.lower().strip() == cadre_item.get("designation").lower().strip():
+						cadres.append(dict(id=cadre_item.get("id"), name=cadre_item.get("designation")))
+
 			item = ProfessionalLicenseTypeResponse(
+				id=row.get("name"),
 				name=row.get("license_name"),
 				description=row.get("description"),
-				applicable_cadres=cadres,
-				qualifications_required=row.get("qualification", None),
-				minimum_cpd_credits=parse_param(row.get("minimum_points_required", None), 0),
-				duration=row.get("duration", None),
 				duration_type=row.get("duration_type", None),
+				duration=row.get("duration", None),
 				license_fees=row.get("license_fees", None),
-				renewable=row.get("renewable"),
+				qualifications=row.get("qualification", None),
+				minimum_cpd_credits=parse_param(row.get("minimum_points_required", None), 0),
+				applicable_cadres=cadres,
+				is_renewable=row.get("renewable"),
 				is_archived=row.get("is_archived"),
 			)
 			options.append(item)
