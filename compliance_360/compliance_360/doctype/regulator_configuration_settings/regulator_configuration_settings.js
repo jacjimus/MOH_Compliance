@@ -3,6 +3,6 @@
 
 // frappe.ui.form.on("Regulator Configuration Settings", {
 // 	refresh(frm) {
-
+// 		console.log(frm);
 // 	},
 // });
