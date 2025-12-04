@@ -14,6 +14,7 @@ from compliance_360.utils.apply_encryption import PIIEncryptionDecryption
 from compliance_360.utils.common import parse_param
 from compliance_360.utils.settings import regex_search
 
+
 @frappe.whitelist(methods=["POST"])
 @auth_required()
 def create_professional_license_type(**kwargs):

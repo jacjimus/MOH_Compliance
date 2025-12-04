@@ -1,0 +1,99 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:LA-{name}-##",
+ "creation": "2025-11-25 12:11:18.640881",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "application_name",
+  "request_type",
+  "license_type",
+  "column_break_mcyq",
+  "source",
+  "registration_number",
+  "status",
+  "attachments"
+ ],
+ "fields": [
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "label": "Application Source",
+   "options": "F360\nP360",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_mcyq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "request_type",
+   "fieldtype": "Select",
+   "label": "Request type",
+   "options": "New\nRenewal"
+  },
+  {
+   "fieldname": "registration_number",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Facility reg number",
+   "options": "Facility Record",
+   "reqd": 1
+  },
+  {
+   "fieldname": "license_type",
+   "fieldtype": "Link",
+   "label": "License type",
+   "options": "License Types",
+   "reqd": 1
+  },
+  {
+   "default": "In-Review",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Application status",
+   "options": "In-Review\nIssue\nDenied\nRequest more info"
+  },
+  {
+   "fieldname": "application_name",
+   "fieldtype": "Data",
+   "label": "Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "attachments",
+   "fieldtype": "JSON",
+   "label": "Attachments"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-11-25 14:25:25.633231",
+ "modified_by": "Administrator",
+ "module": "Compliance 360",
+ "name": "Application Requests",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "application_name"
+}
