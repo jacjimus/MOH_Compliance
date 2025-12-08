@@ -1,9 +1,9 @@
 name: Automated tests
 on:
   push:
-    branches: [ "master", "main", "staging", "develop" ]
+    branches: [ "master", "main", "staging", "dev" ]
   pull_request:
-    branches: [ "master", main", "staging", "develop" ]
+    branches: [ "master", main", "staging", "dev" ]
   workflow_dispatch:
 
 jobs:
